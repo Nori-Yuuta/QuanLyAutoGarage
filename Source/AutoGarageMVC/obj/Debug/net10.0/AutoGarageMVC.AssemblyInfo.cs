@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AutoGarageMVC")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d298409cbcd792f6dabf8b48272b6c8192500119")]
 [assembly: System.Reflection.AssemblyProductAttribute("AutoGarageMVC")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AutoGarageMVC")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
