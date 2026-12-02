@@ -101,16 +101,15 @@ public class CarsController : Controller
     }
 
     // 2. SO SÁNH XE (CAR COMPARISON TOOL)
-    public IActionResult Compare(int? car1, int? car2, int? car3)
+    public IActionResult Compare(int? car1, int? car2)
     {
         var allCars = _db.Cars.OrderBy(c => c.Brand).ThenBy(c => c.Name).ToList();
         ViewBag.AllCars = allCars;
 
-        // Lấy danh sách các xe được chọn để so sánh
+        // Lấy danh sách các xe được chọn để so sánh (tối đa 2 xe)
         var selectedIds = new List<int>();
         if (car1.HasValue && car1.Value > 0) selectedIds.Add(car1.Value);
         if (car2.HasValue && car2.Value > 0) selectedIds.Add(car2.Value);
-        if (car3.HasValue && car3.Value > 0) selectedIds.Add(car3.Value);
 
         // Mặc định nếu chưa chọn xe nào, lấy 2 xe đầu tiên để người dùng thấy bảng mẫu
         if (!selectedIds.Any() && allCars.Count >= 2)
@@ -122,7 +121,6 @@ public class CarsController : Controller
         var comparisonCars = allCars.Where(c => selectedIds.Contains(c.Id)).ToList();
         ViewBag.Car1 = car1 ?? (comparisonCars.Count > 0 ? comparisonCars[0].Id : 0);
         ViewBag.Car2 = car2 ?? (comparisonCars.Count > 1 ? comparisonCars[1].Id : 0);
-        ViewBag.Car3 = car3 ?? (comparisonCars.Count > 2 ? comparisonCars[2].Id : 0);
 
         return View(comparisonCars);
     }
@@ -158,7 +156,27 @@ public class CarsController : Controller
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Thiếu thông tin";
-            TempData["ToastMsg"] = "Vui lòng nhập Họ tên và Số điện thoại liên hệ!";
+            TempData["ToastMsg"] = "Vui lòng nhập đầy đủ Họ tên và Số điện thoại liên hệ!";
+            return RedirectToAction("TestDrive", new { carId = booking.CarId });
+        }
+
+        // Kiểm tra định dạng số điện thoại Việt Nam
+        var phoneClean = booking.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập số điện thoại di động hợp lệ (10 số, bắt đầu bằng 03, 05, 07, 08, 09)!";
+            return RedirectToAction("TestDrive", new { carId = booking.CarId });
+        }
+        booking.PhoneNumber = phoneClean;
+
+        // Kiểm tra ngày hẹn lái thử phải từ ngày hôm nay trở đi
+        if (booking.PreferredDate.Date < DateTime.Today)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Ngày hẹn không hợp lệ";
+            TempData["ToastMsg"] = "Ngày hẹn lái thử phải từ ngày hôm nay trở đi!";
             return RedirectToAction("TestDrive", new { carId = booking.CarId });
         }
 
@@ -169,10 +187,6 @@ public class CarsController : Controller
 
         booking.UserId = user?.Id;
         booking.CarModelName = car != null ? $"{car.Name} ({car.Brand})" : (string.IsNullOrWhiteSpace(booking.CarModelName) ? "Mẫu xe tư vấn" : booking.CarModelName);
-        if (booking.PreferredDate < DateTime.Today)
-        {
-            booking.PreferredDate = DateTime.Today.AddDays(1);
-        }
         booking.CreatedAt = DateTime.Now;
         booking.Status = "Chờ xác nhận";
 
@@ -181,7 +195,7 @@ public class CarsController : Controller
 
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Đăng ký thành công!";
-        TempData["ToastMsg"] = $"Cảm ơn quý khách {booking.CustomerName}. AutoGarage đã tiếp nhận yêu cầu lái thử xe {booking.CarModelName}. Chuyên viên tư vấn sẽ liên hệ lại sớm nhất!";
+        TempData["ToastMsg"] = $"Cảm ơn quý khách {booking.CustomerName}. AutoGarage đã tiếp nhận yêu cầu lái thử xe {booking.CarModelName} vào ngày {booking.PreferredDate:dd/MM/yyyy}. Chuyên viên tư vấn sẽ liên hệ lại sớm nhất!";
 
         return RedirectToAction("Index");
     }

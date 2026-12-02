@@ -26,7 +26,7 @@
   <div class="grid">
     @foreach (var acc in Model)
     {
-      <a class="card" href="/Product/Detail?type=accessory&id=@acc.Id">
+      <a class="card" href="/Product/Detail?type=acc&id=@acc.Id">
         <div class="card-img" style="background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;height:220px;">
           @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http")))
           {

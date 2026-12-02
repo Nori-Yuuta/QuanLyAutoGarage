@@ -15,4 +15,8 @@ public class User
     public List<ChatMessage> ChatMessages { get; set; } = new();
     public List<News> NewsArticles { get; set; } = new();
     public List<Notification> Notifications { get; set; } = new();
+    public List<TestDriveBooking> TestDriveBookings { get; set; } = new();
+    public List<ServiceAppointment> ServiceAppointments { get; set; } = new();
+    public List<TradeInValuation> TradeInValuations { get; set; } = new();
+    public List<CarDepositBooking> CarDepositBookings { get; set; } = new();
 }

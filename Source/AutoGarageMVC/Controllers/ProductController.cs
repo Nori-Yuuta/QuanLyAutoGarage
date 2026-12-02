@@ -34,7 +34,7 @@ public class ProductController : Controller
             return View("Detail", car);
         }
 
-        if (type == "acc")
+        if (type == "acc" || type == "accessory")
         {
             var acc = _db.Accessories.Find(id);
             if (acc == null) return NotFound();
@@ -45,7 +45,7 @@ public class ProductController : Controller
             return View("Detail", acc);
         }
 
-        return BadRequest("Loại sản phẩm không hợp lệ");
+        return BadRequest("Loại sản phẩm không hợp lệ. Vui lòng quay lại trang chủ.");
     }
 
     [HttpPost]

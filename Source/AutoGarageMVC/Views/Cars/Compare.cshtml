@@ -4,7 +4,6 @@
     var allCars = (List<AutoGarageMVC.Models.Entities.Car>)ViewBag.AllCars;
     int car1Id = ViewBag.Car1 ?? 0;
     int car2Id = ViewBag.Car2 ?? 0;
-    int car3Id = ViewBag.Car3 ?? 0;
 }
 
 @section Styles {
@@ -25,7 +24,7 @@
     }
     .compare-selectors {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
       margin-bottom: 30px;
       background: #fff;
@@ -74,11 +73,11 @@
       font-weight: 700;
       color: #1a1a1a;
       background: #f8f9fa;
-      width: 25%;
+      width: 30%;
       border-right: 1px solid #eee;
     }
     .compare-table td.car-col {
-      width: 25%;
+      width: 35%;
       vertical-align: top;
     }
     .compare-car-thumb {
@@ -139,7 +138,7 @@
   <div class="compare-header-card">
     <span style="background:#ffcc00;color:#1a1a1a;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:800;letter-spacing:1px">CÔNG CỤ ĐÁNH GIÁ</span>
     <h1 style="margin:12px 0 6px 0;font-size:28px">So Sánh Thông Số Xe Ô Tô</h1>
-    <p style="margin:0;color:#bbb;font-size:14px">Đặt cạnh nhau tối đa 3 mẫu xe để đối chiếu giá bán, động cơ, kích thước, nhiên liệu và tiện nghi.</p>
+    <p style="margin:0;color:#bbb;font-size:14px">Đặt cạnh nhau 2 mẫu xe để đối chiếu giá bán, động cơ, kích thước, nhiên liệu và tiện nghi.</p>
   </div>
 
   <!-- BỘ CHỌN XE -->
@@ -162,17 +161,6 @@
         @foreach (var c in allCars)
         {
           <option value="@c.Id" selected="@(car2Id == c.Id)">@c.Name (@c.Brand) - @c.Price</option>
-        }
-      </select>
-    </div>
-
-    <div class="compare-select-col">
-      <label>Mẫu xe 3 (Tùy chọn)</label>
-      <select name="car3" onchange="document.getElementById('compare-form').submit()">
-        <option value="">-- Chọn xe 3 (Không bắt buộc) --</option>
-        @foreach (var c in allCars)
-        {
-          <option value="@c.Id" selected="@(car3Id == c.Id)">@c.Name (@c.Brand) - @c.Price</option>
         }
       </select>
     </div>

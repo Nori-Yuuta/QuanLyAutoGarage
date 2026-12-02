@@ -13,48 +13,77 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="~/css/style.css" />
+  <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
   <link rel="stylesheet" href="~/css/page.css" />
-  <link rel="stylesheet" href="~/css/toast.css" />
-  <link rel="stylesheet" href="~/css/loading.css" />
+  <link rel="stylesheet" href="~/css/toast.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/loading.css" asp-append-version="true" />
+  <style>
+    /* CSS nhúng trực tiếp đảm bảo hiển thị đúng ngay lập tức, không phụ thuộc cache */
+    #ferrari-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000000 !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2147483647;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #ferrari-loader.fade-out {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .ferrari-loader-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .ferrari-logo-svg {
+      width: 90px !important;
+      height: 90px !important;
+      max-width: 90px;
+      max-height: 90px;
+      filter: drop-shadow(0 0 15px rgba(255, 204, 0, 0.45));
+    }
+    .ferrari-brand-name {
+      font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffcc00;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+    }
+  </style>
   @RenderSection("Styles", false)
 </head>
 <body>
 
-<!-- ========== LOADING SCREEN ANIMATION ========== -->
-<div id="loading-screen">
-  <div class="road">
-    <div class="road-line"></div>
-  </div>
-
-  <div class="car-container">
-    <div class="car">
-      <svg class="car-svg" viewBox="0 0 260 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M30 70 Q35 40 70 35 L95 20 Q110 12 140 12 L180 20 Q210 30 225 55 L240 65 Q245 70 240 78 L230 80 L30 80 Z"
-              fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M100 25 L135 18 L170 25 L185 55 L95 55 Z"
-              fill="#000000" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        <circle cx="70" cy="80" r="14" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="70" cy="80" r="6"  fill="#000000"/>
-        <circle cx="195" cy="80" r="14" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="195" cy="80" r="6"  fill="#000000"/>
-        <rect x="225" y="55" width="14" height="7" rx="2" fill="#ffffff"/>
-      </svg>
-    </div>
-  </div>
-
-  <button id="enter-btn" class="enter-btn" type="button">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:8px">
-      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+<!-- ========== FERRARI OFFICIAL STYLE PRELOADER ========== -->
+<div id="ferrari-loader">
+  <div class="ferrari-loader-inner">
+    <!-- Logo xe vẽ nét vector vàng sang trọng -->
+    <svg class="ferrari-logo-svg" width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#ffcc00" stroke-linecap="round" stroke-linejoin="round">
+      <path class="draw-path body-path" stroke-width="1.8" d="M5 17h14M5 17l1.5-6.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 17M5 17v3M19 17v3"></path>
+      <circle class="draw-path wheel-left" stroke-width="1.8" cx="7.5" cy="19" r="1.5"></circle>
+      <circle class="draw-path wheel-right" stroke-width="1.8" cx="16.5" cy="19" r="1.5"></circle>
     </svg>
-    <span>NHẤN ĐỂ VÀO GARAGE</span>
-  </button>
+    
+    <!-- Dòng chữ thương hiệu AutoGarage hiện mờ dần và giãn khoảng cách chữ kiểu Ferrari -->
+    <div class="ferrari-brand-name">AUTOGARAGE</div>
+  </div>
 </div>
 
 <!-- ========== MAIN SITE WRAPPER ========== -->
-<div id="main-site" class="main-site-hidden">
+<div id="main-site">
   <header class="site-header">
-    <a href="/" class="logo">
+    <a href="/" class="logo" id="header-main-logo">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px">
         <path d="M5 17h14M5 17l1.5-6.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 17M5 17v3M19 17v3"></path>
         <circle cx="7.5" cy="19" r="1.5"></circle>
@@ -111,6 +140,28 @@
     </nav>
 
     <div class="header-actions">
+      <!-- ICON CHUÔNG THÔNG BÁO ĐƠN SẮC KẾ BÊN GIỎ HÀNG -->
+      <div class="notif-wrapper" id="notif-wrapper">
+        <button type="button" class="btn-notif" id="notif-bell-btn" title="Thông báo" aria-label="Thông báo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-red-dot" id="notif-red-dot" style="display:none"></span>
+        </button>
+
+        <div class="notif-dropdown" id="notif-dropdown" style="display:none">
+          <div class="notif-dropdown-header">
+            <span>Thông Báo</span>
+            <button type="button" id="notif-mark-all-btn" class="notif-mark-all">Đánh dấu đã đọc</button>
+          </div>
+          <div class="notif-dropdown-list" id="notif-dropdown-list">
+            <div class="notif-empty">Đang tải thông báo...</div>
+          </div>
+          <a href="/Profile?tab=notifications" class="notif-dropdown-footer">Xem tất cả trong Quản lý thông báo →</a>
+        </div>
+      </div>
+
       <a href="/Cart" class="btn-cart">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="21" r="1"></circle>
@@ -177,14 +228,165 @@
 <partial name="_Toast" />
 
 <script src="~/js/toast.js"></script>
-<script src="~/js/loading.js"></script>
+<script src="~/js/loading.js" asp-append-version="true"></script>
 <script>
+  // Đảm bảo đóng loader chuẩn sau 2.2 giây
+  (function() {
+    function finishLoader() {
+      var loader = document.getElementById('ferrari-loader');
+      if (loader) {
+        loader.classList.add('fade-out');
+        setTimeout(function() {
+          loader.style.display = 'none';
+        }, 850);
+      }
+    }
+    window.addEventListener('load', function() {
+      setTimeout(finishLoader, 1800);
+    });
+    setTimeout(finishLoader, 2500); // Tối đa 2.5s tự động mở trang
+  })();
+
   document.addEventListener('DOMContentLoaded', () => {
     if (window.__toast && window.Toast) {
       const t = window.__toast;
       (Toast[t.type] || Toast.info)(t.title, t.msg);
     }
   });
+
+  // THÔNG BÁO THỜI GIAN THỰC TRÊN ICON CHUÔNG
+  (function () {
+    var bellBtn = document.getElementById('notif-bell-btn');
+    var dropdown = document.getElementById('notif-dropdown');
+    var listEl = document.getElementById('notif-dropdown-list');
+    var redDot = document.getElementById('notif-red-dot');
+    var markAllBtn = document.getElementById('notif-mark-all-btn');
+    var wrapper = document.getElementById('notif-wrapper');
+    if (!bellBtn || !dropdown || !listEl || !redDot) return;
+
+    var latestItems = [];
+    var storageKey = 'ag_read_notifs_guest';
+    var deletedStorageKey = 'ag_deleted_notifs_guest';
+
+    function getReadSet() {
+      try {
+        var raw = localStorage.getItem(storageKey);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function getDeletedSet() {
+      try {
+        var raw = localStorage.getItem(deletedStorageKey);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveReadIds(ids) {
+      try {
+        var readSet = getReadSet();
+        ids.forEach(function (id) { readSet[id] = true; });
+        localStorage.setItem(storageKey, JSON.stringify(readSet));
+      } catch (e) { }
+    }
+
+    window.markNotificationsRead = function (ids) {
+      if (!ids || !ids.length) return;
+      saveReadIds(ids);
+      renderNotifications();
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderNotifications() {
+      var readSet = getReadSet();
+      var deletedSet = getDeletedSet();
+      var visibleItems = latestItems.filter(function (n) { return !deletedSet[n.id]; });
+      var hasUnread = false;
+
+      if (!visibleItems.length) {
+        redDot.style.display = 'none';
+        listEl.innerHTML = '<div class="notif-empty">Chưa có thông báo nào.</div>';
+        return;
+      }
+
+      var html = '';
+      visibleItems.forEach(function (n) {
+        var unread = !readSet[n.id];
+        if (unread) hasUnread = true;
+        html += '<a href="/Profile?tab=notifications&notifId=' + n.id + '" class="notif-item ' + (unread ? 'unread' : '') + '" data-notif-id="' + n.id + '">' +
+          '<div class="notif-item-top">' +
+            '<span class="notif-item-title">' + escapeHtml(n.title) + '</span>' +
+            (unread ? '<span class="notif-item-dot"></span>' : '') +
+          '</div>' +
+          '<div class="notif-item-content">' + escapeHtml(n.content) + '</div>' +
+          '<div class="notif-item-date">' + escapeHtml(n.dateFormatted) + (n.isDirect ? ' • Riêng tư' : ' • Hệ thống') + '</div>' +
+        '</a>';
+      });
+
+      listEl.innerHTML = html;
+      redDot.style.display = hasUnread ? 'block' : 'none';
+
+      listEl.querySelectorAll('.notif-item').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var id = parseInt(el.getAttribute('data-notif-id'), 10);
+          if (id) saveReadIds([id]);
+        });
+      });
+    }
+
+    function fetchNotifications() {
+      fetch('/Notification/GetLatest', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.notifications)) return;
+          storageKey = 'ag_read_notifs_' + (data.userKey || 'guest');
+          deletedStorageKey = 'ag_deleted_notifs_' + (data.userKey || 'guest');
+          latestItems = data.notifications;
+          renderNotifications();
+        })
+        .catch(function () { });
+    }
+
+    window.refreshHeaderNotifications = fetchNotifications;
+
+    bellBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = dropdown.style.display === 'block';
+      dropdown.style.display = isOpen ? 'none' : 'block';
+    });
+
+    if (markAllBtn) {
+      markAllBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        saveReadIds(latestItems.map(function (n) { return n.id; }));
+        renderNotifications();
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (wrapper && !wrapper.contains(e.target)) {
+        dropdown.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) fetchNotifications();
+    });
+
+    fetchNotifications();
+    setInterval(fetchNotifications, 5000);
+  })();
 </script>
 @RenderSection("Scripts", false)
 </body>

@@ -35,6 +35,13 @@ public class CartController : Controller
         if (item != null)
         {
             var newQty = item.Qty + delta;
+            if (newQty > 50)
+            {
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Vượt quá giới hạn";
+                TempData["ToastMsg"] = "Số lượng cho mỗi sản phẩm tối đa là 50 chiếc!";
+                return RedirectToAction("Index");
+            }
             if (newQty > 0)
                 _cart.UpdateQty(id, newQty);
             else
@@ -49,6 +56,13 @@ public class CartController : Controller
         var item = _cart.Get().FirstOrDefault(x => x.Id == id);
         if (item != null)
         {
+            if (item.Qty >= 50)
+            {
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Số lượng tối đa";
+                TempData["ToastMsg"] = "Số lượng mua tối đa cho mỗi mặt hàng phụ kiện là 50 chiếc!";
+                return RedirectToAction("Index");
+            }
             _cart.UpdateQty(id, item.Qty + 1);
         }
         return RedirectToAction("Index");

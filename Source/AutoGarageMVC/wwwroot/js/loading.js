@@ -1,41 +1,32 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const loadingScreen = document.getElementById('loading-screen');
-  const mainSite = document.getElementById('main-site');
+(function() {
+  function closeLoader() {
+    var loader = document.getElementById('ferrari-loader');
+    if (!loader) return;
+    
+    loader.classList.add('fade-out');
+    
+    setTimeout(function() {
+      loader.style.display = 'none';
+      try {
+        sessionStorage.setItem('ag_ferrari_loader', '1');
+      } catch (e) {}
+    }, 800);
+  }
 
-  if (!loadingScreen) return;
-
-  const hasEntered = sessionStorage.getItem('autogarage_entered') === '1';
-
-  if (hasEntered) {
-    loadingScreen.style.display = 'none';
-    if (mainSite) {
-      mainSite.classList.remove('main-site-hidden');
-      mainSite.classList.add('show');
+  // Nếu người dùng đã vào trong phiên này thì không lặp lại để trải nghiệm web nhanh
+  try {
+    if (sessionStorage.getItem('ag_ferrari_loader') === '1') {
+      var loader = document.getElementById('ferrari-loader');
+      if (loader) loader.style.display = 'none';
+      return;
     }
-    return;
-  }
+  } catch (e) {}
 
-  const enterBtn = document.getElementById('enter-btn');
-  const carContainer = document.querySelector('.car-container');
+  // Sau khi vẽ logo và hiện chữ xong (khoảng 2.0s), mờ màn hình và mở trang chủ
+  window.addEventListener('load', function() {
+    setTimeout(closeLoader, 2000);
+  });
 
-  if (enterBtn && carContainer) {
-    enterBtn.addEventListener('click', () => {
-      enterBtn.style.opacity = '0';
-      enterBtn.style.pointerEvents = 'none';
-      carContainer.classList.add('drive');
-
-      setTimeout(() => {
-        loadingScreen.classList.add('exit');
-        if (mainSite) {
-          mainSite.classList.remove('main-site-hidden');
-          mainSite.classList.add('show');
-        }
-        sessionStorage.setItem('autogarage_entered', '1');
-
-        setTimeout(() => {
-          loadingScreen.style.display = 'none';
-        }, 900);
-      }, 2200);
-    });
-  }
-});
+  // Cơ chế an toàn (Fallback): tối đa 2.6s chắc chắn luôn mở trang
+  setTimeout(closeLoader, 2600);
+})();

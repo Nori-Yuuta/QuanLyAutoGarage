@@ -10,7 +10,7 @@
   <title>Đăng Ký Tài Khoản — AutoGarage</title>
   <link rel="stylesheet" href="~/css/style.css" />
   <link rel="stylesheet" href="~/css/auth.css" />
-  <link rel="stylesheet" href="~/css/toast.css" />
+  <link rel="stylesheet" href="~/css/toast.css" asp-append-version="true" />
 </head>
 <body class="auth-page">
 
@@ -20,7 +20,7 @@
     <a href="/Auth/Register" class="auth-tab active">Đăng Ký</a>
   </div>
 
-  <form method="post" action="/Auth/Register" class="auth-form">
+  <form method="post" action="/Auth/Register" class="auth-form" autocomplete="off">
     @Html.AntiForgeryToken()
     <h2 class="auth-title">Tạo tài khoản mới</h2>
     <p class="auth-desc">Chỉ mất vài giây để bắt đầu trải nghiệm tại AutoGarage.</p>
@@ -29,31 +29,31 @@
 
     <div class="form-group">
       <label>Họ và tên</label>
-      <input asp-for="Name" type="text" placeholder="Nguyễn Văn A" required autofocus />
+      <input asp-for="Name" type="text" placeholder="Nguyễn Văn A" autocomplete="off" required autofocus />
       <span asp-validation-for="Name" style="color:#e63946;font-size:12px"></span>
     </div>
 
     <div class="form-group">
       <label>Email</label>
-      <input asp-for="Email" type="email" placeholder="ban@example.com" required />
+      <input asp-for="Email" type="email" placeholder="ban@example.com" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required />
       <span asp-validation-for="Email" style="color:#e63946;font-size:12px"></span>
     </div>
 
     <div class="form-group">
       <label>Số điện thoại</label>
-      <input asp-for="Phone" type="tel" placeholder="0901 234 567" required />
+      <input asp-for="Phone" type="tel" pattern="0[3|5|7|8|9][0-9]{8}" title="Vui lòng nhập số điện thoại gồm 10 số (bắt đầu bằng 03, 05, 07, 08 hoặc 09)" placeholder="0901 234 567" autocomplete="off" required />
       <span asp-validation-for="Phone" style="color:#e63946;font-size:12px"></span>
     </div>
 
     <div class="form-group">
       <label>Mật khẩu</label>
-      <input asp-for="Password" type="password" placeholder="Tối thiểu 6 ký tự" required minlength="6" />
+      <input asp-for="Password" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required minlength="6" />
       <span asp-validation-for="Password" style="color:#e63946;font-size:12px"></span>
     </div>
 
     <div class="form-group">
       <label>Xác nhận mật khẩu</label>
-      <input asp-for="ConfirmPassword" type="password" placeholder="Nhập lại mật khẩu" required minlength="6" />
+      <input asp-for="ConfirmPassword" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required minlength="6" />
       <span asp-validation-for="ConfirmPassword" style="color:#e63946;font-size:12px"></span>
     </div>
 

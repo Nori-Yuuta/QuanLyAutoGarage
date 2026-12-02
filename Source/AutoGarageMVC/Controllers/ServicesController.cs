@@ -38,7 +38,38 @@ public class ServicesController : Controller
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Thiếu thông tin";
-            TempData["ToastMsg"] = "Vui lòng nhập Họ tên, Số điện thoại và Biển số xe!";
+            TempData["ToastMsg"] = "Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Biển số xe!";
+            return RedirectToAction("Appointment");
+        }
+
+        // Kiểm tra số điện thoại
+        var phoneClean = appointment.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập đúng số điện thoại (10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09)!";
+            return RedirectToAction("Appointment");
+        }
+        appointment.PhoneNumber = phoneClean;
+
+        // Chuẩn hóa và kiểm tra biển số xe (tối thiểu 6 ký tự)
+        var plateClean = appointment.LicensePlate.Trim().ToUpper();
+        if (plateClean.Length < 6 || plateClean.Length > 15)
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Biển số xe không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập đúng định dạng biển số xe (Ví dụ: 30A-123.45 hoặc 51H-9999)!";
+            return RedirectToAction("Appointment");
+        }
+        appointment.LicensePlate = plateClean;
+
+        // Kiểm tra ngày hẹn bảo dưỡng không được chọn ngày trong quá khứ
+        if (appointment.AppointmentDate.Date < DateTime.Today)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Ngày hẹn không hợp lệ";
+            TempData["ToastMsg"] = "Ngày đưa xe đến Garage phải từ ngày hôm nay trở đi!";
             return RedirectToAction("Appointment");
         }
 
@@ -94,12 +125,60 @@ public class ServicesController : Controller
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Thiếu thông tin";
-            TempData["ToastMsg"] = "Vui lòng nhập đầy đủ thông tin liên hệ và mẫu xe hiện tại!";
+            TempData["ToastMsg"] = "Vui lòng nhập đầy đủ họ tên, số điện thoại, hãng xe và mẫu xe hiện tại!";
             return RedirectToAction("Valuation");
         }
 
+        // Kiểm tra số điện thoại
+        var phoneClean = model.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập số điện thoại gồm 10 chữ số hợp lệ!";
+            return RedirectToAction("Valuation");
+        }
+        model.PhoneNumber = phoneClean;
+
+        // Kiểm tra năm sản xuất xe
+        var currentYear = DateTime.Now.Year;
+        if (model.ManufactureYear < 1990 || model.ManufactureYear > currentYear + 1)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Năm sản xuất không hợp lệ";
+            TempData["ToastMsg"] = $"Năm sản xuất của xe phải nằm trong khoảng từ năm 1990 đến năm {currentYear + 1}!";
+            return RedirectToAction("Valuation");
+        }
+
+        // Kiểm tra số km đã đi (ODO)
+        if (model.MileageKm < 0 || model.MileageKm > 1_500_000)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Số ODO không hợp lệ";
+            TempData["ToastMsg"] = "Số km đã đi (ODO) phải lớn hơn hoặc bằng 0 và không vượt quá 1.500.000 km!";
+            return RedirectToAction("Valuation");
+        }
+
+        // Kiểm tra file ảnh tải lên nếu có
         if (carPhoto != null)
         {
+            var ext = Path.GetExtension(carPhoto.FileName).ToLowerInvariant();
+            var allowedExts = new[] { ".jpg", ".jpeg", ".png", ".webp", ".jfif" };
+            if (!allowedExts.Contains(ext))
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "Định dạng ảnh không hỗ trợ";
+                TempData["ToastMsg"] = "Vui lòng tải lên ảnh xe ở định dạng JPG, PNG hoặc WEBP!";
+                return RedirectToAction("Valuation");
+            }
+            if (carPhoto.Length > 8 * 1024 * 1024)
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "Ảnh quá dung lượng";
+                TempData["ToastMsg"] = "Kích thước ảnh xe không được vượt quá 8MB!";
+                return RedirectToAction("Valuation");
+            }
+
             var uploadedPath = await _img.SaveAsync(carPhoto);
             if (uploadedPath != null) model.ImageUrl = uploadedPath;
         }
@@ -143,7 +222,17 @@ public class ServicesController : Controller
         List<ServiceHistoryRecord> results = new();
         if (!string.IsNullOrWhiteSpace(query))
         {
-            var q = query.Trim().Replace("-", "").Replace(".", "").Replace(" ", "").ToLower();
+            var cleanQuery = query.Trim();
+            if (cleanQuery.Length < 3)
+            {
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Từ khóa quá ngắn";
+                TempData["ToastMsg"] = "Vui lòng nhập tối thiểu 3 ký tự (Biển số xe, số khung VIN hoặc SĐT) để tra cứu!";
+                ViewBag.Query = query;
+                return View(results);
+            }
+
+            var q = cleanQuery.Replace("-", "").Replace(".", "").Replace(" ", "").ToLower();
             results = _db.ServiceHistoryRecords
                 .AsEnumerable()
                 .Where(r => 

@@ -2,39 +2,57 @@
     ViewBag.Title = "Trang chủ — AutoGarage";
 }
 
-<!-- HERO BANNER -->
-<section class="hero-banner">
-  <img class="hero-img" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=80" alt="Hero banner" />
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
+<!-- HERO BANNER TRÀN TOÀN MÀN HÌNH VỚI VIDEO ĐỘNG -->
+<section class="ferrari-hero-banner">
+  <!-- Nền chuyển động dự phòng khi video đang tải -->
+  <div class="hero-animated-bg"></div>
+
+  <!-- Video nền từ nguồn bên ngoài (không dùng poster tĩnh để tránh kẹt ảnh) -->
+  <video class="hero-video-bg" autoplay muted loop playsinline>
+    <source src="https://videos.pexels.com/video-files/3066463/3066463-uhd_2560_1440_24fps.mp4" type="video/mp4">
+    <source src="https://videos.pexels.com/video-files/5309381/5309381-hd_1920_1080_25fps.mp4" type="video/mp4">
+    <source src="https://assets.mixkit.co/videos/preview/mixkit-sports-car-driving-through-a-city-at-night-42246-large.mp4" type="video/mp4">
+  </video>
+
+  <!-- Lớp phủ điện ảnh tối mờ -->
+  <div class="ferrari-hero-overlay"></div>
+
+  <!-- NỘI DUNG CHÍNH Ở TRUNG TÂM -->
+  <div class="ferrari-hero-content">
     <h1 class="hero-title">Khám Phá Thế Giới Xe Hơi</h1>
     <p class="hero-subtitle">Hệ thống showroom ô tô chính hãng — Phụ kiện cao cấp — Xưởng dịch vụ tận tâm.</p>
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <div class="hero-actions">
       <a href="/Cars" class="hero-btn hero-btn-primary">Xem Danh Sách Xe</a>
       <a href="/Accessories" class="hero-btn hero-btn-outline">Khám Phá Phụ Kiện</a>
     </div>
   </div>
-</section>
 
-<!-- FLASH SALE -->
-<section class="flash-sale">
-  <div class="flash-inner">
-    <div class="flash-content">
-      <span class="flash-badge">FLASH SALE</span>
-      <h2>Ưu Đãi <span class="highlight">30%</span> Toàn Bộ Phụ Kiện</h2>
-      <p>Chương trình kết thúc sau — nhanh tay nhận mã giảm giá và đặt hàng ngay hôm nay!</p>
-      <div class="countdown" id="countdown">
-        <div class="count-box"><span class="count-num" id="cd-days">00</span><span class="count-label">Ngày</span></div>
-        <div class="count-box"><span class="count-num" id="cd-hours">00</span><span class="count-label">Giờ</span></div>
-        <div class="count-box"><span class="count-num" id="cd-mins">00</span><span class="count-label">Phút</span></div>
-        <div class="count-box"><span class="count-num" id="cd-secs">00</span><span class="count-label">Giây</span></div>
+  <!-- FLASHSALE Ở GÓC TRÁI ĐÁY BANNER: TO RÕ HƠN, THỜI GIAN NẰM BÊN DƯỚI FLASHSALE -->
+  <div class="ferrari-banner-flashsale">
+    <div class="flash-transparent-bar">
+      <!-- CỤM MÃ GIẢM GIÁ (TRÊN) -->
+      <div class="flash-code-group">
+        <span class="flash-pulse-badge">FLASH SALE -30%</span>
+        <span class="flash-text-label">MÃ ƯU ĐÃI:</span>
+        <button type="button" class="flash-code-transparent" onclick="navigator.clipboard.writeText('SALE30');alert('Đã sao chép mã SALE30!');" title="Nhấn để sao chép mã">
+          <strong>SALE30</strong>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:5px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
       </div>
-    </div>
-    <div class="flash-coupon">
-      <div class="flash-coupon-label">Mã giảm giá</div>
-      <div class="flash-coupon-code">SALE30</div>
-      <div class="flash-coupon-desc">Giảm 30% cho đơn hàng phụ kiện</div>
-      <button class="flash-coupon-btn" id="copy-coupon-btn" type="button" onclick="navigator.clipboard.writeText('SALE30');alert('Đã sao chép mã SALE30!')">Sao chép mã</button>
+
+      <!-- CỤM THỜI HẠN (NẰM BÊN TRÁI, DƯỚI FLASHSALE) -->
+      <div class="flash-timer-group">
+        <span class="flash-timer-label">KẾT THÚC TRONG:</span>
+        <div class="countdown-mini" id="countdown">
+          <span class="cd-num-box"><b id="cd-days">00</b><small>NGÀY</small></span>
+          <span class="cd-dot">:</span>
+          <span class="cd-num-box"><b id="cd-hours">00</b><small>GIỜ</small></span>
+          <span class="cd-dot">:</span>
+          <span class="cd-num-box"><b id="cd-mins">00</b><small>PHÚT</small></span>
+          <span class="cd-dot">:</span>
+          <span class="cd-num-box"><b id="cd-secs">00</b><small>GIÂY</small></span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -55,9 +73,12 @@
     }
     @if (latestNews.Any())
     {
+      var newsIdx = 0;
       @foreach (var n in latestNews)
       {
-        <article style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.06);transition:0.3s;display:flex;flex-direction:column;border:1px solid #eee">
+        var delaySec = (newsIdx * 0.5).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        newsIdx++;
+        <article class="news-reveal-card" style="--news-delay: @(delaySec)s;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.06);display:flex;flex-direction:column;border:1px solid #eee">
           @if (!string.IsNullOrEmpty(n.ImageUrl))
           {
             <div style="height:190px;overflow:hidden">
@@ -95,88 +116,228 @@
   </div>
 </section>
 
-<!-- MỤC THÔNG TIN CỬA HÀNG -->
+<!-- MỤC THÔNG TIN CỬA HÀNG (CAROUSEL 3 SLIDE LƯỚT TỪ PHẢI SANG TRÁI) -->
 <section id="store-info" style="background:#ffffff;color:#1a1a1a;padding:60px 20px;margin-top:0;border-top:1px solid #eee">
-  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:40px;align-items:center;">
-    <div>
-      <span style="background:#ffcc00;color:#1a1a1a;font-weight:800;font-size:12px;padding:4px 10px;border-radius:4px;letter-spacing:1px">HỆ THỐNG CỬA HÀNG</span>
-      <h2 style="font-size:30px;margin:16px 0 12px;color:#1a1a1a">AutoGarage Center Việt Nam</h2>
-      <p style="color:#555;line-height:1.7;font-size:14px;margin-bottom:24px">
-        Tọa lạc tại vị trí trung tâm sầm uất với không gian trưng bày xe hiện đại rộng hơn 2.000m² cùng xưởng dịch vụ kỹ thuật cao, AutoGarage cam kết mang đến trải nghiệm mua xe và chăm sóc xế yêu chuyên nghiệp nhất.
-      </p>
+  <div class="store-carousel-wrapper" id="store-carousel">
+    <div class="store-carousel-viewport">
+      <div class="store-carousel-track" id="store-carousel-track">
 
-      <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;color:#333;line-height:1.6">
-        <div>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
-          <strong>Địa chỉ Showroom:</strong> 123 Đường Số 1, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh
-        </div>
-        <div>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <strong>Giờ mở cửa:</strong> 08:00 - 20:00 (Mở cửa tất cả các ngày trong tuần)
-        </div>
-        <div>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-          <strong>Hotline tư vấn xe:</strong> <span style="color:#1a1a1a;font-weight:700">0901 234 567</span>
-        </div>
-        <div>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-          <strong>Cứu hộ khẩn cấp 24/7:</strong> <span style="color:#1a1a1a;font-weight:700">0999 999 999</span>
-        </div>
-        <div>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          <strong>Email hỗ trợ:</strong> contact@autogarage.vn
-        </div>
-      </div>
+        <!-- SLIDE 1: GIỮ NGUYÊN HIỆN TRẠNG THÔNG TIN CỬA HÀNG -->
+        <div class="store-slide">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:40px;align-items:center;">
+            <div>
+              <span style="background:#ffcc00;color:#1a1a1a;font-weight:800;font-size:12px;padding:4px 10px;border-radius:4px;letter-spacing:1px">HỆ THỐNG CỬA HÀNG</span>
+              <h2 style="font-size:30px;margin:16px 0 12px;color:#1a1a1a">AutoGarage Center Việt Nam</h2>
+              <p style="color:#555;line-height:1.7;font-size:14px;margin-bottom:24px">
+                Tọa lạc tại vị trí trung tâm sầm uất với không gian trưng bày xe hiện đại rộng hơn 2.000m² cùng xưởng dịch vụ kỹ thuật cao, AutoGarage cam kết mang đến trải nghiệm mua xe và chăm sóc xế yêu chuyên nghiệp nhất.
+              </p>
 
-      <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
-        <a href="/Home/About" class="hero-btn hero-btn-primary" style="margin:0">Tìm hiểu chi tiết về cửa hàng</a>
-        <a href="tel:0901234567" class="hero-btn hero-btn-outline" style="margin:0;border-color:#1a1a1a;color:#1a1a1a">Gọi hotline ngay</a>
+              <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;color:#333;line-height:1.6">
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
+                  <strong>Địa chỉ Showroom:</strong> 123 Đường Số 1, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh
+                </div>
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <strong>Giờ mở cửa:</strong> 08:00 - 20:00 (Mở cửa tất cả các ngày trong tuần)
+                </div>
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                  <strong>Hotline tư vấn xe:</strong> <span style="color:#1a1a1a;font-weight:700">0901 234 567</span>
+                </div>
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                  <strong>Cứu hộ khẩn cấp 24/7:</strong> <span style="color:#1a1a1a;font-weight:700">0999 999 999</span>
+                </div>
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                  <strong>Email hỗ trợ:</strong> contact@autogarage.vn
+                </div>
+              </div>
+
+              <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+                <a href="/Home/About" class="hero-btn hero-btn-primary" style="margin:0">Tìm hiểu chi tiết về cửa hàng</a>
+                <a href="tel:0901234567" class="hero-btn hero-btn-outline" style="margin:0;border-color:#1a1a1a;color:#1a1a1a">Gọi hotline ngay</a>
+              </div>
+            </div>
+
+            <div>
+              <div style="border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.12);border:2px solid #eee">
+                <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="Showroom AutoGarage" style="width:100%;height:380px;object-fit:cover;object-position:center 85%;display:block" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: CÁC DỊCH VỤ TẠI AUTOGARAGE -->
+        <div class="store-slide">
+          <div style="text-align:center;margin-bottom:32px">
+            <span style="background:#ffcc00;color:#1a1a1a;font-weight:800;font-size:12px;padding:4px 10px;border-radius:4px;letter-spacing:1px">XƯỞNG DỊCH VỤ</span>
+            <h2 style="font-size:28px;margin:14px 0 8px;color:#1a1a1a">Các Dịch Vụ Tại AutoGarage</h2>
+            <p style="color:#666;font-size:14px;margin:0">Chăm sóc toàn diện cho chiếc xe của bạn theo tiêu chuẩn quốc tế</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:22px">
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px">
+                <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m5.886-5.886l1.76-1.76a4.5 4.5 0 016.364 6.364l-1.76 1.76m-5.886-5.886l-5.886 5.886"/></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Bảo Dưỡng Định Kỳ</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Quy trình chuẩn mực, phụ tùng chính hãng, đội ngũ kỹ thuật viên giàu kinh nghiệm.</p>
+            </div>
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px">
+                <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Đồng Sơn - Làm Đẹp</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Công nghệ phòng sơn sấy hiện đại, phục hồi màu sơn nguyên bản bóng đẹp bền lâu.</p>
+            </div>
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px">
+                <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Detailing Chuyên Nghiệp</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Vệ sinh khoang máy, nội thất, dán phim cách nhiệt, phủ ceramic cao cấp.</p>
+            </div>
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px">
+                <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Cứu Hộ 24/7</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Đội cứu hộ lưu động sẵn sàng hỗ trợ khách hàng trên mọi cung đường.</p>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:26px">
+            <a href="/Services" class="hero-btn hero-btn-primary" style="margin:0">Đặt lịch dịch vụ ngay</a>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: GIÁ TRỊ CỐT LÕI -->
+        <div class="store-slide">
+          <div style="text-align:center;margin-bottom:32px">
+            <span style="background:#ffcc00;color:#1a1a1a;font-weight:800;font-size:12px;padding:4px 10px;border-radius:4px;letter-spacing:1px">CAM KẾT THƯƠNG HIỆU</span>
+            <h2 style="font-size:28px;margin:14px 0 8px;color:#1a1a1a">Giá Trị Cốt Lõi</h2>
+            <p style="color:#666;font-size:14px;margin:0">Những nguyên tắc dẫn dắt mọi quyết định và chất lượng phục vụ tại AutoGarage</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:22px">
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px;color:#1a1a1a">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Chất Lượng Tiên Phong</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Mọi dòng xe và phụ kiện đều có nguồn gốc rõ ràng, giấy tờ đầy đủ và bảo hành chính hãng.</p>
+            </div>
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px;color:#1a1a1a">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Tận Tâm Phục Vụ</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Đội ngũ chuyên viên tư vấn luôn lắng nghe, thấu hiểu nhu cầu để đưa ra giải pháp phù hợp nhất.</p>
+            </div>
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px;color:#1a1a1a">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line><circle cx="12" cy="12" r="5"></circle></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Đổi Mới Không Ngừng</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Cập nhật liên tục các mẫu xe mới nhất, công nghệ tiên tiến và phụ kiện hiện đại trên thế giới.</p>
+            </div>
+            <div style="background:#f8f9fa;padding:24px;border-radius:12px;border:1px solid #eee;text-align:center">
+              <div style="margin-bottom:12px;color:#1a1a1a">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:8px;color:#1a1a1a">Đồng Hành Dài Lâu</h3>
+              <p style="color:#666;font-size:14px;line-height:1.6">Chính sách hậu mãi chu đáo, hỗ trợ bảo dưỡng định kỳ và dịch vụ cứu hộ 24/7 trên toàn quốc.</p>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
-    <div>
-      <div style="border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.12);border:2px solid #eee">
-        <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="Showroom AutoGarage" style="width:100%;height:340px;object-fit:cover;display:block" />
+    <!-- ĐIỀU KHIỂN SLIDE -->
+    <div class="store-carousel-controls">
+      <button type="button" class="store-slide-arrow" id="store-prev-btn" aria-label="Slide trước">‹</button>
+      <div class="store-slide-tabs">
+        <button type="button" class="store-slide-tab active" data-slide="0">1. Hệ Thống Cửa Hàng</button>
+        <button type="button" class="store-slide-tab" data-slide="1">2. Dịch Vụ AutoGarage</button>
+        <button type="button" class="store-slide-tab" data-slide="2">3. Giá Trị Cốt Lõi</button>
       </div>
+      <button type="button" class="store-slide-arrow" id="store-next-btn" aria-label="Slide tiếp theo">›</button>
     </div>
   </div>
 </section>
 
-<!-- DỊCH VỤ CỦA CHÚNG TÔI -->
-<section style="background:#f8f9fa;padding:60px 20px;">
+<!-- MỤC CÁC ĐỐI TÁC -->
+<section id="partners-section" style="background:#f8f9fa;color:#1a1a1a;padding:60px 20px;border-top:1px solid #eee">
   <div style="max-width:1200px;margin:0 auto">
-    <div style="text-align:center;margin-bottom:40px">
-      <h2 style="font-size:26px;margin:0 0 10px;color:#1a1a1a">Dịch Vụ Tại AutoGarage</h2>
-      <p style="color:#666">Chăm sóc toàn diện cho chiếc xe của bạn theo tiêu chuẩn quốc tế</p>
+    <div style="text-align:center;margin-bottom:36px">
+      <span style="background:#ffcc00;color:#1a1a1a;font-weight:800;font-size:12px;padding:4px 10px;border-radius:4px;letter-spacing:1px">ĐỐI TÁC ĐỒNG HÀNH</span>
+      <h2 style="font-size:28px;margin:14px 0 8px;color:#1a1a1a">Các Đối Tác Chiến Lược</h2>
+      <p style="color:#666;font-size:14px;margin:0">Hợp tác chính hãng cùng những thương hiệu ô tô, phụ tùng và công nghệ chăm sóc xe hàng đầu thế giới</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:24px">
-      <div style="background:#fff;padding:24px;border-radius:10px;border:1px solid #eee;text-align:center">
-        <div style="margin-bottom:12px">
-          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m5.886-5.886l1.76-1.76a4.5 4.5 0 016.364 6.364l-1.76 1.76m-5.886-5.886l-5.886 5.886"/></svg>
+
+    <div class="partners-grid">
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.5 4.5M12 12L4.5 16.5"/></svg>
         </div>
-        <h3 style="font-size:18px;margin-bottom:8px">Bảo Dưỡng Định Kỳ</h3>
-        <p style="color:#666;font-size:14px">Quy trình chuẩn mực, phụ tùng chính hãng, đội ngũ kỹ thuật viên giàu kinh nghiệm.</p>
+        <div class="partner-name">Mercedes-Benz</div>
+        <div class="partner-role">Đối tác phân phối xe sang</div>
       </div>
-      <div style="background:#fff;padding:24px;border-radius:10px;border:1px solid #eee;text-align:center">
-        <div style="margin-bottom:12px">
-          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/></svg>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12h6M12 9v6"/></svg>
         </div>
-        <h3 style="font-size:18px;margin-bottom:8px">Đồng Sơn - Làm Đẹp</h3>
-        <p style="color:#666;font-size:14px">Công nghệ phòng sơn sấy hiện đại, phục hồi màu sơn nguyên bản bóng đẹp bền lâu.</p>
+        <div class="partner-name">Porsche</div>
+        <div class="partner-role">Đối tác dòng xe thể thao</div>
       </div>
-      <div style="background:#fff;padding:24px;border-radius:10px;border:1px solid #eee;text-align:center">
-        <div style="margin-bottom:12px">
-          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
         </div>
-        <h3 style="font-size:18px;margin-bottom:8px">Detailing Chuyên Nghiệp</h3>
-        <p style="color:#666;font-size:14px">Vệ sinh khoang máy, nội thất, dán phim cách nhiệt, phủ ceramic cao cấp.</p>
+        <div class="partner-name">BMW</div>
+        <div class="partner-role">Đối tác xe & phụ tùng</div>
       </div>
-      <div style="background:#fff;padding:24px;border-radius:10px;border:1px solid #eee;text-align:center">
-        <div style="margin-bottom:12px">
-          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="#1a1a1a" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </div>
-        <h3 style="font-size:18px;margin-bottom:8px">Cứu Hộ 24/7</h3>
-        <p style="color:#666;font-size:14px">Đội cứu hộ lưu động sẵn sàng hỗ trợ khách hàng trên mọi cung đường.</p>
+        <div class="partner-name">Ferrari</div>
+        <div class="partner-role">Siêu xe & bảo dưỡng cao cấp</div>
+      </div>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+        <div class="partner-name">Bosch Car Service</div>
+        <div class="partner-role">Thiết bị chẩn đoán & kỹ thuật</div>
+      </div>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+        </div>
+        <div class="partner-name">Michelin</div>
+        <div class="partner-role">Lốp xe hiệu suất cao</div>
+      </div>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
+        </div>
+        <div class="partner-name">3M Automotive</div>
+        <div class="partner-role">Phim cách nhiệt & chăm sóc sơn</div>
+      </div>
+
+      <div class="partner-card">
+        <div class="partner-logo-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+        </div>
+        <div class="partner-name">Castrol</div>
+        <div class="partner-role">Dầu nhớt & bôi trơn động cơ</div>
       </div>
     </div>
   </div>
@@ -184,4 +345,144 @@
 
 @section Scripts {
   <script src="~/js/countdown.js"></script>
+  <script>
+    (function () {
+      var cards = document.querySelectorAll('#news-section .news-reveal-card');
+      if (!cards.length) return;
+      var triggered = false;
+      function revealCards() {
+        if (triggered) return;
+        triggered = true;
+        cards.forEach(function (c) { c.classList.add('is-visible'); });
+      }
+      function checkScroll() {
+        var section = document.getElementById('news-section');
+        if (!section) return;
+        var rect = section.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 40) {
+          revealCards();
+          window.removeEventListener('scroll', checkScroll);
+        }
+      }
+      if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              revealCards();
+              obs.disconnect();
+            }
+          });
+        }, { threshold: 0.05 });
+        var section = document.getElementById('news-section');
+        if (section) obs.observe(section);
+      }
+      window.addEventListener('scroll', checkScroll, { passive: true });
+      checkScroll();
+    })();
+
+    (function () {
+      var track = document.getElementById('store-carousel-track');
+      var viewport = document.querySelector('#store-carousel .store-carousel-viewport');
+      var tabs = document.querySelectorAll('.store-slide-tab');
+      var prevBtn = document.getElementById('store-prev-btn');
+      var nextBtn = document.getElementById('store-next-btn');
+      if (!track || !tabs.length) return;
+
+      var total = tabs.length;
+      var current = 0;
+      var timer = null;
+      var resumeTimer = null;
+
+      function goToSlide(idx) {
+        current = (idx + total) % total;
+        track.style.transform = 'translateX(-' + (current * 100) + '%)';
+        tabs.forEach(function (t, i) {
+          t.classList.toggle('active', i === current);
+        });
+      }
+
+      function stopAuto() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        if (resumeTimer) {
+          clearTimeout(resumeTimer);
+          resumeTimer = null;
+        }
+      }
+
+      function startAuto() {
+        stopAuto();
+        timer = setInterval(function () {
+          goToSlide(current + 1);
+        }, 4000);
+      }
+
+      // Khi người dùng chuyển slide: dừng tự động 7 giây rồi cho hoạt động lại bình thường
+      function pauseAndResume() {
+        stopAuto();
+        resumeTimer = setTimeout(function () {
+          goToSlide(current + 1);
+          startAuto();
+        }, 7000);
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          goToSlide(parseInt(tab.getAttribute('data-slide'), 10));
+          pauseAndResume();
+        });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          goToSlide(current - 1);
+          pauseAndResume();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          goToSlide(current + 1);
+          pauseAndResume();
+        });
+      }
+
+      // Hỗ trợ kéo/vuốt trực tiếp trên slide (chuột & cảm ứng)
+      if (viewport) {
+        var startX = 0;
+        var isDragging = false;
+
+        viewport.addEventListener('touchstart', function (e) {
+          startX = e.touches[0].clientX;
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', function (e) {
+          var diff = e.changedTouches[0].clientX - startX;
+          if (Math.abs(diff) > 40) {
+            goToSlide(diff < 0 ? current + 1 : current - 1);
+            pauseAndResume();
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('mousedown', function (e) {
+          isDragging = true;
+          startX = e.clientX;
+        });
+
+        window.addEventListener('mouseup', function (e) {
+          if (!isDragging) return;
+          isDragging = false;
+          var diff = e.clientX - startX;
+          if (Math.abs(diff) > 40) {
+            goToSlide(diff < 0 ? current + 1 : current - 1);
+            pauseAndResume();
+          }
+        });
+      }
+
+      startAuto();
+    })();
+  </script>
 }

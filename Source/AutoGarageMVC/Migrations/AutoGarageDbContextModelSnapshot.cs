@@ -147,7 +147,7 @@ namespace AutoGarageMVC.Migrations
 
                     b.Property<string>("DepositCode")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
@@ -176,6 +176,9 @@ namespace AutoGarageMVC.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CarId");
+
+                    b.HasIndex("DepositCode")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -261,16 +264,20 @@ namespace AutoGarageMVC.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Stage")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PhoneNumber");
+
+                    b.HasIndex("Stage");
 
                     b.ToTable("CustomerLeads");
                 });
@@ -525,7 +532,7 @@ namespace AutoGarageMVC.Migrations
 
                     b.Property<string>("LicensePlate")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -547,6 +554,8 @@ namespace AutoGarageMVC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LicensePlate");
 
                     b.HasIndex("UserId");
 
@@ -574,7 +583,7 @@ namespace AutoGarageMVC.Migrations
 
                     b.Property<string>("LicensePlate")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("MileageKm")
                         .HasColumnType("int");
@@ -604,9 +613,13 @@ namespace AutoGarageMVC.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("VinNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LicensePlate");
+
+                    b.HasIndex("VinNumber");
 
                     b.ToTable("ServiceHistoryRecords");
                 });
@@ -784,12 +797,14 @@ namespace AutoGarageMVC.Migrations
             modelBuilder.Entity("AutoGarageMVC.Models.Entities.CarDepositBooking", b =>
                 {
                     b.HasOne("AutoGarageMVC.Models.Entities.Car", "Car")
-                        .WithMany()
-                        .HasForeignKey("CarId");
+                        .WithMany("CarDepositBookings")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("AutoGarageMVC.Models.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
+                        .WithMany("CarDepositBookings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Car");
 
@@ -857,8 +872,9 @@ namespace AutoGarageMVC.Migrations
             modelBuilder.Entity("AutoGarageMVC.Models.Entities.ServiceAppointment", b =>
                 {
                     b.HasOne("AutoGarageMVC.Models.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
+                        .WithMany("ServiceAppointments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });
@@ -866,12 +882,14 @@ namespace AutoGarageMVC.Migrations
             modelBuilder.Entity("AutoGarageMVC.Models.Entities.TestDriveBooking", b =>
                 {
                     b.HasOne("AutoGarageMVC.Models.Entities.Car", "Car")
-                        .WithMany()
-                        .HasForeignKey("CarId");
+                        .WithMany("TestDriveBookings")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("AutoGarageMVC.Models.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
+                        .WithMany("TestDriveBookings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Car");
 
@@ -881,8 +899,9 @@ namespace AutoGarageMVC.Migrations
             modelBuilder.Entity("AutoGarageMVC.Models.Entities.TradeInValuation", b =>
                 {
                     b.HasOne("AutoGarageMVC.Models.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
+                        .WithMany("TradeInValuations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });
@@ -892,6 +911,13 @@ namespace AutoGarageMVC.Migrations
                     b.Navigation("OrderItems");
                 });
 
+            modelBuilder.Entity("AutoGarageMVC.Models.Entities.Car", b =>
+                {
+                    b.Navigation("CarDepositBookings");
+
+                    b.Navigation("TestDriveBookings");
+                });
+
             modelBuilder.Entity("AutoGarageMVC.Models.Entities.Order", b =>
                 {
                     b.Navigation("Items");
@@ -899,6 +925,8 @@ namespace AutoGarageMVC.Migrations
 
             modelBuilder.Entity("AutoGarageMVC.Models.Entities.User", b =>
                 {
+                    b.Navigation("CarDepositBookings");
+
                     b.Navigation("ChatMessages");
 
                     b.Navigation("NewsArticles");
@@ -906,6 +934,12 @@ namespace AutoGarageMVC.Migrations
                     b.Navigation("Notifications");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("ServiceAppointments");
+
+                    b.Navigation("TestDriveBookings");
+
+                    b.Navigation("TradeInValuations");
                 });
 #pragma warning restore 612, 618
         }

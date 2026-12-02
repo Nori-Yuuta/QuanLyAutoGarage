@@ -131,7 +131,7 @@
           <tr><td>Tương thích</td><td>@(acc.Compat ?? "Mọi dòng xe")</td></tr>
         </table>
 
-        <form method="post" action="/Cart/Add" class="purchase-form">
+        <form method="post" action="/Product/AddToCart" class="purchase-form">
           @Html.AntiForgeryToken()
           <input type="hidden" name="id" value="@acc.Id" />
           <div class="purchase-row">

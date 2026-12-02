@@ -20,7 +20,7 @@ public class ProfileController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public IActionResult Index(string? tab = null, int? notifId = null)
     {
         var email = User.Identity?.Name;
         var user = _db.Users.FirstOrDefault(u => u.Email == email);
@@ -32,14 +32,24 @@ public class ProfileController : Controller
             .OrderByDescending(o => o.CreatedAt)
             .ToList();
 
+        var notifications = _db.Notifications
+            .Where(n => n.UserId == null || n.UserId == user.Id)
+            .OrderByDescending(n => n.Date)
+            .ThenByDescending(n => n.Id)
+            .ToList();
+
         var vm = new ProfileVM
         {
             Id = user.Id,
             Name = user.Name,
             Email = user.Email,
             Phone = user.Phone,
-            Orders = orders
+            Orders = orders,
+            Notifications = notifications
         };
+
+        ViewBag.ActiveTab = tab;
+        ViewBag.HighlightNotifId = notifId;
 
         return View(vm);
     }

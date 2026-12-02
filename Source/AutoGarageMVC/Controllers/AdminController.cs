@@ -77,6 +77,32 @@ public class AdminController : Controller
             return RedirectToAction("Cars");
         }
 
+        // Validate thông tin xe
+        if (string.IsNullOrWhiteSpace(model.Name) || string.IsNullOrWhiteSpace(model.Brand))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thiếu thông tin";
+            TempData["ToastMsg"] = "Tên xe và Hãng sản xuất không được để trống!";
+            return RedirectToAction("Cars");
+        }
+
+        var curYear = DateTime.Now.Year;
+        if (model.Year < 1980 || model.Year > curYear + 1)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Năm sản xuất không hợp lệ";
+            TempData["ToastMsg"] = $"Năm sản xuất xe phải từ 1980 đến {curYear + 1}!";
+            return RedirectToAction("Cars");
+        }
+
+        if (model.Seats <= 0 || model.Seats > 60)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Số chỗ ngồi không hợp lệ";
+            TempData["ToastMsg"] = "Số chỗ ngồi phải từ 1 đến 60 chỗ!";
+            return RedirectToAction("Cars");
+        }
+
         var path = await _img.SaveAsync(imageFile);
         if (path != null) model.ImageUrl = path;
 
@@ -161,6 +187,15 @@ public class AdminController : Controller
             return RedirectToAction("Accessories");
         }
 
+        // Validate phụ kiện
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thiếu thông tin";
+            TempData["ToastMsg"] = "Tên phụ kiện không được để trống!";
+            return RedirectToAction("Accessories");
+        }
+
         var path = await _img.SaveAsync(imageFile);
         if (path != null) model.ImageUrl = path;
 
@@ -210,16 +245,28 @@ public class AdminController : Controller
     // 4. NOTIFICATIONS
     public IActionResult Notifications()
     {
-        var list = _db.Notifications.OrderByDescending(n => n.Date).ToList();
+        var list = _db.Notifications
+            .Include(n => n.User)
+            .OrderByDescending(n => n.Date)
+            .ThenByDescending(n => n.Id)
+            .ToList();
+
+        ViewBag.Customers = _db.Users
+            .Where(u => u.Role != "admin")
+            .OrderBy(u => u.Name)
+            .ToList();
+
         return View(list);
     }
 
     [HttpPost]
     public IActionResult SaveNotification(Notification model)
     {
+        if (model.UserId == 0) model.UserId = null;
+
         if (model.Id == 0)
         {
-            model.Date = DateTime.UtcNow;
+            model.Date = DateTime.Now;
             _db.Notifications.Add(model);
             TempData["ToastMsg"] = "Thêm thông báo mới thành công!";
         }
@@ -230,6 +277,7 @@ public class AdminController : Controller
             {
                 existing.Title = model.Title;
                 existing.Content = model.Content;
+                existing.UserId = model.UserId;
             }
             TempData["ToastMsg"] = "Cập nhật thông báo thành công!";
         }
@@ -237,6 +285,36 @@ public class AdminController : Controller
         _db.SaveChanges();
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Thành công!";
+        return RedirectToAction("Notifications");
+    }
+
+    [HttpPost]
+    public IActionResult SendDirectNotification(int? targetUserId, string title, string content)
+    {
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thiếu thông tin";
+            TempData["ToastMsg"] = "Vui lòng nhập đầy đủ tiêu đề và nội dung thông báo.";
+            return RedirectToAction("Notifications", new { tab = "send" });
+        }
+
+        int? userId = (targetUserId.HasValue && targetUserId.Value > 0) ? targetUserId.Value : null;
+
+        _db.Notifications.Add(new Notification
+        {
+            UserId = userId,
+            Title = title.Trim(),
+            Content = content.Trim(),
+            Date = DateTime.Now
+        });
+        _db.SaveChanges();
+
+        TempData["ToastType"] = "success";
+        TempData["ToastTitle"] = "Đã gửi thông báo!";
+        TempData["ToastMsg"] = userId.HasValue
+            ? "Thông báo đã được gửi trực tiếp tới khách hàng."
+            : "Thông báo đã được gửi tới tất cả khách hàng.";
         return RedirectToAction("Notifications");
     }
 
@@ -265,9 +343,26 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult SaveEvent(Event model)
     {
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thiếu thông tin";
+            TempData["ToastMsg"] = "Tên sự kiện / khuyến mãi không được để trống!";
+            return RedirectToAction("Events");
+        }
+
         if (model.Id == 0)
         {
             _db.Events.Add(model);
+            _db.Notifications.Add(new Notification
+            {
+                UserId = null,
+                Title = $"Khuyến mãi / Sale mới: {model.Name}",
+                Content = string.IsNullOrWhiteSpace(model.Code)
+                    ? $"Chương trình ưu đãi mới áp dụng đến {model.EndDate:dd/MM/yyyy}."
+                    : $"Nhập mã {model.Code} để nhận ưu đãi. Hiệu lực đến {model.EndDate:dd/MM/yyyy}.",
+                Date = DateTime.Now
+            });
             TempData["ToastMsg"] = "Thêm sự kiện mới thành công!";
         }
         else
@@ -611,7 +706,17 @@ public class AdminController : Controller
         if (tradeIn != null)
         {
             tradeIn.Status = status;
-            if (estimatedPrice.HasValue) tradeIn.EstimatedPrice = estimatedPrice.Value;
+            if (estimatedPrice.HasValue)
+            {
+                if (estimatedPrice.Value < 0)
+                {
+                    TempData["ToastType"] = "warning";
+                    TempData["ToastTitle"] = "Giá thẩm định không hợp lệ";
+                    TempData["ToastMsg"] = "Giá đề xuất thẩm định phải lớn hơn 0!";
+                    return RedirectToAction("TradeIns");
+                }
+                tradeIn.EstimatedPrice = estimatedPrice.Value;
+            }
             if (adminNote != null) tradeIn.AdminNote = adminNote;
             _db.SaveChanges();
             TempData["ToastType"] = "success";

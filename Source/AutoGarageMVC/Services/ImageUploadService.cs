@@ -13,6 +13,12 @@ public class ImageUploadService
     {
         if (file == null || file.Length == 0) return null;
         
+        // Giới hạn kích thước tối đa 10MB
+        if (file.Length > 10 * 1024 * 1024)
+        {
+            return null;
+        }
+
         // Kiểm tra định dạng hợp lệ
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         var allowedExts = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".jfif", ".bmp" };

@@ -39,7 +39,35 @@ public class DepositController : Controller
             return RedirectToAction("Index", new { carId = model.CarId });
         }
 
+        // Kiểm tra định dạng số điện thoại Việt Nam
+        var phoneClean = model.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập số điện thoại hợp lệ (10 số, bắt đầu bằng 03, 05, 07, 08, 09)!";
+            return RedirectToAction("Index", new { carId = model.CarId });
+        }
+        model.PhoneNumber = phoneClean;
+
+        // Kiểm tra số tiền cọc tối thiểu (Quy định tối thiểu 5 triệu VNĐ)
+        if (model.DepositAmount < 5_000_000)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Số tiền cọc chưa đủ định mức";
+            TempData["ToastMsg"] = "Số tiền đặt cọc giữ xe tối thiểu theo quy định là 5.000.000 ₫!";
+            return RedirectToAction("Index", new { carId = model.CarId });
+        }
+
         var car = model.CarId.HasValue ? _db.Cars.Find(model.CarId.Value) : null;
+        if (car == null && !model.CarId.HasValue)
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Chưa chọn xe";
+            TempData["ToastMsg"] = "Vui lòng chọn mẫu xe muốn đặt cọc giữ chỗ!";
+            return RedirectToAction("Index");
+        }
+
         var userEmail = User.Identity?.Name;
         var user = !string.IsNullOrEmpty(userEmail) ? _db.Users.FirstOrDefault(u => u.Email == userEmail) : null;
 
@@ -48,7 +76,6 @@ public class DepositController : Controller
         model.DepositCode = depositCode;
         model.UserId = user?.Id;
         model.CarName = car != null ? $"{car.Name} ({car.Brand})" : "Mẫu xe đặt cọc";
-        if (model.DepositAmount <= 0) model.DepositAmount = 20_000_000;
         model.PaymentStatus = "Chờ thanh toán";
         model.CreatedAt = DateTime.Now;
 

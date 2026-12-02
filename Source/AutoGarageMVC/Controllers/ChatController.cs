@@ -60,6 +60,12 @@ public class ChatController : Controller
             return BadRequest(new { message = "Nội dung tin nhắn không được để trống." });
         }
 
+        var cleanText = request.Text.Trim();
+        if (cleanText.Length > 1000)
+        {
+            return BadRequest(new { message = "Nội dung tin nhắn tối đa 1000 ký tự." });
+        }
+
         var userEmail = User.Identity.Name;
         var user = _db.Users.FirstOrDefault(u => u.Email == userEmail);
         if (user == null)

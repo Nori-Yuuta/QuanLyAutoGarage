@@ -402,14 +402,11 @@ C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debu
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\5ajzri4vfo-{0}-5lfz4ov5ct-5lfz4ov5ct.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\fyf86r47yw-{0}-vt6m0om2ua-vt6m0om2ua.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\54gkz9u22g-{0}-l9kddhj9nm-l9kddhj9nm.gz
-C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\imfdqirqjn-{0}-qoxkr4wlb4-qoxkr4wlb4.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\qykdrrw4c6-{0}-lkamxu883z-lkamxu883z.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\c8wr5d9pjy-{0}-80r89xyd0s-80r89xyd0s.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\4zld8cj89s-{0}-b9sayid5wm-b9sayid5wm.gz
-C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\8oj2sphoh1-{0}-qt3dr1p2kj-qt3dr1p2kj.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\oxoobizou3-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\u1p0ihi79h-{0}-xp4stodfyu-xp4stodfyu.gz
-C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\1dzkngcfi5-{0}-9ed64qz7gz-9ed64qz7gz.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\7owlyz6fx8-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\fodagekecp-{0}-6v3zfxxdsg-6v3zfxxdsg.gz
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\9x2g0papyw-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -485,4 +482,7 @@ C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debu
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\AutoGarageMVC.genruntimeconfig.cache
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\ref\AutoGarageMVC.dll
 C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\tiz44r7ttx-{0}-0xwlxjs3p3-0xwlxjs3p3.gz
-C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\eeiq15ytrh-{0}-99je0ji73n-99je0ji73n.gz
+C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\imfdqirqjn-{0}-94cdtsu7qy-94cdtsu7qy.gz
+C:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\1dzkngcfi5-{0}-3kdzurxj59-3kdzurxj59.gz
+c:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\eeiq15ytrh-{0}-7zu8zb9hei-7zu8zb9hei.gz
+c:\Users\sukap\OneDrive\Documents\Website_garage_auto_MVC\AutoGarageMVC\obj\Debug\net10.0\compressed\8oj2sphoh1-{0}-0up0kbkq2j-0up0kbkq2j.gz

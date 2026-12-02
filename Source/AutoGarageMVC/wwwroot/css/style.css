@@ -33,26 +33,28 @@ button, input, select, textarea, .btn, .btn-submit, .service-submit-btn, .val-su
   top: 0;
   display: flex;
   align-items: center;
-  gap: 30px;
-  padding: 15px 40px;
+  gap: 16px;
+  padding: 12px 24px;
   background: #1a1a1a;
   color: #fff;
   z-index: 100;
   box-shadow: 0 2px 12px rgba(0,0,0,0.2);
 }
 
-.logo { font-size: 22px; font-weight: 800; color: #ffcc00; }
+.logo { font-size: 20px; font-weight: 800; color: #ffcc00; white-space: nowrap; flex-shrink: 0; }
 
-.menu { display: flex; list-style: none; gap: 5px; }
-.menu-item { position: relative; }
+.menu { display: flex; list-style: none; gap: 2px; flex-wrap: nowrap; }
+.menu-item { position: relative; flex-shrink: 0; }
 
 .menu-link, .menu-item > a {
   display: block;
-  padding: 12px 18px;
+  padding: 8px 11px;
   color: #eee;
   text-decoration: none;
   border-radius: 6px;
+  font-size: 13.5px;
   font-weight: 500;
+  white-space: nowrap;
   transition: background 0.2s;
 }
 
@@ -108,7 +110,170 @@ button, input, select, textarea, .btn, .btn-submit, .service-submit-btn, .val-su
   color: #333;
 }
 
-.header-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+.notif-wrapper {
+  position: relative;
+}
+
+.btn-notif {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #333;
+  border: none;
+  color: #fff;
+  padding: 8px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.btn-notif:hover {
+  background: #444;
+}
+
+.notif-red-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e63946;
+  border: 2px solid #1a1a1a;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 340px;
+  max-width: 90vw;
+  background: #fff;
+  color: #1a1a1a;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.22);
+  border: 1px solid #e5e5e5;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.notif-dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #eee;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.notif-mark-all {
+  background: none;
+  border: none;
+  color: #e63946;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.notif-dropdown-list {
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f1f1;
+  text-decoration: none;
+  color: #1a1a1a;
+  transition: background 0.2s;
+}
+
+.notif-item:hover {
+  background: #f9f9f9;
+}
+
+.notif-item.unread {
+  background: #fffbeb;
+}
+
+.notif-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.notif-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.notif-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e63946;
+  flex-shrink: 0;
+}
+
+.notif-item-content {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notif-item-date {
+  font-size: 11px;
+  color: #888;
+  margin-top: 5px;
+}
+
+.notif-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+}
+
+.notif-dropdown-footer {
+  display: block;
+  text-align: center;
+  padding: 10px 16px;
+  background: #f8f9fa;
+  border-top: 1px solid #eee;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.notif-dropdown-footer:hover {
+  background: #ffcc00;
+}
 
 .btn-cart {
   display: inline-flex;
@@ -117,10 +282,10 @@ button, input, select, textarea, .btn, .btn-submit, .service-submit-btn, .val-su
   background: #333;
   border: none;
   color: #fff;
-  padding: 10px 14px;
+  padding: 8px 11px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 15px;
   position: relative;
 }
 
@@ -139,14 +304,15 @@ button, input, select, textarea, .btn, .btn-submit, .service-submit-btn, .val-su
 .header-login-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 6px;
+  padding: 8px 12px;
   background: #ffcc00;
   color: #1a1a1a;
   text-decoration: none;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 12.5px;
+  white-space: nowrap;
   transition: background 0.2s;
 }
 .header-login-btn:hover { background: #ffaa00; }
@@ -586,13 +752,14 @@ button.header-login-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 15px;
+  padding: 8px 12px;
   background: #2a2a2a;
   color: #ff6b6b;
   border: 1px solid #444;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
   font-family: inherit;
   transition: all 0.2s ease;
@@ -631,4 +798,1318 @@ a.logo:hover {
 
 .dropdown-group ul li a::first-letter {
   text-transform: uppercase;
+}
+
+/* =========================================================================
+   ANIMATION LƯỚT LÊN THEO THỨ TỰ 1-2-3 CHO BẢN TIN MỚI NHẤT
+========================================================================= */
+.news-reveal-card {
+  opacity: 0;
+  transform: translateY(60px);
+}
+
+.news-reveal-card.is-visible {
+  animation: newsSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--news-delay, 0s);
+}
+
+@keyframes newsSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================================
+   CAROUSEL 3 SLIDE LƯỚT TỪ PHẢI SANG TRÁI CHO MỤC GIỚI THIỆU CỬA HÀNG
+========================================================================= */
+.store-carousel-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.store-carousel-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.store-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.store-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 2px;
+}
+
+.store-carousel-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+  flex-wrap: wrap;
+}
+
+.store-slide-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.store-slide-arrow:hover {
+  background: #1a1a1a;
+  color: #ffcc00;
+  border-color: #1a1a1a;
+}
+
+.store-slide-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.store-slide-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #e0e0e0;
+  background: #f8f9fa;
+  color: #555;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.store-slide-tab.active {
+  background: #1a1a1a;
+  color: #ffcc00;
+  border-color: #1a1a1a;
+}
+
+/* =========================================================================
+   MỤC ĐỐI TÁC CHIẾN LƯỢC
+========================================================================= */
+.partners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+}
+
+.partner-card {
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  padding: 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.partner-card:hover {
+  transform: translateY(-4px);
+  border-color: #ffcc00;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+}
+
+.partner-logo-mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f5f5f7;
+  color: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.28s ease, color 0.28s ease;
+}
+
+.partner-card:hover .partner-logo-mark {
+  background: #1a1a1a;
+  color: #ffcc00;
+}
+
+.partner-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1a1a1a;
+  letter-spacing: 0.4px;
+}
+
+.partner-role {
+  font-size: 12px;
+  color: #777;
+  font-weight: 500;
+}
+
+/* =========================================================================
+   BANNER TOÀN MÀN HÌNH CHUẨN FERRARI (VIDEO NỀN & FLASHSALE TRONG SUỐT Ở ĐÁY)
+========================================================================= */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.ferrari-hero-banner {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  height: 100vh;
+  min-height: 680px;
+  max-height: 1050px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  background: #000;
+}
+
+/* Ảnh nền chuyển động Ken Burns mượt mà + ánh sáng lướt */
+.hero-animated-bg {
+  position: absolute;
+  inset: -4%;
+  background: url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  z-index: 0;
+  animation: heroKenBurns 14s ease-in-out infinite alternate;
+  filter: brightness(0.72) contrast(1.1);
+}
+
+@keyframes heroKenBurns {
+  0% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.08) translate(-1.5%, -0.8%); }
+  100% { transform: scale(1.15) translate(1.2%, -1.5%); }
+}
+
+.hero-light-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 204, 0, 0.08) 45%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 204, 0, 0.06) 55%,
+    transparent 80%
+  );
+  background-size: 200% 200%;
+  animation: heroLightSweep 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes heroLightSweep {
+  0% { background-position: 150% 0%; }
+  100% { background-position: -50% 0%; }
+}
+
+/* Video nền tràn viền 100% */
+.hero-video-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  filter: brightness(0.7) contrast(1.1);
+}
+
+/* Lớp phủ điện ảnh */
+.ferrari-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.4) 0%,
+    rgba(0, 0, 0, 0.15) 45%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
+  z-index: 2;
+}
+
+/* NỘI DUNG CHÍNH Ở TRUNG TÂM — GIÃN CÁCH RÕ RỆT VỚI FLASHSALE BÊN DƯỚI */
+.ferrari-hero-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  max-width: 860px;
+  padding: 0 24px 40px;
+  transform: translateY(-75px); /* Nhích lên trên cao rõ rệt để tách biệt hoàn toàn với Flash Sale */
+}
+
+.ferrari-hero-content .hero-title {
+  font-size: 54px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.85);
+}
+
+.ferrari-hero-content .hero-title::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 4px;
+  background: #ffcc00;
+  margin: 16px auto 0;
+  border-radius: 2px;
+}
+
+.ferrari-hero-content .hero-subtitle {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #eeeeee;
+  margin-bottom: 26px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+}
+
+.ferrari-hero-content .hero-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* =========================================================================
+   FLASH SALE TRONG SUỐT Ở GÓC TRÁI ĐÁY BANNER — TO RÕ, THỜI GIAN NẰM DƯỚI
+========================================================================= */
+.ferrari-banner-flashsale {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  width: 100%;
+  z-index: 4;
+  background: transparent !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 18px 48px 12px;
+}
+
+.flash-transparent-bar {
+  max-width: 1350px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  background: transparent !important;
+}
+
+.flash-code-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: transparent !important;
+}
+
+.flash-pulse-badge {
+  background: #e63946;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+.flash-text-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.flash-code-transparent {
+  background: transparent !important;
+  border: 2px dashed #ffcc00;
+  color: #ffcc00;
+  border-radius: 8px;
+  padding: 7px 18px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.flash-code-transparent:hover {
+  background: rgba(255, 204, 0, 0.2) !important;
+}
+
+/* Cụm thời hạn nằm bên trái, ngay dưới Flash Sale */
+.flash-timer-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: transparent !important;
+}
+
+.flash-timer-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e0e0e0;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.countdown-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent !important;
+}
+
+.countdown-mini .cd-num-box b {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffcc00;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+}
+
+.countdown-mini .cd-num-box small {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-left: 4px;
+}
+
+.cd-num-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  background: transparent !important;
+}
+
+.cd-num-box b {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffcc00;
+  font-family: monospace, sans-serif;
+}
+
+.cd-num-box small {
+  font-size: 10px;
+  color: #ffffff;
+}
+
+.cd-dot {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 900px) {
+  .ferrari-hero-content .hero-title {
+    font-size: 34px;
+  }
+  .ferrari-hero-content {
+    transform: translateY(-40px);
+  }
+  .flash-transparent-bar {
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+
+
+
+/* =========================================================================
+   1. FULLSCREEN VIDEO HERO BANNER & TÍCH HỢP FLASH SALE
+========================================================================= */
+.fullscreen-hero-video-banner {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  padding: 100px 30px 80px;
+}
+
+/* Video nền bọc toàn màn hình */
+.hero-bg-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  filter: brightness(0.7) contrast(1.1);
+}
+
+/* Lớp gradient điện ảnh kết hợp */
+.hero-cinematic-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 75% 30%, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.85) 75%),
+              linear-gradient(to top, #0b0b0b 0%, transparent 35%);
+  z-index: 2;
+}
+
+/* Container bên trong banner */
+.hero-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1320px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 50px;
+  align-items: center;
+}
+
+/* Cột chữ bên trái banner */
+.hero-main-text {
+  animation: heroSlideInLeft 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-tag-badge {
+  display: inline-block;
+  background: rgba(255, 204, 0, 0.15);
+  color: #ffcc00;
+  border: 1px solid rgba(255, 204, 0, 0.4);
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.hero-main-text .hero-title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+}
+
+.hero-main-text .hero-title::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 4px;
+  background: #ffcc00;
+  margin-top: 18px;
+  border-radius: 2px;
+}
+
+.hero-main-text .hero-subtitle {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #e0e0e0;
+  margin-bottom: 35px;
+  max-width: 580px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.hero-btn-group {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hero-btn-group .hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 30px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  text-decoration: none;
+}
+
+.hero-btn-group .hero-btn-primary {
+  background: #ffcc00;
+  color: #1a1a1a;
+  box-shadow: 0 8px 25px rgba(255, 204, 0, 0.35);
+}
+
+.hero-btn-group .hero-btn-primary:hover {
+  background: #ffbb00;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(255, 204, 0, 0.5);
+}
+
+.hero-btn-group .hero-btn-outline {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.hero-btn-group .hero-btn-outline:hover {
+  background: #ffffff;
+  color: #1a1a1a;
+  border-color: #ffffff;
+  transform: translateY(-3px);
+}
+
+/* THẺ FLASH SALE GỌN GÀNG TRÊN BANNER (GLASSMORPHISM) */
+.hero-flash-sale-card {
+  background: rgba(20, 20, 20, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 32px 36px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: heroSlideInRight 1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+.flash-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+}
+
+.flash-live-dot {
+  width: 10px;
+  height: 10px;
+  background: #e63946;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+  box-shadow: 0 0 10px #e63946;
+  animation: pulseLive 1.5s infinite;
+}
+
+@keyframes pulseLive {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+.flash-card-title {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  flex: 1;
+}
+
+.flash-discount-badge {
+  background: #e63946;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.4);
+}
+
+.flash-promo-desc {
+  color: #cccccc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.flash-promo-desc strong {
+  color: #ffcc00;
+  font-size: 18px;
+}
+
+.flash-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px dashed rgba(255, 204, 0, 0.5);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 22px;
+}
+
+.flash-code-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffcc00;
+  letter-spacing: 3px;
+  font-family: monospace, sans-serif;
+}
+
+.flash-copy-btn {
+  background: #ffcc00;
+  color: #1a1a1a;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.flash-copy-btn:hover {
+  background: #ffaa00;
+  transform: scale(1.05);
+}
+
+.flash-timer-title {
+  font-size: 12px;
+  color: #999999;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.countdown-hero {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cd-item {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cd-num {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cd-txt {
+  font-size: 10px;
+  color: #aaaaaa;
+  text-transform: uppercase;
+}
+
+.cd-colon {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffcc00;
+}
+
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  transition: all 0.3s;
+  animation: floatDown 2s ease-in-out infinite;
+}
+
+.hero-scroll-indicator:hover {
+  color: #ffcc00;
+}
+
+@keyframes floatDown {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 8px); }
+}
+
+@keyframes heroSlideInLeft {
+  from { opacity: 0; transform: translateX(-50px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes heroSlideInRight {
+  from { opacity: 0; transform: translateX(50px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* =========================================================================
+   2. STAGGER ANIMATION CHẠY LÊN THEO THỨ TỰ 1, 2, 3 CHO DỊCH VỤ & BẢN TIN
+========================================================================= */
+.services-stagger-section,
+.news-stagger-section {
+  padding: 80px 20px;
+  background: #f8f9fa;
+  overflow: hidden;
+}
+
+.news-stagger-section {
+  background: #ffffff;
+}
+
+.section-tag-gold {
+  display: inline-block;
+  background: #ffcc00;
+  color: #1a1a1a;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.section-main-heading {
+  font-size: 32px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0 0 10px;
+  letter-spacing: -0.5px;
+}
+
+.section-desc {
+  font-size: 15px;
+  color: #666;
+  margin: 0;
+}
+
+.services-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.news-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.view-all-link {
+  color: #1a1a1a;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.view-all-link:hover {
+  color: #c97d00;
+}
+
+/* Grid dịch vụ */
+.services-grid-stagger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Thẻ Dịch Vụ */
+.service-stagger-card {
+  position: relative;
+  background: #ffffff;
+  padding: 36px 28px;
+  border-radius: 16px;
+  border: 1px solid #eaeaea;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.service-stagger-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.1);
+  border-color: #ffcc00;
+}
+
+.service-card-number {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #ebebeb;
+  font-family: monospace, sans-serif;
+}
+
+.service-icon-box {
+  width: 64px;
+  height: 64px;
+  background: #1a1a1a;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.service-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.service-text {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  flex: 1;
+  margin-bottom: 20px;
+}
+
+.service-link {
+  font-weight: 700;
+  font-size: 14px;
+  color: #1a1a1a;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.service-link:hover {
+  color: #c97d00;
+}
+
+/* Grid Bản tin */
+.news-grid-stagger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.news-stagger-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+  border: 1px solid #eaeaea;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease;
+}
+
+.news-stagger-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.12);
+}
+
+.news-img-wrap {
+  height: 200px;
+  overflow: hidden;
+}
+
+.news-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.news-stagger-card:hover .news-thumb {
+  transform: scale(1.06);
+}
+
+.news-img-placeholder {
+  height: 190px;
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.news-body {
+  padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.news-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.news-cat {
+  background: #f0f0f0;
+  color: #333;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.news-date {
+  font-size: 12px;
+  color: #888;
+}
+
+.news-card-title {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0 0 10px;
+}
+
+.news-card-title a {
+  color: #1a1a1a;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.news-card-title a:hover {
+  color: #c97d00;
+}
+
+.news-summary {
+  font-size: 13.5px;
+  color: #666;
+  line-height: 1.6;
+  margin: 0 0 18px;
+  flex: 1;
+}
+
+.news-readmore {
+  color: #1a1a1a;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.news-readmore:hover {
+  color: #c97d00;
+}
+
+/* QUY TẮC ANIMATION STAGGER: 1 -> 2 -> 3 CHẠY LÊN TỪ DƯỚI */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Khi vào tầm nhìn cuộn trang (in-view) */
+.in-view .stagger-item.stagger-1 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.1s;
+}
+
+.in-view .stagger-item.stagger-2 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.25s;
+}
+
+.in-view .stagger-item.stagger-3 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.4s;
+}
+
+.in-view .stagger-item.stagger-4 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.55s;
+}
+
+.scroll-reveal-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.in-view.scroll-reveal-up,
+.in-view .scroll-reveal-up {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================================
+   3. PHẦN THÔNG TIN CỬA HÀNG: LƯỚT TỪ PHẢI SANG TRÁI, NÚT CHI TIẾT & HOTLINE Ở DƯỚI
+========================================================================= */
+.store-info-section {
+  background: #ffffff;
+  padding: 90px 20px;
+  border-top: 1px solid #eaeaea;
+  overflow: hidden;
+}
+
+.store-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 50px;
+  align-items: center;
+}
+
+/* KHỐI THÔNG TIN LƯỚT TỪ PHẢI SANG TRÁI */
+.store-slide-from-right {
+  opacity: 0;
+  transform: translateX(80px);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.in-view .store-slide-from-right,
+.store-info-section.in-view .store-slide-from-right {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.store-badge-gold {
+  background: #ffcc00;
+  color: #1a1a1a;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.store-heading {
+  font-size: 34px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0 0 16px;
+  letter-spacing: -0.5px;
+}
+
+.store-lead {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #555555;
+  margin-bottom: 28px;
+}
+
+.store-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 35px;
+}
+
+.store-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14.5px;
+  color: #333333;
+}
+
+.detail-icon-circle {
+  width: 38px;
+  height: 38px;
+  background: #1a1a1a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.highlight-contact {
+  color: #1a1a1a;
+  font-weight: 800;
+}
+
+.highlight-sos {
+  color: #e63946;
+  font-weight: 800;
+}
+
+/* CÁC NÚT BỐ TRÍ DƯỚI CÙNG RÕ RÀNG */
+.store-action-buttons {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.store-btn-about {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 26px;
+  background: #ffcc00;
+  color: #1a1a1a;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(255, 204, 0, 0.3);
+  transition: all 0.25s ease;
+}
+
+.store-btn-about:hover {
+  background: #ffbb00;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(255, 204, 0, 0.45);
+}
+
+.store-btn-hotline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 26px;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.25s ease;
+}
+
+.store-btn-hotline:hover {
+  background: #333333;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* KHỐI HÌNH ẢNH SHOWROOM */
+.store-image-box {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.85s ease 0.2s, transform 0.85s ease 0.2s;
+}
+
+.in-view .store-image-box,
+.store-info-section.in-view .store-image-box {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.showroom-frame {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+  border: 4px solid #ffffff;
+}
+
+.showroom-photo {
+  width: 100%;
+  height: 380px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.showroom-frame:hover .showroom-photo {
+  transform: scale(1.04);
+}
+
+.showroom-badge {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(26, 26, 26, 0.85);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 204, 0, 0.4);
+}
+
+.badge-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffcc00;
+  display: block;
+}
+
+.badge-txt {
+  font-size: 11px;
+  color: #cccccc;
+  text-transform: uppercase;
+}
+
+/* RESPONSIVE */
+@@media (max-width: 992px) {
+  .hero-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .fullscreen-hero-video-banner {
+    padding-top: 120px;
+    min-height: auto;
+  }
+  .hero-main-text .hero-title {
+    font-size: 38px;
+  }
+  .store-container {
+    grid-template-columns: 1fr;
+  }
+  .store-slide-from-right {
+    transform: translateY(40px);
+  }
+  .news-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
 }
