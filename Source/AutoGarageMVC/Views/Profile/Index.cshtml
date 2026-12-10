@@ -28,6 +28,26 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
         Lịch sử đơn hàng (@Model.Orders.Count)
       </a>
+      <a href="javascript:void(0)" class="profile-nav-item" id="nav-deposits" onclick="showPanel('deposits', this)" style="padding:10px 14px;border-radius:6px;text-decoration:none;color:#555;font-weight:600;display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+        Đặt cọc giữ xe (@Model.Deposits.Count)
+      </a>
+      <a href="javascript:void(0)" class="profile-nav-item" id="nav-testdrives" onclick="showPanel('testdrives', this)" style="padding:10px 14px;border-radius:6px;text-decoration:none;color:#555;font-weight:600;display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17l1.5-6.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 17M5 17v3M19 17v3"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>
+        Lịch hẹn lái thử (@Model.TestDrives.Count)
+      </a>
+      <a href="javascript:void(0)" class="profile-nav-item" id="nav-appointments" onclick="showPanel('appointments', this)" style="padding:10px 14px;border-radius:6px;text-decoration:none;color:#555;font-weight:600;display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+        Lịch bảo dưỡng (@Model.ServiceAppointments.Count)
+      </a>
+      <a href="javascript:void(0)" class="profile-nav-item" id="nav-tradeins" onclick="showPanel('tradeins', this)" style="padding:10px 14px;border-radius:6px;text-decoration:none;color:#555;font-weight:600;display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Định giá xe cũ (@Model.TradeIns.Count)
+      </a>
+      <a href="javascript:void(0)" class="profile-nav-item" id="nav-wishlist" onclick="showPanel('wishlist', this)" style="padding:10px 14px;border-radius:6px;text-decoration:none;color:#555;font-weight:600;display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        Yêu thích (@Model.Wishlist.Count)
+      </a>
       <a href="javascript:void(0)" class="profile-nav-item" id="nav-notifications" onclick="showPanel('notifications', this)" style="padding:10px 14px;border-radius:6px;text-decoration:none;color:#555;font-weight:600;display:flex;align-items:center;gap:8px;">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
         Quản lý thông báo (@Model.Notifications.Count)
@@ -120,7 +140,7 @@
                   <strong style="color:#111;font-size:15px">@o.OrderCode</strong>
                   <span style="font-size:13px;color:#777;margin-left:10px">@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
                 </div>
-                <span style="background:#e3f2fd;color:#1976d2;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600">Đã tiếp nhận</span>
+                <span style="background:#e3f2fd;color:#1976d2;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600">@o.Status</span>
               </div>
               <div style="margin-bottom:12px">
                 @foreach (var it in o.Items)
@@ -133,7 +153,17 @@
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;border-top:1px dashed #ddd;padding-top:8px">
                 <span style="color:#666">Tổng tiền:</span>
-                <strong style="color:#e63946;font-size:16px">@o.Total.ToString("N0") ₫</strong>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <strong style="color:#e63946;font-size:16px">@o.Total.ToString("N0") ₫</strong>
+                  @if (o.Status == "Chờ xử lý")
+                  {
+                    <form method="post" action="/Profile/CancelOrder" style="margin:0" onsubmit="return confirm('Xác nhận hủy đơn hàng @o.OrderCode?')">
+                      @Html.AntiForgeryToken()
+                      <input type="hidden" name="id" value="@o.Id" />
+                      <button type="submit" style="padding:5px 10px;background:#fff;color:#e63946;border:1px solid #e63946;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">Hủy đơn</button>
+                    </form>
+                  }
+                </div>
               </div>
             </div>
           }
@@ -200,6 +230,237 @@
                   </svg>
                 </button>
               </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- PANEL: ĐẶT CỌC GIỮ XE -->
+    <div class="panel" id="panel-deposits" style="display:none">
+      <h2 style="margin-top:0;margin-bottom:8px">Đặt Cọc Giữ Xe Trực Tuyến</h2>
+      <p style="color:#666;font-size:14px;margin-bottom:24px">Theo dõi tiến trình giữ xe và yêu cầu hủy / hoàn cọc trực tuyến trước khi ký hợp đồng mua bán.</p>
+
+      @if (!Model.Deposits.Any())
+      {
+        <div style="text-align:center;padding:40px;color:#888">
+          <p>Bạn chưa có đơn đặt cọc giữ xe nào.</p>
+          <a href="/Cars/Configure" class="btn-primary" style="display:inline-block;margin-top:10px;text-decoration:none">Cấu hình &amp; Đặt cọc xe ngay</a>
+        </div>
+      }
+      else
+      {
+        <div style="display:flex;flex-direction:column;gap:14px">
+          @foreach (var d in Model.Deposits)
+          {
+            <div style="border:1px solid #eee;border-radius:10px;padding:16px 18px;background:#fafafa">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:8px">
+                <div>
+                  <strong style="color:#111;font-size:15px">@d.DepositCode</strong>
+                  <span style="font-size:12px;color:#777;margin-left:8px">@d.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <span style="background:#fff3cd;color:#856404;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:700">@d.PaymentStatus</span>
+              </div>
+              <div style="font-size:14px;color:#333;margin-bottom:6px"><strong>Mẫu xe:</strong> @d.CarName — Màu: @(d.CarColor ?? "Tiêu chuẩn")</div>
+              <div style="font-size:14px;color:#333;margin-bottom:6px"><strong>Số tiền cọc:</strong> <span style="color:#e63946;font-weight:700">@d.DepositAmount.ToString("N0") ₫</span> (@d.PaymentMethod)</div>
+              @if (!string.IsNullOrWhiteSpace(d.Note))
+              {
+                <div style="font-size:13px;color:#666;margin-bottom:10px"><strong>Ghi chú:</strong> @d.Note</div>
+              }
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+                @if (d.PaymentStatus == "Chờ thanh toán")
+                {
+                  <a href="/Deposit/Payment?depositCode=@d.DepositCode" style="padding:7px 14px;background:#ffcc00;color:#1a1a1a;border-radius:6px;font-size:12.5px;font-weight:700;text-decoration:none">Thanh toán ngay</a>
+                }
+                @if (d.PaymentStatus == "Chờ thanh toán" || d.PaymentStatus == "Đã thanh toán" || d.PaymentStatus == "Đã xác nhận giữ xe")
+                {
+                  <form method="post" action="/Profile/CancelDeposit" style="display:inline" onsubmit="return confirm('Xác nhận hủy đặt cọc / yêu cầu hoàn cọc cho mã @d.DepositCode?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@d.Id" />
+                    <button type="submit" style="padding:7px 14px;background:#fff;color:#e63946;border:1px solid #e63946;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer">
+                      @(d.PaymentStatus == "Chờ thanh toán" ? "Hủy đặt cọc" : "Yêu cầu hoàn cọc")
+                    </button>
+                  </form>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- PANEL: LỊCH HẸN LÁI THỬ -->
+    <div class="panel" id="panel-testdrives" style="display:none">
+      <h2 style="margin-top:0;margin-bottom:8px">Lịch Hẹn Lái Thử Xe</h2>
+      <p style="color:#666;font-size:14px;margin-bottom:24px">Quản lý các lịch hẹn trải nghiệm xe tại Đại lý hoặc tận nhà.</p>
+
+      @if (!Model.TestDrives.Any())
+      {
+        <div style="text-align:center;padding:40px;color:#888">
+          <p>Bạn chưa có lịch hẹn lái thử nào.</p>
+          <a href="/Cars/TestDrive" class="btn-primary" style="display:inline-block;margin-top:10px;text-decoration:none">Đăng ký lái thử ngay</a>
+        </div>
+      }
+      else
+      {
+        <div style="display:flex;flex-direction:column;gap:14px">
+          @foreach (var t in Model.TestDrives)
+          {
+            <div style="border:1px solid #eee;border-radius:10px;padding:16px 18px;background:#fafafa">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:8px">
+                <strong style="color:#111;font-size:15px">@t.CarModelName</strong>
+                <span style="background:#e3f2fd;color:#1565c0;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:700">@t.Status</span>
+              </div>
+              <div style="font-size:14px;color:#333;margin-bottom:6px"><strong>Ngày hẹn:</strong> @t.PreferredDate.ToString("dd/MM/yyyy") — @t.PreferredTimeSlot</div>
+              <div style="font-size:14px;color:#333;margin-bottom:6px"><strong>Hình thức:</strong> @t.LocationType @(!string.IsNullOrWhiteSpace(t.HomeAddress) ? $"({t.HomeAddress})" : "")</div>
+              @if (!string.IsNullOrWhiteSpace(t.Note))
+              {
+                <div style="font-size:13px;color:#666;margin-bottom:10px"><strong>Ghi chú:</strong> @t.Note</div>
+              }
+              @if (t.Status != "Hoàn thành" && t.Status != "Đã hủy")
+              {
+                <form method="post" action="/Profile/CancelTestDrive" style="margin-top:8px" onsubmit="return confirm('Bạn có chắc muốn hủy lịch hẹn lái thử này?')">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@t.Id" />
+                  <button type="submit" style="padding:7px 14px;background:#fff;color:#e63946;border:1px solid #e63946;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer">Hủy lịch hẹn</button>
+                </form>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- PANEL: YÊU THÍCH -->
+    <div class="panel" id="panel-wishlist" style="display:none">
+      <h2 style="margin-top:0;margin-bottom:8px">Xe &amp; Phụ Kiện Yêu Thích</h2>
+      <p style="color:#666;font-size:14px;margin-bottom:24px">Danh sách các mẫu xe và phụ kiện bạn đã lưu để theo dõi.</p>
+
+      @if (!Model.Wishlist.Any())
+      {
+        <div style="text-align:center;padding:40px;color:#888">
+          <p>Bạn chưa lưu sản phẩm yêu thích nào.</p>
+          <a href="/Cars" class="btn-primary" style="display:inline-block;margin-top:10px;text-decoration:none">Khám phá các dòng xe</a>
+        </div>
+      }
+      else
+      {
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));gap:16px">
+          @foreach (var w in Model.Wishlist)
+          {
+            <div style="border:1px solid #eee;border-radius:10px;overflow:hidden;background:#fafafa;display:flex;flex-direction:column">
+              <a href="/Product/Detail?type=@w.ItemType&id=@w.ItemId" style="text-decoration:none;color:inherit;display:block">
+                <div style="height:140px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                  @if (!string.IsNullOrWhiteSpace(w.ImageUrl) && (w.ImageUrl.StartsWith("/") || w.ImageUrl.StartsWith("http") || w.ImageUrl.StartsWith("data:image/")))
+                  {
+                    <img src="@w.ImageUrl" alt="@w.Name" style="width:100%;height:100%;object-fit:cover" />
+                  }
+                  else
+                  {
+                    <span style="color:#999;font-size:12px">AutoGarage</span>
+                  }
+                </div>
+                <div style="padding:12px">
+                  <div style="font-size:11px;color:#777;font-weight:700">@w.Subtitle</div>
+                  <div style="font-weight:700;font-size:14px;color:#111;margin:4px 0">@w.Name</div>
+                  <div style="color:#e63946;font-weight:700;font-size:14px">@w.Price</div>
+                </div>
+              </a>
+              <div style="padding:0 12px 12px;margin-top:auto">
+                <form method="post" action="/Profile/RemoveWishlist" style="margin:0">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@w.Id" />
+                  <button type="submit" style="width:100%;padding:6px 10px;background:#fff;color:#666;border:1px solid #ddd;border-radius:6px;font-size:12px;cursor:pointer">Bỏ yêu thích</button>
+                </form>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- PANEL: LỊCH BẢO DƯỠNG / SỬA CHỮA -->
+    <div id="panel-appointments" class="profile-panel" style="display:none;background:#fff;padding:24px;border-radius:10px;border:1px solid #eee">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;color:#111">Lịch bảo dưỡng & sửa chữa</h3>
+        <a href="/Services/BookAppointment" style="padding:8px 14px;background:#ffcc00;color:#111;border-radius:6px;text-decoration:none;font-weight:700;font-size:13px;">+ Đặt lịch mới</a>
+      </div>
+      @if (!Model.ServiceAppointments.Any())
+      {
+        <p style="color:#666">Bạn chưa có lịch bảo dưỡng nào.</p>
+      }
+      else
+      {
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          @foreach (var sa in Model.ServiceAppointments)
+          {
+            var badgeBg = sa.Status == "Completed" ? "#d4edda" : sa.Status == "Confirmed" ? "#cce5ff" : sa.Status == "Cancelled" ? "#f8d7da" : "#fff3cd";
+            var badgeCol = sa.Status == "Completed" ? "#155724" : sa.Status == "Confirmed" ? "#004085" : sa.Status == "Cancelled" ? "#721c24" : "#856404";
+            <div style="border:1px solid #eee;border-radius:8px;padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <div style="font-weight:700;color:#111;font-size:15px;">@sa.CarBrandAndModel (@sa.LicensePlate)</div>
+                <span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:@badgeBg;color:@badgeCol;">@sa.Status</span>
+              </div>
+              <div style="font-size:13px;color:#555;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;">
+                <div><strong>Gói dịch vụ:</strong> @sa.ServicePackage</div>
+                <div><strong>Ngày hẹn:</strong> @sa.AppointmentDate.ToString("dd/MM/yyyy") (@sa.TimeSlot)</div>
+                <div><strong>SĐT liên hệ:</strong> @sa.PhoneNumber</div>
+              </div>
+              @if (!string.IsNullOrWhiteSpace(sa.CustomerNotes))
+              {
+                <div style="margin-top:8px;font-size:12px;color:#666;background:#f8f9fa;padding:8px 10px;border-radius:6px;">
+                  <strong>Ghi chú:</strong> @sa.CustomerNotes
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- PANEL: ĐỊNH GIÁ THU CŨ ĐỔI MỚI -->
+    <div id="panel-tradeins" class="profile-panel" style="display:none;background:#fff;padding:24px;border-radius:10px;border:1px solid #eee">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;color:#111">Yêu cầu định giá thu cũ đổi mới</h3>
+        <a href="/Services/TradeIn" style="padding:8px 14px;background:#ffcc00;color:#111;border-radius:6px;text-decoration:none;font-weight:700;font-size:13px;">+ Gửi yêu cầu định giá</a>
+      </div>
+      @if (!Model.TradeIns.Any())
+      {
+        <p style="color:#666">Bạn chưa gửi yêu cầu thu cũ đổi mới nào.</p>
+      }
+      else
+      {
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          @foreach (var ti in Model.TradeIns)
+          {
+            var badgeBg = ti.Status == "Valuated" || ti.Status == "Completed" ? "#d4edda" : ti.Status == "Cancelled" ? "#f8d7da" : "#fff3cd";
+            var badgeCol = ti.Status == "Valuated" || ti.Status == "Completed" ? "#155724" : ti.Status == "Cancelled" ? "#721c24" : "#856404";
+            <div style="border:1px solid #eee;border-radius:8px;padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <div style="font-weight:700;color:#111;font-size:15px;">@ti.CurrentBrand @ti.CurrentModel (@ti.ManufactureYear)</div>
+                <span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:@badgeBg;color:@badgeCol;">@ti.Status</span>
+              </div>
+              <div style="font-size:13px;color:#555;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;">
+                <div><strong>Số km đã đi:</strong> @ti.MileageKm.ToString("N0") km</div>
+                <div><strong>Hộp số:</strong> @ti.Transmission</div>
+                @if (!string.IsNullOrWhiteSpace(ti.TargetCarModel))
+                {
+                  <div><strong>Xe muốn đổi:</strong> @ti.TargetCarModel</div>
+                }
+                <div><strong>Ngày gửi:</strong> @ti.CreatedAt.ToString("dd/MM/yyyy")</div>
+              </div>
+              @if (ti.EstimatedPrice.HasValue && ti.EstimatedPrice.Value > 0)
+              {
+                <div style="margin-top:8px;font-size:14px;color:#0b7a3e;font-weight:700;background:#eefaf3;padding:8px 12px;border-radius:6px;">
+                  Giá thu mua dự kiến: @ti.EstimatedPrice.Value.ToString("N0") đ
+                </div>
+              }
+              @if (!string.IsNullOrWhiteSpace(ti.AdminNote))
+              {
+                <div style="margin-top:6px;font-size:12px;color:#444;background:#f8f9fa;padding:8px 10px;border-radius:6px;">
+                  <strong>Phản hồi từ showroom:</strong> @ti.AdminNote
+                </div>
+              }
             </div>
           }
         </div>
@@ -330,6 +591,16 @@
             }, 150);
           }
         }
+      } else if (activeTab === 'deposits') {
+        showPanel('deposits', document.getElementById('nav-deposits'));
+      } else if (activeTab === 'testdrives') {
+        showPanel('testdrives', document.getElementById('nav-testdrives'));
+      } else if (activeTab === 'appointments') {
+        showPanel('appointments', document.getElementById('nav-appointments'));
+      } else if (activeTab === 'tradeins') {
+        showPanel('tradeins', document.getElementById('nav-tradeins'));
+      } else if (activeTab === 'wishlist') {
+        showPanel('wishlist', document.getElementById('nav-wishlist'));
       }
     });
   </script>

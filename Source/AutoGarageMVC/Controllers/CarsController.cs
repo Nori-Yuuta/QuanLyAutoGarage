@@ -3,6 +3,7 @@ namespace AutoGarageMVC.Controllers;
 using AutoGarageMVC.Models;
 using AutoGarageMVC.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 public class CarsController : Controller
 {
@@ -21,9 +22,10 @@ public class CarsController : Controller
         string? fuel,
         string? transmission,
         int? seats,
-        string? sortBy)
+        string? sortBy,
+        int page = 1)
     {
-        var query = _db.Cars.AsQueryable();
+        var query = _db.Cars.AsNoTracking().AsQueryable();
 
         // Lọc Hãng xe
         if (!string.IsNullOrWhiteSpace(brand))
@@ -97,7 +99,14 @@ public class CarsController : Controller
         ViewBag.SortBy = sortBy;
         ViewBag.AllBrands = new[] { "toyota", "honda", "ford", "mazda", "bmw", "mercedes" };
 
-        return View(cars);
+        const int pageSize = 9;
+        var totalItems = cars.Count;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+        ViewBag.CurrentPage = page;
+        ViewBag.TotalPages = totalPages;
+
+        return View(cars.Skip((page - 1) * pageSize).Take(pageSize).ToList());
     }
 
     // 2. SO SÁNH XE (CAR COMPARISON TOOL)
@@ -126,20 +135,117 @@ public class CarsController : Controller
     }
 
     // 3. DỰ TOÁN TRẢ GÓP & CHI PHÍ LĂN BÁNH (CALCULATOR)
-    public IActionResult Calculator(int? carId)
+    public IActionResult Calculator(int? carId, decimal? customPrice)
     {
         var allCars = _db.Cars.OrderBy(c => c.Brand).ThenBy(c => c.Name).ToList();
         ViewBag.AllCars = allCars;
         ViewBag.SelectedCarId = carId ?? (allCars.FirstOrDefault()?.Id ?? 0);
+        ViewBag.CustomPrice = customPrice;
         return View();
     }
 
+    // 3B. CẤU HÌNH XE & BÁO GIÁ (BUILD & PRICE - CHUẨN FORD.COM.VN)
+    [HttpGet]
+    public IActionResult Configure(int? carId)
+    {
+        var allCars = _db.Cars.OrderBy(c => c.Brand).ThenBy(c => c.Name).ToList();
+        var selectedCar = carId.HasValue
+            ? allCars.FirstOrDefault(c => c.Id == carId.Value) ?? allCars.FirstOrDefault()
+            : allCars.FirstOrDefault();
+
+        ViewBag.AllCars = allCars;
+        ViewBag.SelectedCar = selectedCar;
+        ViewBag.SelectedCarBasePrice = ParsePriceToNumber(selectedCar?.Price);
+
+        var brandLower = selectedCar?.Brand.ToLower() ?? "";
+        var firstBrandWord = brandLower.Split(new[] { ' ', '-' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? brandLower;
+        var nameWords = (selectedCar?.Name ?? "").ToLower().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        var allAccessories = _db.Accessories.ToList();
+        var accessories = allAccessories
+            .Where(a => !string.IsNullOrWhiteSpace(a.Compat) && (
+                a.Compat.ToLower().Contains(firstBrandWord) ||
+                nameWords.Any(w => w.Length > 2 && a.Compat.ToLower().Contains(w)) ||
+                a.Compat.ToLower().Contains("mọi dòng xe")))
+            .Take(8)
+            .ToList();
+        if (!accessories.Any())
+        {
+            accessories = allAccessories.Take(6).ToList();
+        }
+        ViewBag.Accessories = accessories;
+
+        var userEmail = User.Identity?.Name;
+        var user = !string.IsNullOrEmpty(userEmail) ? _db.Users.FirstOrDefault(u => u.Email == userEmail) : null;
+        ViewBag.CustomerUser = user;
+
+        return View();
+    }
+
+    [HttpPost]
+    public IActionResult RequestQuote(
+        int carId,
+        string versionName,
+        string exteriorColor,
+        string interiorColor,
+        string? accessoriesSummary,
+        string dealerName,
+        decimal estimatedTotal,
+        string customerName,
+        string phoneNumber,
+        string? email,
+        string? note)
+    {
+        if (string.IsNullOrWhiteSpace(customerName) || string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thiếu thông tin";
+            TempData["ToastMsg"] = "Vui lòng nhập Họ tên và Số điện thoại để nhận báo giá!";
+            return RedirectToAction("Configure", new { carId });
+        }
+
+        var phoneClean = phoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập số điện thoại di động hợp lệ (10 số, bắt đầu bằng 03, 05, 07, 08, 09)!";
+            return RedirectToAction("Configure", new { carId });
+        }
+
+        var car = _db.Cars.Find(carId);
+        var carLabel = car != null ? $"{car.Name} ({car.Brand})" : "Mẫu xe AutoGarage";
+        var accInfo = string.IsNullOrWhiteSpace(accessoriesSummary) ? "Không chọn thêm" : accessoriesSummary;
+        var dealerInfo = string.IsNullOrWhiteSpace(dealerName) ? "Showroom Trung Tâm Q.1" : dealerName;
+
+        _db.CustomerLeads.Add(new CustomerLead
+        {
+            FullName = customerName.Trim(),
+            PhoneNumber = phoneClean,
+            Email = email?.Trim(),
+            LeadSource = "Báo giá cấu hình xe",
+            InterestedCarOrService = $"{carLabel} | {versionName} | {exteriorColor}",
+            Stage = "Mới tiếp nhận",
+            ExpectedValue = estimatedTotal > 0 ? estimatedTotal : ParsePriceToNumber(car?.Price),
+            Notes = $"Đại lý: {dealerInfo}. Nội thất: {interiorColor}. Phụ kiện: {accInfo}. Ghi chú: {note}",
+            CreatedAt = DateTime.Now
+        });
+        _db.SaveChanges();
+
+        TempData["ToastType"] = "success";
+        TempData["ToastTitle"] = "Đã gửi yêu cầu báo giá!";
+        TempData["ToastMsg"] = $"Đại lý {dealerInfo} đã nhận cấu hình xe {carLabel} và sẽ gửi báo giá lăn bánh + ưu đãi qua SĐT {phoneClean}.";
+
+        return RedirectToAction("Configure", new { carId });
+    }
+
     // 4. ĐĂNG KÝ LÁI THỬ TRỰC TUYẾN (BOOK A TEST DRIVE)
-    public IActionResult TestDrive(int? carId)
+    public IActionResult TestDrive(int? carId, string? dealer)
     {
         var allCars = _db.Cars.OrderBy(c => c.Brand).ThenBy(c => c.Name).ToList();
         ViewBag.AllCars = allCars;
         ViewBag.SelectedCarId = carId;
+        ViewBag.SelectedDealer = dealer;
 
         // Tự động điền thông tin nếu khách hàng đã đăng nhập
         var userEmail = User.Identity?.Name;
@@ -150,7 +256,7 @@ public class CarsController : Controller
     }
 
     [HttpPost]
-    public IActionResult BookTestDrive(TestDriveBooking booking)
+    public IActionResult BookTestDrive(TestDriveBooking booking, string? dealerName)
     {
         if (string.IsNullOrWhiteSpace(booking.CustomerName) || string.IsNullOrWhiteSpace(booking.PhoneNumber))
         {
@@ -187,6 +293,12 @@ public class CarsController : Controller
 
         booking.UserId = user?.Id;
         booking.CarModelName = car != null ? $"{car.Name} ({car.Brand})" : (string.IsNullOrWhiteSpace(booking.CarModelName) ? "Mẫu xe tư vấn" : booking.CarModelName);
+        if (!string.IsNullOrWhiteSpace(dealerName))
+        {
+            booking.Note = string.IsNullOrWhiteSpace(booking.Note)
+                ? $"[Đại lý: {dealerName}]"
+                : $"[Đại lý: {dealerName}] {booking.Note}";
+        }
         booking.CreatedAt = DateTime.Now;
         booking.Status = "Chờ xác nhận";
 

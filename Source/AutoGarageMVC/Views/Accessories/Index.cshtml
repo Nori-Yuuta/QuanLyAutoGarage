@@ -28,7 +28,7 @@
     {
       <a class="card" href="/Product/Detail?type=acc&id=@acc.Id">
         <div class="card-img" style="background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;height:220px;">
-          @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http")))
+          @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http") || acc.ImageUrl.StartsWith("data:image/")))
           {
             <img src="@acc.ImageUrl" alt="@acc.Name" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
           }
@@ -50,4 +50,17 @@
       </a>
     }
   </div>
+
+  @if ((int)(ViewBag.TotalPages ?? 1) > 1)
+  {
+    int curPage = ViewBag.CurrentPage ?? 1;
+    int totPages = ViewBag.TotalPages ?? 1;
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:28px;flex-wrap:wrap">
+      @for (int p = 1; p <= totPages; p++)
+      {
+        <a href="/Accessories?category=@ViewBag.Category&search=@ViewBag.Search&page=@p"
+           style="padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:700;font-size:13px;background:@(p == curPage ? "#1a1a1a" : "#fff");color:@(p == curPage ? "#ffcc00" : "#333");border:1px solid @(p == curPage ? "#1a1a1a" : "#ddd")">@p</a>
+      }
+    </div>
+  }
 </section>

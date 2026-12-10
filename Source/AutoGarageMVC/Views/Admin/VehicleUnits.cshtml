@@ -1,0 +1,172 @@
+@model List<AutoGarageMVC.Models.Entities.VehicleUnit>
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Quản Lý Xe Theo Số VIN";
+    ViewBag.Heading = "Quản Lý Kho Xe Vật Lý Theo Số Khung (VIN)";
+    var cars = ViewBag.Cars as List<AutoGarageMVC.Models.Entities.Car> ?? new();
+    var dealers = ViewBag.Dealers as List<AutoGarageMVC.Models.Entities.Dealer> ?? new();
+    var search = (string?)ViewBag.Search ?? "";
+}
+
+<div class="tab-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <form method="get" action="/Admin/VehicleUnits" style="display:flex;gap:10px;align-items:center">
+    <input type="text" name="search" value="@search" placeholder="Tìm số VIN, số máy, dòng xe..." style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;min-width:250px" />
+    <button type="submit" class="admin-btn primary">Tìm Kiếm</button>
+  </form>
+  <button type="button" class="admin-btn primary" onclick="openUnitModal()">+ Nhập Xe Theo Số VIN</button>
+</div>
+
+<div class="admin-card">
+  <div style="overflow-x:auto">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Số Khung (VIN)</th>
+          <th>Dòng Xe</th>
+          <th>Màu Sắc</th>
+          <th>Đại Lý Lưu Kho</th>
+          <th>Trạng Thái</th>
+          <th>Ngày Nhập</th>
+          <th>Hành Động</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var u in Model)
+        {
+          <tr>
+            <td style="white-space:nowrap">
+              <strong style="color:#0284c7">@u.VinNumber</strong>
+              @if (!string.IsNullOrWhiteSpace(u.EngineNumber))
+              {
+                <div style="font-size:11px;color:#666">Số máy: @u.EngineNumber</div>
+              }
+            </td>
+            <td><strong>@(u.Car?.Name ?? $"Xe #{u.CarId}")</strong></td>
+            <td style="font-size:12.5px">
+              <div>Ngoại thất: @u.ExteriorColor</div>
+              <small style="color:#666">Nội thất: @u.InteriorColor</small>
+            </td>
+            <td>@(u.Dealer?.Name ?? "Kho tổng")</td>
+            <td style="white-space:nowrap">
+              <span style="padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;display:inline-block;background:@(u.Status == "Sẵn sàng giao" ? "#dcfce7" : (u.Status == "Đã giữ chỗ" ? "#fef3c7" : "#e2e8f0"));color:@(u.Status == "Sẵn sàng giao" ? "#166534" : (u.Status == "Đã giữ chỗ" ? "#92400e" : "#334155"))">
+                @u.Status
+              </span>
+            </td>
+            <td style="white-space:nowrap">@u.ArrivalDate.ToString("dd/MM/yyyy")</td>
+            <td style="white-space:nowrap">
+              <button type="button" class="admin-btn warning" style="padding:5px 10px;font-size:12px"
+                      onclick='editUnit(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+                          u.Id, u.CarId, u.DealerId, u.VinNumber, u.EngineNumber, u.ExteriorColor, u.InteriorColor, u.Status, u.Note,
+                          ArrivalDate = u.ArrivalDate.ToString("yyyy-MM-dd")
+                      })))'>Sửa</button>
+              <form method="post" action="/Admin/DeleteVehicleUnit" style="display:inline" data-confirm="Xóa xe có số VIN @u.VinNumber?">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@u.Id" />
+                <button type="submit" class="admin-btn danger" style="padding:5px 10px;font-size:12px">Xóa</button>
+              </form>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="unit-modal" class="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+  <div class="admin-modal-content" style="background:#fff;padding:28px;border-radius:10px;max-width:600px;width:92%;max-height:90vh;overflow-y:auto;position:relative;">
+    <button type="button" onclick="document.getElementById('unit-modal').style.display='none'" style="position:absolute;top:14px;right:18px;background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+    <h2 id="unit-modal-title" style="margin-top:0">Thêm Xe Theo Số VIN</h2>
+    <form id="unit-form" method="post" action="/Admin/SaveVehicleUnit">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="Id" id="unit-id" value="0" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div>
+          <label>Dòng xe *</label>
+          <select name="CarId" id="unit-car" required>
+            @foreach (var c in cars)
+            {
+              <option value="@c.Id">@c.Name (@c.Brand)</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label>Đại lý lưu kho</label>
+          <select name="DealerId" id="unit-dealer">
+            <option value="">-- Kho tổng AutoGarage --</option>
+            @foreach (var d in dealers)
+            {
+              <option value="@d.Id">@d.Name</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div>
+          <label>Số khung (VIN) *</label>
+          <input type="text" name="VinNumber" id="unit-vin" required placeholder="VD: RL0F2024000199" style="text-transform:uppercase" />
+        </div>
+        <div>
+          <label>Số máy</label>
+          <input type="text" name="EngineNumber" id="unit-eng" placeholder="ENG20248811" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div>
+          <label>Màu ngoại thất</label>
+          <input type="text" name="ExteriorColor" id="unit-ext" value="Trắng Ngọc Trai" />
+        </div>
+        <div>
+          <label>Màu nội thất</label>
+          <input type="text" name="InteriorColor" id="unit-int" value="Đen Da Cao Cấp" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div>
+          <label>Trạng thái xe</label>
+          <select name="Status" id="unit-status">
+            <option value="Sẵn sàng giao">Sẵn sàng giao</option>
+            <option value="Đã giữ chỗ">Đã giữ chỗ</option>
+            <option value="Đã bán">Đã bán</option>
+          </select>
+        </div>
+        <div>
+          <label>Ngày nhập kho</label>
+          <input type="date" name="ArrivalDate" id="unit-date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ghi chú</label>
+        <input type="text" name="Note" id="unit-note" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" class="admin-btn outline" onclick="document.getElementById('unit-modal').style.display='none'">Hủy</button>
+        <button type="submit" class="admin-btn primary">Lưu Số VIN</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    function openUnitModal() {
+      document.getElementById('unit-form').reset();
+      document.getElementById('unit-id').value = '0';
+      document.getElementById('unit-modal-title').textContent = 'Thêm Xe Theo Số VIN';
+      document.getElementById('unit-modal').style.display = 'flex';
+    }
+    function editUnit(u) {
+      document.getElementById('unit-id').value = u.Id;
+      document.getElementById('unit-car').value = u.CarId;
+      document.getElementById('unit-dealer').value = u.DealerId || '';
+      document.getElementById('unit-vin').value = u.VinNumber || '';
+      document.getElementById('unit-eng').value = u.EngineNumber || '';
+      document.getElementById('unit-ext').value = u.ExteriorColor || '';
+      document.getElementById('unit-int').value = u.InteriorColor || '';
+      document.getElementById('unit-status').value = u.Status || 'Sẵn sàng giao';
+      document.getElementById('unit-date').value = u.ArrivalDate || '';
+      document.getElementById('unit-note').value = u.Note || '';
+      document.getElementById('unit-modal-title').textContent = 'Cập Nhật Xe VIN: ' + u.VinNumber;
+      document.getElementById('unit-modal').style.display = 'flex';
+    }
+  </script>
+}

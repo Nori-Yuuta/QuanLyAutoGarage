@@ -25,4 +25,20 @@ public class ProfileVM
 
     public List<Order> Orders { get; set; } = new();
     public List<Notification> Notifications { get; set; } = new();
+    public List<CarDepositBooking> Deposits { get; set; } = new();
+    public List<TestDriveBooking> TestDrives { get; set; } = new();
+    public List<ServiceAppointment> ServiceAppointments { get; set; } = new();
+    public List<TradeInValuation> TradeIns { get; set; } = new();
+    public List<WishlistDisplayVM> Wishlist { get; set; } = new();
+}
+
+public class WishlistDisplayVM
+{
+    public int Id { get; set; }
+    public string ItemType { get; set; } = "car";
+    public int ItemId { get; set; }
+    public string Name { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public string Price { get; set; } = "";
+    public string? ImageUrl { get; set; }
 }

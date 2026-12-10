@@ -106,7 +106,7 @@
                 </span>
               </td>
               <td>
-                <form method="post" action="/Admin/DeleteLead" onsubmit="return confirm('Xác nhận xóa lead này?')" style="display:inline">
+                <form method="post" action="/Admin/DeleteLead" data-confirm="Xác nhận xóa khách hàng tiềm năng này?" style="display:inline">
                   @Html.AntiForgeryToken()
                   <input type="hidden" name="id" value="@l.Id" />
                   <button type="submit" class="action-btn delete">Xóa</button>

@@ -1,0 +1,64 @@
+@model List<AutoGarageMVC.Models.Entities.ProductReview>
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Đánh Giá Khách Hàng";
+    ViewBag.Heading = "Quản Lý Đánh Giá & Nhận Xét Sản Phẩm";
+}
+
+<div class="admin-card">
+  <div class="tab-header" style="margin-bottom:16px">
+    <h2 style="margin:0">Danh Sách Đánh Giá (@Model.Count)</h2>
+  </div>
+
+  @if (!Model.Any())
+  {
+    <p style="color:#888;padding:24px;text-align:center">Chưa có đánh giá nào từ khách hàng.</p>
+  }
+  else
+  {
+    <div style="overflow-x:auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Khách Hàng</th>
+            <th>Sản Phẩm</th>
+            <th>Số Sao</th>
+            <th>Nhận Xét</th>
+            <th>Trạng Thái</th>
+            <th>Ngày Gửi</th>
+            <th>Hành Động</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var r in Model)
+          {
+            <tr>
+              <td><strong>@r.ReviewerName</strong></td>
+              <td>@(r.ItemType == "car" ? "Xe" : "Phụ kiện") #@r.ItemId</td>
+              <td style="color:#f59e0b;font-weight:700">@r.Rating ★</td>
+              <td style="max-width:340px">@r.Comment</td>
+              <td>
+                <span style="padding:3px 8px;border-radius:10px;font-size:11.5px;font-weight:700;background:@(r.IsApproved ? "#d1fae5" : "#fee2e2");color:@(r.IsApproved ? "#065f46" : "#991b1b")">
+                  @(r.IsApproved ? "Đang hiển thị" : "Đang ẩn")
+                </span>
+              </td>
+              <td>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+              <td style="white-space:nowrap">
+                <form method="post" action="/Admin/ToggleReview" style="display:inline">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@r.Id" />
+                  <button type="submit" class="admin-btn warning" style="padding:5px 10px;font-size:12px">@(r.IsApproved ? "Ẩn" : "Hiện")</button>
+                </form>
+                <form method="post" action="/Admin/DeleteReview" style="display:inline" data-confirm="Bạn có chắc muốn xóa đánh giá này?">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@r.Id" />
+                  <button type="submit" class="admin-btn danger" style="padding:5px 10px;font-size:12px">Xóa</button>
+                </form>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

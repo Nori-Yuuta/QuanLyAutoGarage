@@ -91,7 +91,29 @@ public class ChatController : Controller
         _db.ChatMessages.Add(userMsg);
         _db.SaveChanges();
 
-        // 2. Trợ lý ảo AI phân tích và trả lời tự động dựa trên kho dữ liệu của AutoGarage
+        // 2. Nếu khách chọn nhắn trực tiếp Quản trị viên hoặc Admin vừa trả lời trong 10 phút gần nhất, không trả lời AI tự động
+        var tenMinsAgo = DateTime.Now.AddMinutes(-10);
+        bool hasRecentAdmin = _db.ChatMessages.Any(m => m.SessionId == sessionId && m.From == "admin" && m.Time >= tenMinsAgo);
+
+        if (request.TalkToAdmin || hasRecentAdmin)
+        {
+            return Json(new
+            {
+                success = true,
+                talkToAdmin = true,
+                sessionId = sessionId,
+                userMessage = new
+                {
+                    userMsg.Id,
+                    userMsg.From,
+                    userMsg.Sender,
+                    userMsg.Text,
+                    Time = userMsg.Time.ToString("HH:mm")
+                }
+            });
+        }
+
+        // 3. Trợ lý ảo AI phân tích và trả lời tự động dựa trên kho dữ liệu của AutoGarage
         var replyText = GenerateAiReply(request.Text.Trim());
 
         var aiMsg = new ChatMessage
@@ -231,5 +253,6 @@ public class ChatController : Controller
         public string Text { get; set; } = "";
         public string? SessionId { get; set; }
         public string? Sender { get; set; }
+        public bool TalkToAdmin { get; set; } = false;
     }
 }

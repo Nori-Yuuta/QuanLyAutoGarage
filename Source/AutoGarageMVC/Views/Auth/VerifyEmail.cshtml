@@ -1,0 +1,63 @@
+@{
+    Layout = null;
+    var email = (string?)ViewBag.Email ?? "";
+    var demoOtp = TempData["DemoOtp"] as string;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xác Thực Email — AutoGarage</title>
+  <link rel="stylesheet" href="~/css/style.css" />
+  <link rel="stylesheet" href="~/css/auth.css" />
+  <link rel="stylesheet" href="~/css/toast.css" asp-append-version="true" />
+</head>
+<body class="auth-page">
+
+<div class="auth-container">
+  <form method="post" action="/Auth/VerifyEmail" class="auth-form" autocomplete="off">
+    @Html.AntiForgeryToken()
+    <h2 class="auth-title">Xác thực Email đăng ký</h2>
+    <p class="auth-desc">Nhập mã OTP gồm 6 chữ số đã được gửi tới email <strong>@email</strong>.</p>
+
+    @if (!string.IsNullOrWhiteSpace(demoOtp))
+    {
+      <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;">
+        <strong>Mã OTP (Chế độ kiểm thử):</strong> <span style="font-size:16px;font-weight:800;letter-spacing:2px">@demoOtp</span>
+      </div>
+    }
+
+    <input type="hidden" name="email" value="@email" />
+
+    <div class="form-group">
+      <label>Mã xác thực OTP (6 số)</label>
+      <input type="text" name="otpCode" maxlength="6" pattern="[0-9]{6}" placeholder="Nhập 6 chữ số..." required autofocus style="letter-spacing:4px;font-size:18px;font-weight:700;text-align:center;" />
+    </div>
+
+    <button type="submit" class="auth-submit">Xác Nhận &amp; Kích Hoạt</button>
+  </form>
+
+  <form method="post" action="/Auth/ResendVerifyOtp" style="text-align:center;margin-top:12px;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="email" value="@email" />
+    <button type="submit" style="background:none;border:none;color:#0284c7;font-weight:600;cursor:pointer;font-size:13px;">Gửi lại mã OTP mới</button>
+  </form>
+
+  <p class="auth-switch" style="margin-top:14px;">
+    <a href="/Auth/Login">Quay lại đăng nhập</a>
+  </p>
+</div>
+
+<partial name="_Toast" />
+<script src="~/js/toast.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.__toast && window.Toast) {
+      const t = window.__toast;
+      (Toast[t.type] || Toast.info)(t.title, t.msg);
+    }
+  });
+</script>
+</body>
+</html>

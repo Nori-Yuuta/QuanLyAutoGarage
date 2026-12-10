@@ -147,7 +147,7 @@
           @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
         </span>
         <span>• Tác giả: <strong>@(Model.Author?.Name ?? "Ban Biên Tập AutoGarage")</strong></span>
-        <span>• Lượt xem: <strong>@Model.Views</strong></span>
+        <span>• Lượt xem: <strong id="news-view-count">@Model.Views</strong></span>
       </div>
 
       <h1 class="article-title">@Model.Title</h1>
@@ -212,3 +212,19 @@
     </section>
   }
 </main>
+
+@section Scripts {
+  <script>
+    setInterval(async () => {
+      try {
+        const res = await fetch('/Home/GetNewsViews?id=@Model.Id', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const el = document.getElementById('news-view-count');
+        if (el && data && typeof data.views === 'number') {
+          el.textContent = data.views;
+        }
+      } catch (e) { }
+    }, 4000);
+  </script>
+}

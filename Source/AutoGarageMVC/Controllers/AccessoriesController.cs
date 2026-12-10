@@ -3,6 +3,7 @@ namespace AutoGarageMVC.Controllers;
 using AutoGarageMVC.Models;
 using AutoGarageMVC.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 public class AccessoriesController : Controller
 {
@@ -13,9 +14,9 @@ public class AccessoriesController : Controller
         _db = db;
     }
 
-    public IActionResult Index(string? category, string? search)
+    public IActionResult Index(string? category, string? search, int page = 1)
     {
-        var q = _db.Accessories.AsQueryable();
+        var q = _db.Accessories.AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(category))
         {
@@ -31,6 +32,13 @@ public class AccessoriesController : Controller
         ViewBag.Search = search;
         ViewBag.AllCategories = new[] { "Nội thất", "Ngoại thất", "An toàn", "Vận hành" };
 
-        return View(q.ToList());
+        const int pageSize = 12;
+        var all = q.ToList();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(all.Count / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+        ViewBag.CurrentPage = page;
+        ViewBag.TotalPages = totalPages;
+
+        return View(all.Skip((page - 1) * pageSize).Take(pageSize).ToList());
     }
 }

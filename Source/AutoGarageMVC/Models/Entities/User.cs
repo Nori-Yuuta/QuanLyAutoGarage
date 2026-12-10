@@ -8,6 +8,11 @@ public class User
     public string Phone { get; set; } = "";
     public string PasswordHash { get; set; } = "";
     public string Role { get; set; } = "customer"; // customer | admin
+    public bool EmailVerified { get; set; } = true;
+    public string? EmailOtpCode { get; set; }
+    public DateTime? EmailOtpExpiry { get; set; }
+    public string? ResetOtpCode { get; set; }
+    public DateTime? ResetOtpExpiry { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     // Navigation properties
@@ -19,4 +24,6 @@ public class User
     public List<ServiceAppointment> ServiceAppointments { get; set; } = new();
     public List<TradeInValuation> TradeInValuations { get; set; } = new();
     public List<CarDepositBooking> CarDepositBookings { get; set; } = new();
+    public List<ProductReview> ProductReviews { get; set; } = new();
+    public List<WishlistItem> WishlistItems { get; set; } = new();
 }

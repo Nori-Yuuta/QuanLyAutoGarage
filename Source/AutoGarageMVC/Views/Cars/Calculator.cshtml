@@ -257,7 +257,7 @@
             <div class="summary-total-value" id="loan-monthly-total">0 ₫</div>
           </div>
         </div>
-        <a href="/Cars/TestDrive" class="calc-cta-btn">Đăng Ký Tư Vấn Gói Vay Ngay</a>
+        <a id="loan-cta-btn" href="/Cars/TestDrive?carId=@selectedCarId" class="calc-cta-btn">Đăng Ký Tư Vấn Gói Vay Ngay</a>
       </div>
     </div>
   </div>
@@ -337,7 +337,7 @@
             <div class="summary-total-value" id="road-grand-total">0 ₫</div>
           </div>
         </div>
-        <a href="/Cars/TestDrive" class="calc-cta-btn">Yêu Cầu Báo Giá Lăn Bánh Chi Tiết</a>
+        <a id="road-cta-btn" href="/Cars/TestDrive?carId=@selectedCarId" class="calc-cta-btn">Yêu Cầu Báo Giá Lăn Bánh Chi Tiết</a>
       </div>
     </div>
   </div>
@@ -363,7 +363,11 @@
     return Math.round(num).toLocaleString('vi-VN') + ' ₫';
   }
 
+  const customPriceOverride = @(ViewBag.CustomPrice != null ? ((decimal)ViewBag.CustomPrice).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0");
+  let useCustomPrice = customPriceOverride > 0;
+
   function onLoanCarChange() {
+    useCustomPrice = false;
     calculateLoan();
   }
 
@@ -371,7 +375,7 @@
     const carSel = document.getElementById('loan-car-select');
     const selectedOpt = carSel.options[carSel.selectedIndex];
     const priceStr = selectedOpt ? selectedOpt.getAttribute('data-price') : '0';
-    const carPrice = parsePrice(priceStr);
+    const carPrice = useCustomPrice ? customPriceOverride : parsePrice(priceStr);
 
     const downPct = parseInt(document.getElementById('down-payment-range').value);
     const years = parseInt(document.getElementById('loan-years-range').value);
@@ -396,13 +400,18 @@
     document.getElementById('loan-monthly-principal').innerText = formatMoney(principalMonth);
     document.getElementById('loan-monthly-interest').innerText = formatMoney(interestMonth1);
     document.getElementById('loan-monthly-total').innerText = formatMoney(monthlyTotal);
+
+    const loanCta = document.getElementById('loan-cta-btn');
+    if (loanCta && carSel.value) {
+      loanCta.href = '/Cars/TestDrive?carId=' + encodeURIComponent(carSel.value);
+    }
   }
 
   function calculateOnRoad() {
     const carSel = document.getElementById('road-car-select');
     const selectedOpt = carSel.options[carSel.selectedIndex];
     const priceStr = selectedOpt ? selectedOpt.getAttribute('data-price') : '0';
-    const carPrice = parsePrice(priceStr);
+    const carPrice = (useCustomPrice && carSel.value === '@selectedCarId') ? customPriceOverride : parsePrice(priceStr);
 
     const loc = document.getElementById('road-location-select').value;
     const owner = document.getElementById('road-owner-type').value;
@@ -429,6 +438,11 @@
     document.getElementById('road-plate-val').innerText = formatMoney(plateFee);
     document.getElementById('road-maintenance-val').innerText = formatMoney(roadFee);
     document.getElementById('road-grand-total').innerText = formatMoney(total);
+
+    const roadCta = document.getElementById('road-cta-btn');
+    if (roadCta && carSel.value) {
+      roadCta.href = '/Cars/TestDrive?carId=' + encodeURIComponent(carSel.value);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {

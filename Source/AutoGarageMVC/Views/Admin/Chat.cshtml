@@ -1,0 +1,132 @@
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Hộp Thư Tư Vấn Trực Tuyến";
+    ViewBag.Heading = "Chat Trực Tuyến 2 Chiều Với Khách Hàng";
+}
+
+<div class="chat-container">
+  <div class="chat-sidebar" style="display:flex;flex-direction:column;">
+    <h3 style="margin-bottom:12px;">Hội Thoại Khách Hàng</h3>
+    <div id="admin-chat-sessions" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+      <p style="color:#888;font-size:13px;">Đang tải danh sách...</p>
+    </div>
+  </div>
+
+  <div class="chat-main">
+    <div style="padding:14px 20px;border-bottom:1px solid #eee;background:#fff;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong id="chat-active-name" style="font-size:15px;color:#111;">Chọn một hội thoại bên trái</strong>
+        <div id="chat-active-email" style="font-size:12px;color:#666;"></div>
+      </div>
+      <span id="chat-live-badge" style="display:none;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:12px;font-size:11.5px;font-weight:700;">● Đang kết nối trực tiếp</span>
+    </div>
+
+    <div class="chat-messages" id="admin-chat-messages">
+      <div style="margin:auto;color:#888;font-size:14px;">Chọn khách hàng để xem lịch sử chat và phản hồi trực tiếp.</div>
+    </div>
+
+    <form id="admin-chat-form" class="chat-input-area" onsubmit="sendAdminReply(event)">
+      @Html.AntiForgeryToken()
+      <input type="text" id="admin-chat-input" placeholder="Nhập tin nhắn tư vấn gửi khách hàng..." disabled />
+      <button type="submit" id="admin-chat-send" class="admin-btn primary" disabled>Gửi Tin Nhắn</button>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    let currentSessionId = null;
+
+    async function loadSessions() {
+      try {
+        const res = await fetch('/Admin/GetChatSessions', { cache: 'no-store' });
+        const data = await res.json();
+        const box = document.getElementById('admin-chat-sessions');
+        if (!data.sessions || !data.sessions.length) {
+          box.innerHTML = '<p style="color:#888;font-size:13px;">Chưa có hội thoại nào.</p>';
+          return;
+        }
+        box.innerHTML = '';
+        data.sessions.forEach(s => {
+          const div = document.createElement('div');
+          div.className = 'chat-user' + (s.sessionId === currentSessionId ? ' active' : '');
+          div.onclick = () => selectSession(s.sessionId, s.customerName, s.customerEmail);
+          div.innerHTML = '<div style="width:36px;height:36px;border-radius:50%;background:#1a1a1a;color:#ffcc00;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">' + (s.customerName || 'K').charAt(0).toUpperCase() + '</div>'
+            + '<div style="min-width:0;flex:1;"><h4 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (s.customerName || s.sessionId) + '</h4>'
+            + '<small style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (s.lastMessage || '') + ' • ' + (s.lastTime || '') + '</small></div>';
+          box.appendChild(div);
+        });
+      } catch (e) { }
+    }
+
+    async function selectSession(sessionId, name, email) {
+      currentSessionId = sessionId;
+      document.getElementById('chat-active-name').textContent = name || sessionId;
+      document.getElementById('chat-active-email').textContent = email || '';
+      document.getElementById('chat-live-badge').style.display = 'inline-block';
+      document.getElementById('admin-chat-input').disabled = false;
+      document.getElementById('admin-chat-send').disabled = false;
+      await loadMessages();
+      await loadSessions();
+    }
+
+    async function loadMessages() {
+      if (!currentSessionId) return;
+      try {
+        const res = await fetch('/Admin/GetSessionMessages?sessionId=' + encodeURIComponent(currentSessionId), { cache: 'no-store' });
+        const data = await res.json();
+        const box = document.getElementById('admin-chat-messages');
+        const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+        box.innerHTML = '';
+        (data.messages || []).forEach(m => {
+          const div = document.createElement('div');
+          const isAdminOrAi = m.from === 'admin' || m.from === 'ai';
+          div.className = 'msg ' + (isAdminOrAi ? 'sent' : 'received');
+          if (m.from === 'ai') {
+            div.style.background = '#334155';
+          }
+          div.innerHTML = '<div style="font-size:11px;opacity:0.75;margin-bottom:3px;font-weight:700;">' + m.sender + ' • ' + m.time + '</div>'
+            + '<div style="white-space:pre-line;">' + escapeHtml(m.text) + '</div>';
+          box.appendChild(div);
+        });
+        if (wasAtBottom || box.childElementCount <= 10) {
+          box.scrollTop = box.scrollHeight;
+        }
+      } catch (e) { }
+    }
+
+    async function sendAdminReply(e) {
+      e.preventDefault();
+      if (!currentSessionId) return;
+      const input = document.getElementById('admin-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const fd = new FormData();
+      fd.append('sessionId', currentSessionId);
+      fd.append('text', text);
+      try {
+        const res = await fetch('/Admin/SendAdminMessage', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.ok) {
+          await loadMessages();
+          const box = document.getElementById('admin-chat-messages');
+          box.scrollTop = box.scrollHeight;
+        }
+      } catch (err) {
+        if (window.Toast) Toast.error('Lỗi', 'Không thể gửi tin nhắn.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    loadSessions();
+    setInterval(() => {
+      loadSessions();
+      if (currentSessionId) loadMessages();
+    }, 3000);
+  </script>
+}

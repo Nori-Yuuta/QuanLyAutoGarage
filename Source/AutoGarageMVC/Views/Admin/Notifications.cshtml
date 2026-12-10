@@ -58,7 +58,7 @@
             <td>@n.Date.ToString("dd/MM/yyyy HH:mm")</td>
             <td style="white-space:nowrap">
               <button class="admin-btn warning" style="padding:6px 12px;font-size:12px;" onclick='editNotif(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { n.Id, n.Title, n.Content, n.UserId })))'>Sửa</button>
-              <form method="post" action="/Admin/DeleteNotification" style="display:inline" onsubmit="return confirm('Bạn có chắc muốn xóa thông báo này?')">
+              <form method="post" action="/Admin/DeleteNotification" style="display:inline" data-confirm="Bạn có chắc muốn xóa thông báo này?">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@n.Id" />
                 <button type="submit" class="admin-btn danger" style="padding:6px 12px;font-size:12px;">Xóa</button>

@@ -12,11 +12,13 @@ public class CheckoutController : Controller
 {
     private readonly AutoGarageDbContext _db;
     private readonly CartService _cart;
+    private readonly EmailSmsService _notify;
 
-    public CheckoutController(AutoGarageDbContext db, CartService cart)
+    public CheckoutController(AutoGarageDbContext db, CartService cart, EmailSmsService notify)
     {
         _db = db;
         _cart = cart;
+        _notify = notify;
     }
 
     [HttpGet]
@@ -42,7 +44,7 @@ public class CheckoutController : Controller
     }
 
     [HttpPost]
-    public IActionResult Index(CheckoutVM vm)
+    public async Task<IActionResult> Index(CheckoutVM vm)
     {
         var items = _cart.Get();
         if (!items.Any()) return RedirectToAction("Index", "Cart");
@@ -61,17 +63,39 @@ public class CheckoutController : Controller
         decimal discount = 0;
         var coupon = vm.Coupon?.Trim().ToUpper();
 
-        if (coupon == "SALE30")
+        if (!string.IsNullOrEmpty(coupon))
         {
-            discount = Math.Min(subtotal * 0.3m, 500_000m);
-        }
-        else if (coupon == "WELCOME10")
-        {
-            discount = Math.Min(subtotal * 0.1m, 200_000m);
-        }
-        else if (coupon == "SHIPFREE")
-        {
-            shipping = 0;
+            var activeEvent = _db.Events.FirstOrDefault(e =>
+                e.Code != null &&
+                e.Code.ToUpper() == coupon &&
+                e.Status == "active" &&
+                e.EndDate >= DateTime.Today);
+
+            if (activeEvent != null)
+            {
+                if (coupon == "SHIPFREE")
+                {
+                    shipping = 0;
+                }
+                else
+                {
+                    var pctMatch = System.Text.RegularExpressions.Regex.Match(activeEvent.Name + " " + coupon, @"(\d{1,2})");
+                    decimal pct = pctMatch.Success && decimal.TryParse(pctMatch.Value, out var p) && p > 0 && p <= 50 ? p / 100m : 0.10m;
+                    discount = Math.Min(subtotal * pct, 500_000m);
+                }
+            }
+            else if (coupon == "SALE30")
+            {
+                discount = Math.Min(subtotal * 0.3m, 500_000m);
+            }
+            else if (coupon == "WELCOME10")
+            {
+                discount = Math.Min(subtotal * 0.1m, 200_000m);
+            }
+            else if (coupon == "SHIPFREE")
+            {
+                shipping = 0;
+            }
         }
 
         var email = User.Identity?.Name;
@@ -107,13 +131,48 @@ public class CheckoutController : Controller
         };
 
         _db.Orders.Add(order);
+
+        // Trừ tồn kho phụ kiện & tự động cập nhật trạng thái (< 8 -> Đặt trước)
+        foreach (var it in items)
+        {
+            var acc = _db.Accessories.Find(it.Id);
+            if (acc != null)
+            {
+                acc.Stock = Math.Max(0, acc.Stock - it.Qty);
+                acc.Status = acc.Stock == 0 ? "Tạm hết hàng" : (acc.Stock < 8 ? "Đặt trước" : "Còn hàng");
+            }
+        }
+
+        // Gửi thông báo đặt hàng cho khách hàng
+        if (currentUser != null)
+        {
+            _db.Notifications.Add(new Notification
+            {
+                UserId = currentUser.Id,
+                Title = $"Đặt hàng thành công {order.OrderCode}",
+                Content = $"Đơn hàng {order.OrderCode} trị giá {order.Total:N0} ₫ đã được tiếp nhận và đang chờ xử lý.",
+                Date = DateTime.Now
+            });
+        }
+
         _db.SaveChanges();
         _cart.Clear();
+
+        await _notify.SendEmailAsync(vm.Email ?? email, $"[AutoGarage] Xác nhận đơn hàng #{order.OrderCode}",
+            $"<p>Xin chào <strong>{vm.Name}</strong>,</p><p>Đơn hàng <strong>{order.OrderCode}</strong> trị giá <strong>{order.Total:N0} ₫</strong> đã được tiếp nhận.</p>");
+        await _notify.SendSmsOrZaloZnsAsync(vm.Phone, "Đặt hàng thành công AutoGarage",
+            $"Đơn hàng {order.OrderCode} trị giá {order.Total:N0} đ đã được tiếp nhận.");
+
+        var payLower = (vm.Payment ?? "cod").Trim().ToLower();
+        if (payLower == "vnpay" || payLower == "momo" || payLower == "qr" || payLower == "bank")
+        {
+            return RedirectToAction("Gateway", "Payment", new { type = "order", code = order.OrderCode });
+        }
 
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Đặt hàng thành công!";
         TempData["ToastMsg"] = $"Mã đơn: {order.OrderCode} — Tổng: {order.Total:N0} ₫";
 
-        return RedirectToAction("Index", "Profile");
+        return RedirectToAction("Index", "Profile", new { tab = "orders" });
     }
 }

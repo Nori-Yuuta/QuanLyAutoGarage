@@ -1,0 +1,100 @@
+@model AutoGarageMVC.Models.Entities.Order
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hóa Đơn #@Model.OrderCode — AutoGarage</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a1a; margin: 0; padding: 30px; background: #f4f6f8; }
+    .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .hdr { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1a1a1a; padding-bottom: 18px; margin-bottom: 24px; }
+    .brand { font-size: 24px; font-weight: 900; color: #1a1a1a; }
+    .brand span { color: #d97706; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; font-size: 13.5px; }
+    th { background: #f8fafc; font-weight: 700; }
+    .num { text-align: right; white-space: nowrap; }
+    .actions { text-align: center; margin-bottom: 20px; }
+    .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; }
+    .btn-print { background: #1a1a1a; color: #ffcc00; }
+    @@media print {
+      body { background: #fff; padding: 0; }
+      .sheet { box-shadow: none; padding: 10px; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <button class="btn btn-print" onclick="window.print()">🖨️ In / Lưu File PDF Hóa Đơn</button>
+  </div>
+  <div class="sheet">
+    <div class="hdr">
+      <div>
+        <div class="brand">AUTO<span>GARAGE</span> VIETNAM</div>
+        <div style="font-size:12.5px;color:#555;margin-top:4px;">128 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh • Hotline: 0901 234 567</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:18px;font-weight:800;">HÓA ĐƠN BÁN HÀNG</div>
+        <div style="font-size:13px;color:#555;">Mã đơn: <strong>@Model.OrderCode</strong></div>
+        <div style="font-size:12.5px;color:#555;">Ngày lập: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13.5px;background:#f8fafc;padding:14px;border-radius:8px;">
+      <div>
+        <div><strong>Khách hàng:</strong> @Model.RecipientName</div>
+        <div><strong>Điện thoại:</strong> @Model.RecipientPhone</div>
+        <div><strong>Email:</strong> @(Model.RecipientEmail ?? Model.UserEmail)</div>
+      </div>
+      <div>
+        <div><strong>Địa chỉ giao:</strong> @Model.Address, @Model.District, @Model.Province</div>
+        <div><strong>Thanh toán:</strong> @Model.Payment.ToUpper()</div>
+        <div><strong>Trạng thái:</strong> @Model.Status</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Tên Sản Phẩm / Phụ Kiện</th>
+          <th class="num">Đơn Giá</th>
+          <th class="num">SL</th>
+          <th class="num">Thành Tiền</th>
+        </tr>
+      </thead>
+      <tbody>
+        @{ int stt = 1; }
+        @foreach (var it in Model.Items)
+        {
+          <tr>
+            <td>@(stt++)</td>
+            <td>@it.Name</td>
+            <td class="num">@it.Price.ToString("N0") ₫</td>
+            <td class="num">@it.Qty</td>
+            <td class="num">@((it.Price * it.Qty).ToString("N0")) ₫</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div style="max-width:320px;margin-left:auto;font-size:14px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;justify-content:space-between;"><span>Tạm tính:</span><span>@Model.Subtotal.ToString("N0") ₫</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Phí vận chuyển:</span><span>@Model.Shipping.ToString("N0") ₫</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Giảm giá:</span><span>-@Model.Discount.ToString("N0") ₫</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;color:#e63946;border-top:2px solid #1a1a1a;padding-top:8px;">
+        <span>TỔNG CỘNG:</span><span>@Model.Total.ToString("N0") ₫</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:45px;text-align:center;font-size:13px;">
+      <div><strong>KHÁCH HÀNG</strong><br /><small style="color:#777">(Ký, ghi rõ họ tên)</small></div>
+      <div><strong>ĐẠI DIỆN AUTOGARAGE</strong><br /><small style="color:#777">(Ký, đóng dấu)</small></div>
+    </div>
+  </div>
+</body>
+</html>

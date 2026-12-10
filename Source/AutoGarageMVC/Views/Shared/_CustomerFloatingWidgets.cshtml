@@ -15,7 +15,19 @@
     <span class="floating-tooltip">Hotline: 0901 234 567</span>
   </a>
 
-  <!-- 2. CHAT BUBBLE CIRCLE -->
+  <!-- 2. CHAT TRỰC TIẾP VỚI QUẢN TRỊ VIÊN (KHI ĐÃ ĐĂNG NHẬP) -->
+  @if (isAuthenticated)
+  {
+    <button type="button" class="floating-btn floating-admin-chat" onclick="openDirectAdminChat()" title="Nhắn tin trực tiếp với Quản trị viên">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span class="floating-tooltip">Nhắn Quản trị viên</span>
+    </button>
+  }
+
+  <!-- 3. CHAT BUBBLE CIRCLE -->
   <button type="button" class="floating-btn floating-chat" id="chat-bubble-toggle" onclick="toggleCustomerChat()" title="Trò chuyện với Trợ lý ảo AI">
     <svg id="chat-icon-open" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -89,10 +101,16 @@
   }
   else
   {
+    <!-- THANH CHUYỂN CHẾ ĐỘ: TRỢ LÝ AI / QUẢN TRỊ VIÊN -->
+    <div class="chat-mode-tabs">
+      <button type="button" id="tab-mode-ai" class="chat-mode-tab active" onclick="setChatMode('ai')">🤖 Trợ lý AI</button>
+      <button type="button" id="tab-mode-admin" class="chat-mode-tab" onclick="setChatMode('admin')">👨‍💼 Quản trị viên</button>
+    </div>
+
     <!-- TRƯỜNG HỢP ĐÃ ĐĂNG NHẬP: HIỆN HỘP THOẠI RIÊNG CHO TÀI KHOẢN -->
     <!-- CHAT MESSAGES BODY -->
     <div class="customer-chat-messages" id="customer-chat-messages">
-      <div class="chat-greeting">
+      <div class="chat-greeting" id="chat-greeting-box">
         Xin chào <strong>@currentUser</strong>! Em là <strong>Trợ lý AI của AutoGarage</strong>. Em có thể tư vấn giá xe, thông số kỹ thuật, phụ kiện chính hãng, đặt lịch bảo dưỡng hoặc báo giá flash sale ngay cho mình. Quý khách cần hỗ trợ gì ạ?
       </div>
       <div id="messages-list" style="display:flex;flex-direction:column;gap:10px">
@@ -199,6 +217,35 @@
   .floating-chat {
     background: #1a1a1a;
     color: #ffcc00;
+  }
+  .floating-admin-chat {
+    background: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+  }
+  .chat-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    padding: 5px;
+    gap: 5px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .chat-mode-tab {
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chat-mode-tab.active {
+    background: #1a1a1a;
+    color: #ffcc00;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
   }
   .chat-badge {
     position: absolute;
@@ -318,13 +365,16 @@
     border-left: 3px solid #ffcc00;
   }
   .chat-bubble-msg {
-    max-width: 82%;
+    max-width: 84%;
     padding: 10px 14px;
     border-radius: 12px;
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.45;
     word-break: break-word;
+  }
+  .chat-bubble-text {
     white-space: pre-wrap;
+    margin: 0;
   }
   .chat-bubble-msg.admin-reply {
     align-self: flex-start;
@@ -333,6 +383,14 @@
     border: 1px solid #e5e7eb;
     border-bottom-left-radius: 2px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .chat-bubble-msg.human-admin-reply {
+    align-self: flex-start;
+    background: #f0f9ff;
+    color: #0c4a6e;
+    border: 1px solid #bae6fd;
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 1px 3px rgba(2,132,199,0.08);
   }
   .chat-bubble-msg.customer-msg {
     align-self: flex-end;
@@ -396,7 +454,36 @@
   let isChatOpen = false;
   let chatPollTimer = null;
   let lastMessageCount = 0;
+  let chatMode = 'ai'; // 'ai' | 'admin'
   const isUserAuthenticated = @(isAuthenticated ? "true" : "false");
+
+  function setChatMode(mode) {
+    chatMode = mode;
+    const aiBtn = document.getElementById('tab-mode-ai');
+    const adminBtn = document.getElementById('tab-mode-admin');
+    const input = document.getElementById('chat-input-text');
+    const greeting = document.getElementById('chat-greeting-box');
+    if (aiBtn) aiBtn.classList.toggle('active', mode === 'ai');
+    if (adminBtn) adminBtn.classList.toggle('active', mode === 'admin');
+    if (input) {
+      input.placeholder = mode === 'admin'
+        ? 'Nhắn tin trực tiếp tới Quản trị viên...'
+        : 'Hỏi về xe, phụ kiện, khuyến mãi, bảo dưỡng...';
+    }
+    if (greeting) {
+      greeting.innerHTML = mode === 'admin'
+        ? 'Bạn đang ở chế độ <strong>Nhắn tin trực tiếp với Quản trị viên</strong>. Tin nhắn sẽ được gửi thẳng tới hộp thư tư vấn viên Showroom!'
+        : 'Xin chào <strong>@currentUser</strong>! Em là <strong>Trợ lý AI của AutoGarage</strong>. Em có thể tư vấn giá xe, thông số kỹ thuật, phụ kiện chính hãng, đặt lịch bảo dưỡng hoặc báo giá flash sale ngay cho mình.';
+    }
+  }
+
+  function openDirectAdminChat() {
+    setChatMode('admin');
+    if (!isChatOpen) toggleCustomerChat();
+    setTimeout(() => {
+      document.getElementById('chat-input-text')?.focus();
+    }, 120);
+  }
 
   function clearLocalChat() {
     if (!isUserAuthenticated) return;
@@ -460,15 +547,10 @@
         lastMessageCount = msgs.length;
         list.innerHTML = msgs.map(m => {
           const isCustomer = m.from === 'customer';
-          return `
-            <div class="chat-bubble-msg ${isCustomer ? 'customer-msg' : 'admin-reply'}">
-              <div class="chat-bubble-sender">
-                <span>${escapeHtml(m.sender || (isCustomer ? 'Bạn' : 'AutoGarage AI'))}</span>
-              </div>
-              <div>${escapeHtml(m.text)}</div>
-              <div class="chat-bubble-time">${m.time || formatCurrentTime()}</div>
-            </div>
-          `;
+          const isHumanAdmin = m.from === 'admin';
+          const bubbleCls = isCustomer ? 'customer-msg' : (isHumanAdmin ? 'human-admin-reply' : 'admin-reply');
+          const senderLabel = escapeHtml(m.sender || (isCustomer ? 'Bạn' : (isHumanAdmin ? 'Quản trị viên' : 'AutoGarage AI')));
+          return `<div class="chat-bubble-msg ${bubbleCls}"><div class="chat-bubble-sender"><span>${senderLabel}</span></div><div class="chat-bubble-text">${escapeHtml(m.text)}</div><div class="chat-bubble-time">${m.time || formatCurrentTime()}</div></div>`;
         }).join('');
 
         const container = document.getElementById('customer-chat-messages');
@@ -498,34 +580,29 @@
     // Hiển thị ngay lập tức tin nhắn của người dùng kèm giờ hiện tại
     const userBubble = document.createElement('div');
     userBubble.className = 'chat-bubble-msg customer-msg';
-    userBubble.innerHTML = `
-      <div class="chat-bubble-sender"><span>Bạn</span></div>
-      <div>${escapeHtml(text)}</div>
-      <div class="chat-bubble-time">${sendTime}</div>
-    `;
+    userBubble.innerHTML = `<div class="chat-bubble-sender"><span>Bạn</span></div><div class="chat-bubble-text">${escapeHtml(text)}</div><div class="chat-bubble-time">${sendTime}</div>`;
     list.appendChild(userBubble);
     input.value = '';
 
     const container = document.getElementById('customer-chat-messages');
     if (container) container.scrollTop = container.scrollHeight;
 
-    // Hiển thị hiệu ứng AI đang soạn câu trả lời...
-    const typingBubble = document.createElement('div');
-    typingBubble.className = 'chat-bubble-msg admin-reply';
-    typingBubble.id = 'ai-typing-indicator';
-    typingBubble.innerHTML = `
-      <div class="chat-bubble-sender"><span>AutoGarage AI</span></div>
-      <div style="font-style:italic;color:#777">Đang soạn câu trả lời...</div>
-    `;
-    list.appendChild(typingBubble);
-    if (container) container.scrollTop = container.scrollHeight;
+    if (chatMode !== 'admin') {
+      const typingBubble = document.createElement('div');
+      typingBubble.className = 'chat-bubble-msg admin-reply';
+      typingBubble.id = 'ai-typing-indicator';
+      typingBubble.innerHTML = `<div class="chat-bubble-sender"><span>AutoGarage AI</span></div><div class="chat-bubble-text" style="font-style:italic;color:#777">Đang soạn câu trả lời...</div>`;
+      list.appendChild(typingBubble);
+      if (container) container.scrollTop = container.scrollHeight;
+    }
 
     try {
       const res = await fetch('/Chat/SendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: text
+          text: text,
+          talkToAdmin: chatMode === 'admin'
         })
       });
 
@@ -537,14 +614,12 @@
         if (result.aiReply) {
           const aiBubble = document.createElement('div');
           aiBubble.className = 'chat-bubble-msg admin-reply';
-          aiBubble.innerHTML = `
-            <div class="chat-bubble-sender"><span>AutoGarage AI</span></div>
-            <div>${escapeHtml(result.aiReply.text)}</div>
-            <div class="chat-bubble-time">${result.aiReply.time || formatCurrentTime()}</div>
-          `;
+          aiBubble.innerHTML = `<div class="chat-bubble-sender"><span>AutoGarage AI</span></div><div class="chat-bubble-text">${escapeHtml(result.aiReply.text)}</div><div class="chat-bubble-time">${result.aiReply.time || formatCurrentTime()}</div>`;
           list.appendChild(aiBubble);
           lastMessageCount++;
           if (container) container.scrollTop = container.scrollHeight;
+        } else if (result.talkToAdmin) {
+          lastMessageCount++;
         }
       } else if (res.status === 401) {
         window.location.href = '/Auth/Login';

@@ -37,7 +37,7 @@
           </td>
           <td style="white-space:nowrap">
             <button class="admin-btn warning" style="padding:6px 12px;font-size:12px;" onclick='editEvent(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(e)))'>Sửa</button>
-            <form method="post" action="/Admin/DeleteEvent" style="display:inline" onsubmit="return confirm('Bạn có chắc muốn xóa sự kiện này?')">
+            <form method="post" action="/Admin/DeleteEvent" style="display:inline" data-confirm="Bạn có chắc muốn xóa sự kiện này?">
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@e.Id" />
               <button type="submit" class="admin-btn danger" style="padding:6px 12px;font-size:12px;">Xóa</button>

@@ -174,10 +174,19 @@
             </label>
 
             <label class="package-card">
-              <input type="radio" name="ServicePackage" value="Bảo dưỡng cấp lớn (40.000 - 80.000 Km)" />
+              <input type="radio" name="ServicePackage" value="Bảo dưỡng cấp lớn (40.000 - 80.000 Km)" onchange="toggleOtherService(false)" />
               <div>
                 <strong style="display:block;color:#1a1a1a">Bảo dưỡng cấp lớn toàn diện</strong>
                 <small style="color:#666">Thay bugi, dầu hộp số, dung dịch làm mát, vệ sinh kim phun buồng đốt.</small>
+              </div>
+            </label>
+
+            <label class="package-card" style="grid-column: 1 / -1;">
+              <input type="radio" name="ServicePackage" id="pkg-other-radio" value="Khác" onchange="toggleOtherService(true)" />
+              <div style="flex:1">
+                <strong style="display:block;color:#1a1a1a">Khác:</strong>
+                <small style="color:#666;display:block;margin-bottom:8px">Tự điền hạng mục bạn muốn sửa chữa hoặc bảo dưỡng riêng.</small>
+                <input type="text" name="otherServiceDetail" id="other-service-input" placeholder="Nhập hạng mục bạn muốn sửa (ví dụ: Sửa điều hòa, thay kính chắn gió, kiểm tra gầm...)" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ddd;border-radius:6px;background:#fff;display:none;" onfocus="document.getElementById('pkg-other-radio').checked=true;" />
               </div>
             </label>
           </div>
@@ -218,7 +227,20 @@
 </div>
 
 <script>
+  function toggleOtherService(show) {
+    var inp = document.getElementById('other-service-input');
+    if (!inp) return;
+    inp.style.display = show ? 'block' : 'none';
+    inp.required = show;
+    if (show) inp.focus();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[name="ServicePackage"]').forEach(r => {
+      if (r.value !== 'Khác') {
+        r.addEventListener('change', () => toggleOtherService(false));
+      }
+    });
     const today = new Date().toISOString().split('T')[0];
     const dateInput = document.getElementById('appointment-date');
     if (dateInput) {

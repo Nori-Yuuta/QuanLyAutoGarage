@@ -18,7 +18,7 @@
 
     <div class="product-detail">
       <div class="product-img" style="background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:360px;border-radius:12px;border:1px solid #eee;">
-        @if (!string.IsNullOrWhiteSpace(car.ImageUrl) && (car.ImageUrl.StartsWith("/") || car.ImageUrl.StartsWith("http")))
+        @if (!string.IsNullOrWhiteSpace(car.ImageUrl) && (car.ImageUrl.StartsWith("/") || car.ImageUrl.StartsWith("http") || car.ImageUrl.StartsWith("data:image/")))
         {
           <img src="@car.ImageUrl" alt="@car.Name" style="max-width:100%;max-height:360px;object-fit:contain;" />
         }
@@ -37,18 +37,40 @@
       <div class="product-info">
         <h1>@car.Name</h1>
         <p class="product-brand">@car.Brand</p>
-        <div class="product-price">@car.Price</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div class="product-price" style="margin:0">@car.Price</div>
+          <span style="padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;background:@(car.Stock > 0 ? "#d1fae5" : "#fee2e2");color:@(car.Stock > 0 ? "#065f46" : "#991b1b")">
+            @car.Status (@(car.Stock > 0 ? $"Còn {car.Stock} xe" : "Tạm hết"))
+          </span>
+        </div>
         <p class="product-desc">@car.Description</p>
         <table class="specs-table">
           <tr><td>Năm sản xuất</td><td>@car.Year</td></tr>
-          <tr><td>Động cơ</td><td>@car.Engine</td></tr>
-          <tr><td>Nhiên liệu</td><td>@car.Fuel</td></tr>
-          <tr><td>Số chỗ</td><td>@car.Seats</td></tr>
-          <tr><td>Hộp số</td><td>@car.Transmission</td></tr>
-          <tr><td>Xuất xứ</td><td>@car.Origin</td></tr>
+          <tr><td>Động cơ</td><td>@(car.Engine ?? "Đang cập nhật")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(car.Power)) { <tr><td>Công suất cực đại</td><td>@car.Power</td></tr> }
+          @if (!string.IsNullOrWhiteSpace(car.Torque)) { <tr><td>Mô-men xoắn cực đại</td><td>@car.Torque</td></tr> }
+          <tr><td>Hộp số</td><td>@(car.Transmission ?? "Tự động")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(car.Drivetrain)) { <tr><td>Hệ dẫn động</td><td>@car.Drivetrain</td></tr> }
+          <tr><td>Nhiên liệu</td><td>@(car.Fuel ?? "Xăng")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(car.FuelConsumption)) { <tr><td>Tiêu thụ nhiên liệu</td><td>@car.FuelConsumption</td></tr> }
+          <tr><td>Số chỗ ngồi</td><td>@car.Seats chỗ</td></tr>
+          @if (!string.IsNullOrWhiteSpace(car.Dimensions)) { <tr><td>Kích thước (D×R×C)</td><td>@car.Dimensions</td></tr> }
+          @if (!string.IsNullOrWhiteSpace(car.Wheelbase)) { <tr><td>Chiều dài cơ sở</td><td>@car.Wheelbase</td></tr> }
+          @if (!string.IsNullOrWhiteSpace(car.GroundClearance)) { <tr><td>Khoảng sáng gầm xe</td><td>@car.GroundClearance</td></tr> }
+          <tr><td>Xuất xứ</td><td>@(car.Origin ?? "Chính hãng")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(car.SafetyFeatures)) { <tr><td>An toàn &amp; Hỗ trợ lái</td><td>@car.SafetyFeatures</td></tr> }
         </table>
         
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <a href="/Cars/Configure?carId=@car.Id" class="btn-buy-now" style="background:#ffcc00;color:#1a1a1a;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">
+              <span>Cấu Hình &amp; Báo Giá</span>
+            </a>
+            <a href="/Deposit?carId=@car.Id" class="btn-buy-now" style="background:#1a1a1a;color:#ffcc00;border:1px solid #ffcc00;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">
+              <span>Đặt Cọc Giữ Xe</span>
+            </a>
+          </div>
+
           <a href="/Cars/TestDrive?carId=@car.Id" class="btn-buy-now" style="background:#e63946;color:#fff;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M5 17h14M5 17l1.5-6.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 17M5 17v3M19 17v3"></path>
@@ -66,6 +88,18 @@
               So Sánh Xe Khác
             </a>
           </div>
+
+          <form method="post" action="/Product/ToggleWishlist" style="margin:0">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="itemType" value="car" />
+            <input type="hidden" name="itemId" value="@car.Id" />
+            @{
+              bool inWishCar = ViewBag.InWishlist != null && (bool)ViewBag.InWishlist;
+            }
+            <button type="submit" style="width:100%;padding:10px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;border:1px solid @(inWishCar ? "#e63946" : "#ddd");background:@(inWishCar ? "#fff1f2" : "#fff");color:@(inWishCar ? "#e63946" : "#333")">
+              @(inWishCar ? "♥ Đã lưu vào Yêu thích (Nhấn để bỏ)" : "♡ Lưu vào danh sách Yêu thích")
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -79,7 +113,7 @@
           {
             <a class="card" href="/Product/Detail?type=acc&id=@acc.Id">
               <div class="card-img" style="background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;height:180px;">
-                @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http")))
+                @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http") || acc.ImageUrl.StartsWith("data:image/")))
                 {
                   <img src="@acc.ImageUrl" alt="@acc.Name" style="width:100%;height:100%;object-fit:cover;" />
                 }
@@ -106,7 +140,7 @@
     var acc = (Accessory)Model;
     <div class="product-detail">
       <div class="product-img" style="background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:360px;border-radius:12px;border:1px solid #eee;">
-        @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http")))
+        @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http") || acc.ImageUrl.StartsWith("data:image/")))
         {
           <img src="@acc.ImageUrl" alt="@acc.Name" style="max-width:100%;max-height:360px;object-fit:contain;" />
         }
@@ -126,14 +160,24 @@
         <div class="product-price">@acc.Price</div>
         <p class="product-desc">@acc.Description</p>
         <table class="specs-table">
-          <tr><td>Chất liệu</td><td>@(acc.Material ?? "Tiêu chuẩn")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(acc.Brand)) { <tr><td>Thương hiệu</td><td>@acc.Brand</td></tr> }
+          @if (!string.IsNullOrWhiteSpace(acc.Origin)) { <tr><td>Xuất xứ</td><td>@acc.Origin</td></tr> }
+          <tr><td>Danh mục</td><td>@acc.Category</td></tr>
+          <tr><td>Chất liệu</td><td>@(acc.Material ?? "Tiêu chuẩn chính hãng")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(acc.Dimensions)) { <tr><td>Kích thước / Quy cách</td><td>@acc.Dimensions</td></tr> }
+          @if (!string.IsNullOrWhiteSpace(acc.PowerOrCapacity)) { <tr><td>Công suất / Hiệu năng</td><td>@acc.PowerOrCapacity</td></tr> }
+          @if (!string.IsNullOrWhiteSpace(acc.Installation)) { <tr><td>Lắp đặt / Kết nối</td><td>@acc.Installation</td></tr> }
           <tr><td>Bảo hành</td><td>@(acc.Warranty ?? "Chính hãng")</td></tr>
-          <tr><td>Tương thích</td><td>@(acc.Compat ?? "Mọi dòng xe")</td></tr>
+          <tr><td>Dòng xe tương thích</td><td>@(acc.Compat ?? "Mọi dòng xe")</td></tr>
+          @if (!string.IsNullOrWhiteSpace(acc.Features)) { <tr><td>Tính năng nổi bật</td><td>@acc.Features</td></tr> }
         </table>
 
         <form method="post" action="/Product/AddToCart" class="purchase-form">
           @Html.AntiForgeryToken()
           <input type="hidden" name="id" value="@acc.Id" />
+          <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:@(acc.Stock > 0 ? "#065f46" : "#991b1b")">
+            Tình trạng kho: @(acc.Stock > 0 ? $"Còn {acc.Stock} sản phẩm" : "Tạm hết hàng")
+          </div>
           <div class="purchase-row">
             <div class="qty-control">
               <button type="button" class="qty-btn" onclick="let q=document.getElementById('p-qty');q.value=Math.max(1,parseInt(q.value)-1)">−</button>
@@ -150,7 +194,90 @@
             </button>
           </div>
         </form>
+
+        <form method="post" action="/Product/ToggleWishlist" style="margin-top:12px">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="itemType" value="acc" />
+          <input type="hidden" name="itemId" value="@acc.Id" />
+          @{
+            bool inWishAcc = ViewBag.InWishlist != null && (bool)ViewBag.InWishlist;
+          }
+          <button type="submit" style="width:100%;padding:10px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;border:1px solid @(inWishAcc ? "#e63946" : "#ddd");background:@(inWishAcc ? "#fff1f2" : "#fff");color:@(inWishAcc ? "#e63946" : "#333")">
+            @(inWishAcc ? "♥ Đã lưu vào Yêu thích (Nhấn để bỏ)" : "♡ Lưu vào danh sách Yêu thích")
+          </button>
+        </form>
       </div>
     </div>
   }
+
+  <!-- ĐÁNH GIÁ & NHẬN XÉT KHÁCH HÀNG -->
+  @{
+    var reviews = ViewBag.Reviews as List<AutoGarageMVC.Models.Entities.ProductReview> ?? new List<AutoGarageMVC.Models.Entities.ProductReview>();
+    double avgRating = ViewBag.AvgRating != null ? Convert.ToDouble(ViewBag.AvgRating) : 0;
+    int currentItemId = isCar ? ((Car)Model).Id : ((Accessory)Model).Id;
+    string currentItemType = isCar ? "car" : "acc";
+  }
+  <section style="margin-top:46px;background:#fff;padding:28px;border-radius:14px;border:1px solid #eee;box-shadow:0 4px 16px rgba(0,0,0,0.04)">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;border-bottom:1px solid #eee;padding-bottom:14px">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:22px;color:#1a1a1a">Đánh Giá &amp; Nhận Xét Khách Hàng</h2>
+        <div style="font-size:14px;color:#666">
+          @if (reviews.Any())
+          {
+            <span>Điểm trung bình: <strong style="color:#f59e0b">@avgRating / 5 ★</strong> (@reviews.Count đánh giá)</span>
+          }
+          else
+          {
+            <span>Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét!</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <form method="post" action="/Product/AddReview" style="background:#f8f9fa;padding:18px;border-radius:10px;border:1px solid #eee;margin-bottom:24px">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="itemType" value="@currentItemType" />
+      <input type="hidden" name="itemId" value="@currentItemId" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">Tên của bạn</label>
+          <input type="text" name="reviewerName" placeholder="Nhập tên (nếu chưa đăng nhập)" style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;background:#fff" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">Đánh giá sao</label>
+          <select name="rating" style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;background:#fff">
+            <option value="5">5 ★ — Rất hài lòng</option>
+            <option value="4">4 ★ — Hài lòng</option>
+            <option value="3">3 ★ — Bình thường</option>
+            <option value="2">2 ★ — Chưa tốt</option>
+            <option value="1">1 ★ — Không hài lòng</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">Nội dung nhận xét *</label>
+        <textarea name="comment" rows="3" required placeholder="Chia sẻ trải nghiệm thực tế của bạn về sản phẩm..." style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;background:#fff"></textarea>
+      </div>
+      <button type="submit" style="padding:10px 20px;background:#1a1a1a;color:#ffcc00;border:none;border-radius:6px;font-weight:700;cursor:pointer">Gửi Đánh Giá</button>
+    </form>
+
+    @if (reviews.Any())
+    {
+      <div style="display:flex;flex-direction:column;gap:12px">
+        @foreach (var r in reviews)
+        {
+          <div style="padding:14px 16px;border:1px solid #eee;border-radius:10px;background:#fafafa">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div>
+                <strong style="color:#1a1a1a">@r.ReviewerName</strong>
+                <span style="color:#f59e0b;font-weight:700;margin-left:8px">@r.Rating ★</span>
+              </div>
+              <span style="font-size:12px;color:#888">@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <p style="margin:0;color:#444;font-size:14px;line-height:1.6">@r.Comment</p>
+          </div>
+        }
+      </div>
+    }
+  </section>
 </main>

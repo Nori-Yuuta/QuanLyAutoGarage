@@ -38,6 +38,70 @@ public class ProfileController : Controller
             .ThenByDescending(n => n.Id)
             .ToList();
 
+        var deposits = _db.CarDepositBookings
+            .Where(d => d.UserId == user.Id || (!string.IsNullOrEmpty(email) && d.Email == email))
+            .OrderByDescending(d => d.CreatedAt)
+            .ToList();
+
+        var testDrives = _db.TestDriveBookings
+            .Where(t => t.UserId == user.Id || (!string.IsNullOrEmpty(email) && t.Email == email))
+            .OrderByDescending(t => t.CreatedAt)
+            .ToList();
+
+        var serviceAppointments = _db.ServiceAppointments
+            .Where(s => s.UserId == user.Id || (!string.IsNullOrEmpty(user.Phone) && s.PhoneNumber == user.Phone))
+            .OrderByDescending(s => s.CreatedAt)
+            .ToList();
+
+        var tradeIns = _db.TradeInValuations
+            .Where(t => t.UserId == user.Id || (!string.IsNullOrEmpty(email) && t.Email == email) || (!string.IsNullOrEmpty(user.Phone) && t.PhoneNumber == user.Phone))
+            .OrderByDescending(t => t.CreatedAt)
+            .ToList();
+
+        var rawWishlist = _db.WishlistItems
+            .Where(w => w.UserId == user.Id)
+            .OrderByDescending(w => w.CreatedAt)
+            .ToList();
+
+        var wishlistDisplay = new List<WishlistDisplayVM>();
+        foreach (var w in rawWishlist)
+        {
+            if (w.ItemType == "car")
+            {
+                var c = _db.Cars.Find(w.ItemId);
+                if (c != null)
+                {
+                    wishlistDisplay.Add(new WishlistDisplayVM
+                    {
+                        Id = w.Id,
+                        ItemType = "car",
+                        ItemId = c.Id,
+                        Name = c.Name,
+                        Subtitle = $"{c.Brand} • {c.Year}",
+                        Price = c.Price,
+                        ImageUrl = c.ImageUrl
+                    });
+                }
+            }
+            else
+            {
+                var a = _db.Accessories.Find(w.ItemId);
+                if (a != null)
+                {
+                    wishlistDisplay.Add(new WishlistDisplayVM
+                    {
+                        Id = w.Id,
+                        ItemType = "acc",
+                        ItemId = a.Id,
+                        Name = a.Name,
+                        Subtitle = a.Category,
+                        Price = a.Price,
+                        ImageUrl = a.ImageUrl
+                    });
+                }
+            }
+        }
+
         var vm = new ProfileVM
         {
             Id = user.Id,
@@ -45,7 +109,12 @@ public class ProfileController : Controller
             Email = user.Email,
             Phone = user.Phone,
             Orders = orders,
-            Notifications = notifications
+            Notifications = notifications,
+            Deposits = deposits,
+            TestDrives = testDrives,
+            ServiceAppointments = serviceAppointments,
+            TradeIns = tradeIns,
+            Wishlist = wishlistDisplay
         };
 
         ViewBag.ActiveTab = tab;
@@ -111,5 +180,117 @@ public class ProfileController : Controller
         TempData["ToastMsg"] = "Đổi mật khẩu thành công!";
 
         return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    public IActionResult CancelDeposit(int id)
+    {
+        var email = User.Identity?.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null) return RedirectToAction("Login", "Auth");
+
+        var deposit = _db.CarDepositBookings.FirstOrDefault(d => d.Id == id && (d.UserId == user.Id || d.Email == email));
+        if (deposit == null) return NotFound();
+
+        if (deposit.PaymentStatus == "Chờ thanh toán")
+        {
+            deposit.PaymentStatus = "Đã hủy";
+            TempData["ToastMsg"] = $"Đã hủy đơn đặt cọc {deposit.DepositCode}.";
+        }
+        else if (deposit.PaymentStatus == "Đã thanh toán" || deposit.PaymentStatus == "Đã xác nhận giữ xe")
+        {
+            deposit.PaymentStatus = "Yêu cầu hoàn cọc";
+            TempData["ToastMsg"] = $"Đã gửi yêu cầu hoàn cọc cho mã {deposit.DepositCode}. Bộ phận CSKH sẽ liên hệ xử lý trong 24h.";
+        }
+        else
+        {
+            TempData["ToastMsg"] = "Đơn đặt cọc này không thể thay đổi trạng thái.";
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Thông báo";
+            return RedirectToAction("Index", new { tab = "deposits" });
+        }
+
+        _db.SaveChanges();
+        TempData["ToastType"] = "success";
+        TempData["ToastTitle"] = "Cập nhật thành công";
+        return RedirectToAction("Index", new { tab = "deposits" });
+    }
+
+    [HttpPost]
+    public IActionResult CancelTestDrive(int id)
+    {
+        var email = User.Identity?.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null) return RedirectToAction("Login", "Auth");
+
+        var booking = _db.TestDriveBookings.FirstOrDefault(t => t.Id == id && (t.UserId == user.Id || t.Email == email));
+        if (booking == null) return NotFound();
+
+        if (booking.Status != "Hoàn thành" && booking.Status != "Đã hủy")
+        {
+            booking.Status = "Đã hủy";
+            _db.SaveChanges();
+            TempData["ToastType"] = "success";
+            TempData["ToastTitle"] = "Đã hủy lịch hẹn";
+            TempData["ToastMsg"] = $"Lịch lái thử xe {booking.CarModelName} đã được hủy.";
+        }
+
+        return RedirectToAction("Index", new { tab = "testdrives" });
+    }
+
+    [HttpPost]
+    public IActionResult CancelOrder(int id)
+    {
+        var email = User.Identity?.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null) return RedirectToAction("Login", "Auth");
+
+        var order = _db.Orders.Include(o => o.Items).FirstOrDefault(o => o.Id == id && (o.UserId == user.Id || o.UserEmail == email));
+        if (order == null) return NotFound();
+
+        if (order.Status == "Chờ xử lý")
+        {
+            order.Status = "Đã hủy";
+            foreach (var it in order.Items)
+            {
+                if (it.AccessoryId.HasValue)
+                {
+                    var acc = _db.Accessories.Find(it.AccessoryId.Value);
+                    if (acc != null) acc.Stock += it.Qty;
+                }
+            }
+            _db.SaveChanges();
+            TempData["ToastType"] = "success";
+            TempData["ToastTitle"] = "Đã hủy đơn hàng";
+            TempData["ToastMsg"] = $"Đơn hàng {order.OrderCode} đã được hủy.";
+        }
+        else
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Không thể hủy";
+            TempData["ToastMsg"] = "Chỉ có thể hủy đơn hàng đang ở trạng thái Chờ xử lý.";
+        }
+
+        return RedirectToAction("Index", new { tab = "orders" });
+    }
+
+    [HttpPost]
+    public IActionResult RemoveWishlist(int id)
+    {
+        var email = User.Identity?.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null) return RedirectToAction("Login", "Auth");
+
+        var item = _db.WishlistItems.FirstOrDefault(w => w.Id == id && w.UserId == user.Id);
+        if (item != null)
+        {
+            _db.WishlistItems.Remove(item);
+            _db.SaveChanges();
+            TempData["ToastType"] = "info";
+            TempData["ToastTitle"] = "Đã xóa";
+            TempData["ToastMsg"] = "Đã xóa khỏi danh sách yêu thích.";
+        }
+
+        return RedirectToAction("Index", new { tab = "wishlist" });
     }
 }

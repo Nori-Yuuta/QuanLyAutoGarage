@@ -21,6 +21,7 @@
         <th>Tên Phụ Kiện</th>
         <th>Danh Mục</th>
         <th>Giá</th>
+        <th>Kho / Trạng Thái</th>
         <th>Chất Liệu</th>
         <th>Bảo Hành</th>
         <th>Hành Động</th>
@@ -32,7 +33,7 @@
         <tr>
           <td>#@a.Id</td>
           <td>
-            @if (!string.IsNullOrWhiteSpace(a.ImageUrl) && (a.ImageUrl.StartsWith("/") || a.ImageUrl.StartsWith("http")))
+            @if (!string.IsNullOrWhiteSpace(a.ImageUrl) && (a.ImageUrl.StartsWith("/") || a.ImageUrl.StartsWith("http") || a.ImageUrl.StartsWith("data:image/")))
             {
               <img src="@a.ImageUrl" style="width:50px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #ddd;" />
             }
@@ -42,13 +43,17 @@
             }
           </td>
           <td><strong>@a.Name</strong></td>
-          <td><span style="background:#f0f0f0;padding:2px 8px;border-radius:4px;font-size:12px">@a.Category</span></td>
-          <td style="color:#e63946;font-weight:600">@a.Price</td>
+          <td style="white-space:nowrap"><span style="background:#f0f0f0;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;display:inline-block;white-space:nowrap">@a.Category</span></td>
+          <td style="color:#e63946;font-weight:600;white-space:nowrap">@a.Price</td>
+          <td style="white-space:nowrap">
+            <div style="font-weight:700;font-size:13px">@a.Stock sp</div>
+            <span style="font-size:11px;padding:2px 8px;border-radius:10px;display:inline-block;white-space:nowrap;background:@(a.Status == "Đặt trước" ? "#fff3cd" : (a.Status == "Tạm hết hàng" ? "#fee2e2" : "#dcfce7"));color:@(a.Status == "Đặt trước" ? "#856404" : (a.Status == "Tạm hết hàng" ? "#991b1b" : "#166534"));font-weight:600">@a.Status</span>
+          </td>
           <td>@a.Material</td>
           <td>@a.Warranty</td>
           <td style="white-space:nowrap">
             <button class="admin-btn warning" style="padding:6px 12px;font-size:12px;" onclick='editAcc(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(a)))'>Sửa</button>
-            <form method="post" action="/Admin/DeleteAccessory" style="display:inline" onsubmit="return confirm('Bạn có chắc muốn xóa phụ kiện này?')">
+            <form method="post" action="/Admin/DeleteAccessory" style="display:inline" data-confirm="Bạn có chắc muốn xóa phụ kiện @a.Name?">
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@a.Id" />
               <button type="submit" class="admin-btn danger" style="padding:6px 12px;font-size:12px;">Xóa</button>
@@ -70,10 +75,14 @@
       @Html.AntiForgeryToken()
       <input type="hidden" id="acc-id" name="Id" value="0" />
 
-      <!-- IMPORT EXCEL -->
-      <div style="background:#f8f9fa;padding:12px;border-radius:6px;border:1px dashed #ccc;margin-bottom:15px">
-        <label style="font-weight:600;font-size:13px">Hoặc nhập hàng loạt từ file Excel (.xlsx):</label>
-        <input type="file" name="excelFile" accept=".xlsx" style="margin-top:6px;display:block;width:100%" />
+      <!-- IMPORT EXCEL CÓ AI HỖ TRỢ -->
+      <div style="background:#f0f9ff;padding:12px;border-radius:8px;border:1px dashed #38bdf8;margin-bottom:15px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label style="font-weight:700;font-size:13px;color:#0369a1;margin:0">✨ Nhập hàng loạt từ Excel (.xlsx) — AI tự nhận diện danh mục &amp; thông số:</label>
+          <button type="button" onclick="previewAccExcel()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">AI Phân Tích &amp; Xem Trước</button>
+        </div>
+        <input type="file" id="acc-excel-file" name="excelFile" accept=".xlsx" style="margin-top:8px;display:block;width:100%" />
+        <div id="acc-excel-preview" style="display:none;margin-top:10px;max-height:160px;overflow:auto;background:#fff;border:1px solid #bae6fd;border-radius:6px;padding:8px;font-size:12px;"></div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
@@ -114,6 +123,52 @@
         </div>
       </div>
 
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Thương hiệu</label>
+          <input type="text" id="acc-brand" name="Brand" placeholder="Michelin, Varta..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Xuất xứ</label>
+          <input type="text" id="acc-origin" name="Origin" placeholder="Thái Lan, Ý..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Tồn kho</label>
+          <input type="number" id="acc-stock" name="Stock" value="20" min="0" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Trạng thái bán</label>
+        <select id="acc-status" name="Status" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#fff">
+          <option value="Còn hàng">Còn hàng</option>
+          <option value="Đặt trước">Đặt trước</option>
+          <option value="Tạm hết hàng">Tạm hết hàng</option>
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Kích thước / Quy cách</label>
+          <input type="text" id="acc-dimensions" name="Dimensions" placeholder="235/45ZR18, 12.3 inch..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Công suất / Hiệu năng</label>
+          <input type="text" id="acc-power" name="PowerOrCapacity" placeholder="12V - 70Ah, RAM 4GB..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Lắp đặt / Kết nối</label>
+          <input type="text" id="acc-install" name="Installation" placeholder="Cắm giắc zin Plug & Play..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Tính năng nổi bật</label>
+          <input type="text" id="acc-features" name="Features" placeholder="Kháng nước IP68, chống ồn..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+
       <div style="margin-top:12px">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Chọn file ảnh phụ kiện từ máy tính (Khuyến nghị):</label>
         <input type="file" name="imageFile" accept="image/*" style="width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;background:#f9f9fa;" />
@@ -148,8 +203,17 @@
       document.getElementById('acc-warranty').value = '';
       document.getElementById('acc-material').value = '';
       document.getElementById('acc-compat').value = '';
+      document.getElementById('acc-brand').value = '';
+      document.getElementById('acc-origin').value = '';
+      document.getElementById('acc-stock').value = '20';
+      document.getElementById('acc-status').value = 'Còn hàng';
+      document.getElementById('acc-dimensions').value = '';
+      document.getElementById('acc-power').value = '';
+      document.getElementById('acc-install').value = '';
+      document.getElementById('acc-features').value = '';
       document.getElementById('acc-img').value = '';
       document.getElementById('acc-desc').value = '';
+      document.getElementById('acc-excel-preview').style.display = 'none';
       document.getElementById('acc-modal').style.display = 'flex';
     }
 
@@ -162,9 +226,64 @@
       document.getElementById('acc-warranty').value = acc.Warranty || '';
       document.getElementById('acc-material').value = acc.Material || '';
       document.getElementById('acc-compat').value = acc.Compat || '';
+      document.getElementById('acc-brand').value = acc.Brand || '';
+      document.getElementById('acc-origin').value = acc.Origin || '';
+      document.getElementById('acc-stock').value = acc.Stock != null ? acc.Stock : 20;
+      document.getElementById('acc-status').value = acc.Status || 'Còn hàng';
+      document.getElementById('acc-dimensions').value = acc.Dimensions || '';
+      document.getElementById('acc-power').value = acc.PowerOrCapacity || '';
+      document.getElementById('acc-install').value = acc.Installation || '';
+      document.getElementById('acc-features').value = acc.Features || '';
       document.getElementById('acc-img').value = acc.ImageUrl || '';
       document.getElementById('acc-desc').value = acc.Description || '';
+      document.getElementById('acc-excel-preview').style.display = 'none';
       document.getElementById('acc-modal').style.display = 'flex';
+    }
+
+    async function previewAccExcel() {
+      const fileInput = document.getElementById('acc-excel-file');
+      const box = document.getElementById('acc-excel-preview');
+      if (!fileInput.files || !fileInput.files.length) {
+        if (window.Toast) Toast.warning('Chưa chọn file', 'Vui lòng chọn file Excel (.xlsx) trước khi phân tích!');
+        return;
+      }
+      const fd = new FormData();
+      fd.append('excelFile', fileInput.files[0]);
+      box.style.display = 'block';
+      box.innerHTML = '<span style="color:#0284c7">✨ AI đang đọc và lọc thông số phụ kiện từ file Excel...</span>';
+      try {
+        const res = await fetch('/Admin/PreviewAccessoriesExcel', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.ok || !data.items || !data.items.length) {
+          box.innerHTML = '<span style="color:#dc2626">Không trích xuất được dữ liệu phụ kiện nào từ file Excel.</span>';
+          return;
+        }
+        if (data.items.length === 1) {
+          const a = data.items[0];
+          document.getElementById('acc-name').value = a.name || '';
+          document.getElementById('acc-category').value = a.category || 'Nội thất';
+          document.getElementById('acc-price').value = a.price || '';
+          document.getElementById('acc-warranty').value = a.warranty || '';
+          document.getElementById('acc-material').value = a.material || '';
+          document.getElementById('acc-compat').value = a.compat || '';
+          document.getElementById('acc-brand').value = a.brand || '';
+          document.getElementById('acc-origin').value = a.origin || '';
+          document.getElementById('acc-dimensions').value = a.dimensions || '';
+          document.getElementById('acc-power').value = a.powerOrCapacity || '';
+          document.getElementById('acc-install').value = a.installation || '';
+          document.getElementById('acc-features').value = a.features || '';
+          document.getElementById('acc-desc').value = a.description || '';
+        }
+        let html = '<div style="font-weight:700;color:#0369a1;margin-bottom:6px">AI đã lọc được ' + data.items.length + ' phụ kiện (Nhấn "Lưu Dữ Liệu" để nhập hàng loạt):</div>';
+        html += '<table style="width:100%;border-collapse:collapse;font-size:11.5px;"><thead><tr style="background:#e0f2fe"><th style="padding:4px;text-align:left">Danh mục</th><th style="padding:4px;text-align:left">Tên phụ kiện</th><th style="padding:4px;text-align:left">Giá</th><th style="padding:4px;text-align:left">Thương hiệu / Chất liệu</th></tr></thead><tbody>';
+        data.items.forEach(a => {
+          html += '<tr style="border-top:1px solid #e2e8f0"><td style="padding:4px">' + (a.category || '') + '</td><td style="padding:4px"><strong>' + (a.name || '') + '</strong></td><td style="padding:4px;white-space:nowrap">' + (a.price || '') + '</td><td style="padding:4px">' + [a.brand, a.material].filter(Boolean).join(' • ') + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = '<span style="color:#dc2626">Lỗi khi AI đọc file Excel.</span>';
+      }
     }
 
     function closeAccModal() {

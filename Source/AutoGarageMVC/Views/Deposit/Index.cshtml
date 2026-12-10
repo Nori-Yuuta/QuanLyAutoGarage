@@ -151,12 +151,36 @@
         <!-- 5. MÀU XE MONG MUỐN -->
         <div class="dep-group">
           <label>Màu sắc ngoại thất mong muốn</label>
+          @{
+            var selColor = (string?)ViewBag.SelectedColor ?? "";
+            var colors = new[] { "Trắng Ngọc Trai", "Đen Ánh Kim", "Xám Bạc Kim Loại", "Đỏ Pha Lê", "Xanh Đậm" };
+          }
           <select name="CarColor">
-            <option value="Trắng Ngọc Trai">Trắng Ngọc Trai</option>
-            <option value="Đen Ánh Kim">Đen Ánh Kim</option>
-            <option value="Xám Bạc Kim Loại">Xám Bạc Kim Loại</option>
-            <option value="Đỏ Pha Lê">Đỏ Pha Lê</option>
-            <option value="Xanh Đậm">Xanh Đậm</option>
+            @foreach (var col in colors)
+            {
+              <option value="@col" selected="@(selColor == col)">@col</option>
+            }
+          </select>
+        </div>
+
+        <!-- 5B. CHỌN ĐẠI LÝ / SHOWROOM TIẾP NHẬN -->
+        <div class="dep-group full-width">
+          <label>Chọn Đại lý / Showroom kết nối giao xe</label>
+          @{
+            var selDealer = (string?)ViewBag.SelectedDealer ?? "";
+            var depDealers = new[] {
+              "AutoGarage Quận 1 — TP.HCM (123 Đường Số 1, Q.1)",
+              "AutoGarage Thủ Đức — TP.HCM (450 Xa Lộ Hà Nội)",
+              "AutoGarage Cầu Giấy — Hà Nội (88 Phạm Hùng)",
+              "AutoGarage Hải Châu — Đà Nẵng (210 Nguyễn Văn Linh)",
+              "AutoGarage Ninh Kiều — Cần Thơ (56 Đại Lộ Hòa Bình)"
+            };
+          }
+          <select name="dealerName">
+            @foreach (var d in depDealers)
+            {
+              <option value="@d" selected="@(selDealer == d)">@d</option>
+            }
           </select>
         </div>
 
@@ -194,8 +218,8 @@
 
         <!-- 8. GHI CHÚ -->
         <div class="dep-group full-width">
-          <label>Ghi chú bổ sung</label>
-          <textarea name="Note" rows="2" placeholder="Ví dụ: Tôi dự kiến nhận xe trước ngày 30 tháng này..."></textarea>
+          <label>Ghi chú bổ sung (Phiên bản / Phụ kiện / Thời gian nhận xe)</label>
+          <textarea name="Note" rows="2" placeholder="Ví dụ: Tôi dự kiến nhận xe trước ngày 30 tháng này...">@(ViewBag.PreNote ?? "")</textarea>
         </div>
       </div>
 

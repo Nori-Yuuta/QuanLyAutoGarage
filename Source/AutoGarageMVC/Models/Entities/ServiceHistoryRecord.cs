@@ -3,6 +3,10 @@ namespace AutoGarageMVC.Models.Entities;
 public class ServiceHistoryRecord
 {
     public int Id { get; set; }
+    public int? UserId { get; set; }
+    public virtual User? User { get; set; }
+    public int? ServiceAppointmentId { get; set; }
+    public virtual ServiceAppointment? ServiceAppointment { get; set; }
     public string LicensePlate { get; set; } = ""; // Biển số xe
     public string? VinNumber { get; set; } // Mã khung (VIN)
     public string CarModel { get; set; } = ""; // Dòng xe

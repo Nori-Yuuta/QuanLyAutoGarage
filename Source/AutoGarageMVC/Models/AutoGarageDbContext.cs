@@ -22,6 +22,11 @@ public class AutoGarageDbContext : DbContext
     public DbSet<ServiceHistoryRecord> ServiceHistoryRecords => Set<ServiceHistoryRecord>();
     public DbSet<CustomerLead> CustomerLeads => Set<CustomerLead>();
     public DbSet<CarDepositBooking> CarDepositBookings => Set<CarDepositBooking>();
+    public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
+    public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+    public DbSet<Dealer> Dealers => Set<Dealer>();
+    public DbSet<VehicleUnit> VehicleUnits => Set<VehicleUnit>();
+    public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -30,6 +35,22 @@ public class AutoGarageDbContext : DbContext
         mb.Entity<User>().HasIndex(u => u.Email).IsUnique();
         mb.Entity<Order>().HasIndex(o => o.OrderCode).IsUnique();
         mb.Entity<ChatMessage>().HasIndex(m => m.SessionId);
+        mb.Entity<ProductReview>().HasIndex(r => new { r.ItemType, r.ItemId });
+        mb.Entity<WishlistItem>().HasIndex(w => new { w.UserId, w.ItemType, w.ItemId }).IsUnique();
+
+        // User - ProductReviews (1 - N)
+        mb.Entity<User>()
+            .HasMany(u => u.ProductReviews)
+            .WithOne(r => r.User!)
+            .HasForeignKey(r => r.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // User - WishlistItems (1 - N)
+        mb.Entity<User>()
+            .HasMany(u => u.WishlistItems)
+            .WithOne(w => w.User!)
+            .HasForeignKey(w => w.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         // User - Orders (1 - N)
         mb.Entity<User>()
@@ -115,7 +136,50 @@ public class AutoGarageDbContext : DbContext
             .HasForeignKey(d => d.CarId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        // User / ServiceAppointment - ServiceHistoryRecords (1 - N)
+        mb.Entity<ServiceHistoryRecord>()
+            .HasOne(r => r.User)
+            .WithMany()
+            .HasForeignKey(r => r.UserId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        mb.Entity<ServiceHistoryRecord>()
+            .HasOne(r => r.ServiceAppointment)
+            .WithMany()
+            .HasForeignKey(r => r.ServiceAppointmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // User / Car - CustomerLeads (1 - N)
+        mb.Entity<CustomerLead>()
+            .HasOne(l => l.User)
+            .WithMany()
+            .HasForeignKey(l => l.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        mb.Entity<CustomerLead>()
+            .HasOne(l => l.Car)
+            .WithMany()
+            .HasForeignKey(l => l.CarId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // Business Indexes for High Performance Lookup
+        mb.Entity<Event>().HasIndex(e => e.Code);
+        mb.Entity<VehicleUnit>().HasIndex(v => v.VinNumber).IsUnique();
+        mb.Entity<VehicleUnit>()
+            .HasOne(v => v.Car)
+            .WithMany()
+            .HasForeignKey(v => v.CarId)
+            .OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<VehicleUnit>()
+            .HasOne(v => v.Dealer)
+            .WithMany()
+            .HasForeignKey(v => v.DealerId)
+            .OnDelete(DeleteBehavior.SetNull);
+        mb.Entity<VehicleUnit>()
+            .HasOne(v => v.CarDepositBooking)
+            .WithMany()
+            .HasForeignKey(v => v.CarDepositBookingId)
+            .OnDelete(DeleteBehavior.NoAction);
         mb.Entity<CarDepositBooking>().HasIndex(d => d.DepositCode).IsUnique();
         mb.Entity<ServiceHistoryRecord>().HasIndex(r => r.LicensePlate);
         mb.Entity<ServiceHistoryRecord>().HasIndex(r => r.VinNumber);

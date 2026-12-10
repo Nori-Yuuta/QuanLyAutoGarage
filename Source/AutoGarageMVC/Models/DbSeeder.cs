@@ -35,7 +35,7 @@ public static class DbSeeder
         }
         db.SaveChanges();
 
-        // 2. Seed Cars
+        // 2. Seed Cars (với thông số kỹ thuật chuẩn Ford & ảnh thật)
         if (!db.Cars.Any())
         {
             db.Cars.AddRange(
@@ -44,100 +44,237 @@ public static class DbSeeder
                     Name = "Toyota Camry 2024",
                     Brand = "Toyota",
                     Price = "1.150.000.000 ₫",
-                    ImageUrl = null,
+                    ImageUrl = "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=900&q=80",
                     Year = 2024,
-                    Engine = "2.5L Hybrid",
+                    Engine = "2.5L Dynamic Force Hybrid I4 (A25A-FXS)",
                     Fuel = "Xăng / Hybrid",
                     Seats = 5,
-                    Transmission = "Tự động 8 cấp",
-                    Origin = "Nhật Bản",
-                    Description = "Sedan hạng D sang trọng, tiết kiệm nhiên liệu, an toàn 5 sao."
+                    Transmission = "Hộp số vô cấp E-CVT",
+                    Origin = "Thái Lan / Nhật Bản",
+                    Power = "208 mã lực (tổng hệ thống) / 5.700 vòng/phút",
+                    Torque = "221 Nm (xăng) + 202 Nm (mô-tơ điện)",
+                    Drivetrain = "Dẫn động cầu trước (FWD)",
+                    Dimensions = "4.885 × 1.840 × 1.445 mm",
+                    Wheelbase = "2.825 mm",
+                    GroundClearance = "140 mm",
+                    FuelConsumption = "4,6 L/100km (hỗn hợp)",
+                    SafetyFeatures = "7 túi khí, Toyota Safety Sense (PCS, DRCC, LTA, AHB), Camera 360°, Cảnh báo điểm mù BSM",
+                    Description = "Sedan hạng D sang trọng, tiết kiệm nhiên liệu vượt trội, an toàn 5 sao ASEAN NCAP."
                 },
                 new Car
                 {
                     Name = "Honda CR-V 2024",
                     Brand = "Honda",
                     Price = "1.050.000.000 ₫",
-                    ImageUrl = null,
+                    ImageUrl = "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=900&q=80",
                     Year = 2024,
-                    Engine = "1.5L Turbo",
+                    Engine = "1.5L DOHC VTEC Turbo 4 xi-lanh",
                     Fuel = "Xăng",
                     Seats = 7,
-                    Transmission = "CVT",
-                    Origin = "Nhật Bản",
-                    Description = "SUV 7 chỗ đa dụng, phù hợp gia đình, khoang hành lý rộng."
+                    Transmission = "Vô cấp CVT",
+                    Origin = "Thái Lan / Nhật Bản",
+                    Power = "188 mã lực / 6.000 vòng/phút",
+                    Torque = "240 Nm / 1.700 - 5.000 vòng/phút",
+                    Drivetrain = "Dẫn động cầu trước (FWD)",
+                    Dimensions = "4.691 × 1.866 × 1.681 mm",
+                    Wheelbase = "2.701 mm",
+                    GroundClearance = "198 mm",
+                    FuelConsumption = "7,3 L/100km (hỗn hợp)",
+                    SafetyFeatures = "8 túi khí, Honda SENSING (CMBS, ACC, LKAS, RDM, AHB), Camera LaneWatch",
+                    Description = "SUV 7 chỗ đa dụng, phù hợp gia đình, khoang hành lý rộng rãi."
                 },
                 new Car
                 {
                     Name = "Ford Ranger Wildtrak",
                     Brand = "Ford",
-                    Price = "920.000.000 ₫",
-                    ImageUrl = null,
+                    Price = "979.000.000 ₫",
+                    ImageUrl = "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80",
                     Year = 2024,
-                    Engine = "2.0L Bi-Turbo",
+                    Engine = "2.0L Bi-Turbo Diesel i4 TDCi",
                     Fuel = "Dầu",
                     Seats = 5,
-                    Transmission = "Tự động 10 cấp",
-                    Origin = "Mỹ",
-                    Description = "Bán tải mạnh mẽ, khả năng off-road tốt, nội thất tiện nghi."
+                    Transmission = "Tự động 10 cấp (10AT)",
+                    Origin = "Thái Lan / Mỹ",
+                    Power = "210 PS (154 kW) / 3.750 vòng/phút",
+                    Torque = "500 Nm / 1.750 - 2.000 vòng/phút",
+                    Drivetrain = "2 cầu chủ động bán thời gian (4WD)",
+                    Dimensions = "5.362 × 1.918 × 1.875 mm",
+                    Wheelbase = "3.270 mm",
+                    GroundClearance = "235 mm",
+                    FuelConsumption = "7,6 L/100km (hỗn hợp)",
+                    SafetyFeatures = "7 túi khí, Kiểm soát hành trình thích ứng (ACC), Hỗ trợ giữ làn đường, Phanh khẩn cấp tự động (AEB), Camera 360°",
+                    Description = "Bán tải đa năng hàng đầu Việt Nam, khung gầm thép chịu lực, màn hình SYNC 4A 12 inch."
                 },
                 new Car
                 {
                     Name = "Mazda CX-5 2024",
                     Brand = "Mazda",
                     Price = "880.000.000 ₫",
-                    ImageUrl = null,
+                    ImageUrl = "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
                     Year = 2024,
-                    Engine = "2.0L SkyActiv",
+                    Engine = "2.0L SkyActiv-G 4 xi-lanh",
                     Fuel = "Xăng",
                     Seats = 5,
-                    Transmission = "Tự động 6 cấp",
-                    Origin = "Nhật Bản",
-                    Description = "Crossover thiết kế KODO đẹp mắt, vận hành êm ái."
+                    Transmission = "Tự động 6 cấp (SkyActiv-Drive)",
+                    Origin = "Việt Nam / Nhật Bản",
+                    Power = "154 mã lực / 6.000 vòng/phút",
+                    Torque = "200 Nm / 4.000 vòng/phút",
+                    Drivetrain = "Dẫn động cầu trước (FWD)",
+                    Dimensions = "4.590 × 1.845 × 1.680 mm",
+                    Wheelbase = "2.700 mm",
+                    GroundClearance = "200 mm",
+                    FuelConsumption = "6,9 L/100km (hỗn hợp)",
+                    SafetyFeatures = "6 túi khí, i-Activsense (SCBS, BSM, RCTA, LDWS), Màn hình HUD, Camera 360°",
+                    Description = "Crossover thiết kế KODO tinh tế, công nghệ kiểm soát gia tốc GVC Plus vận hành êm ái."
                 },
                 new Car
                 {
                     Name = "BMW 320i 2024",
                     Brand = "BMW",
                     Price = "1.550.000.000 ₫",
-                    ImageUrl = null,
+                    ImageUrl = "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80",
                     Year = 2024,
-                    Engine = "2.0L TwinPower Turbo",
+                    Engine = "2.0L TwinPower Turbo I4",
                     Fuel = "Xăng",
                     Seats = 5,
-                    Transmission = "Tự động 8 cấp",
+                    Transmission = "Tự động 8 cấp Steptronic",
                     Origin = "Đức",
-                    Description = "Sedan thể thao hạng sang, cảm giác lái phấn khích."
+                    Power = "184 mã lực / 5.000 - 6.500 vòng/phút",
+                    Torque = "300 Nm / 1.350 - 4.000 vòng/phút",
+                    Drivetrain = "Dẫn động cầu sau (RWD)",
+                    Dimensions = "4.713 × 1.827 × 1.440 mm",
+                    Wheelbase = "2.851 mm",
+                    GroundClearance = "140 mm",
+                    FuelConsumption = "6,5 L/100km (hỗn hợp)",
+                    SafetyFeatures = "6 túi khí, Kiểm soát hành trình Cruise Control, Hỗ trợ đỗ xe tự động Parking Assistant, Phanh ABS/DSC",
+                    Description = "Sedan thể thao hạng sang phân khúc D, phân bổ trọng lượng 50:50 cho cảm giác lái phấn khích."
                 },
                 new Car
                 {
                     Name = "Mercedes C200 2024",
                     Brand = "Mercedes-Benz",
                     Price = "1.690.000.000 ₫",
-                    ImageUrl = null,
+                    ImageUrl = "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80",
                     Year = 2024,
-                    Engine = "1.5L Turbo + EQ Boost",
+                    Engine = "1.5L I4 Tăng áp + EQ Boost (Mild-Hybrid 48V)",
                     Fuel = "Xăng",
                     Seats = 5,
-                    Transmission = "Tự động 9 cấp",
+                    Transmission = "Tự động 9 cấp 9G-TRONIC",
                     Origin = "Đức",
-                    Description = "Sedan sang trọng, công nghệ MBUX hiện đại."
+                    Power = "204 mã lực (+20 mã lực EQ Boost) / 5.800 - 6.100 vòng/phút",
+                    Torque = "300 Nm / 1.800 - 4.000 vòng/phút",
+                    Drivetrain = "Dẫn động cầu sau (RWD)",
+                    Dimensions = "4.751 × 1.820 × 1.437 mm",
+                    Wheelbase = "2.865 mm",
+                    GroundClearance = "135 mm",
+                    FuelConsumption = "6,8 L/100km (hỗn hợp)",
+                    SafetyFeatures = "7 túi khí, Phanh phòng ngừa va chạm Active Brake Assist, Cảnh báo mất tập trung ATTENTION ASSIST, Camera lùi",
+                    Description = "Sedan hạng sang thế hệ mới, nội thất lấy cảm hứng từ S-Class cùng công nghệ MBUX hiện đại."
                 }
             );
             db.SaveChanges();
         }
         else
         {
-            // Xóa các emoji cũ còn sót lại trong database
-            var oldEmojiCars = db.Cars.Where(c => c.ImageUrl != null && !c.ImageUrl.StartsWith("/") && !c.ImageUrl.StartsWith("http")).ToList();
-            if (oldEmojiCars.Any())
+            // Bổ sung thông số chuẩn Ford & ảnh mặc định cho các xe đã tồn tại trong DB nếu còn thiếu
+            var existingCars = db.Cars.ToList();
+            bool carsChanged = false;
+            foreach (var c in existingCars)
             {
-                foreach (var c in oldEmojiCars) c.ImageUrl = null;
-                db.SaveChanges();
+                if (c.ImageUrl != null && !c.ImageUrl.StartsWith("/") && !c.ImageUrl.StartsWith("http") && !c.ImageUrl.StartsWith("data:image/"))
+                {
+                    c.ImageUrl = null;
+                    carsChanged = true;
+                }
+
+                var lower = (c.Name + " " + c.Brand).ToLower();
+                if (string.IsNullOrWhiteSpace(c.Power))
+                {
+                    if (lower.Contains("camry"))
+                    {
+                        c.Engine = "2.5L Dynamic Force Hybrid I4 (A25A-FXS)";
+                        c.Power = "208 mã lực / 5.700 vòng/phút";
+                        c.Torque = "221 Nm + 202 Nm (Hybrid)";
+                        c.Drivetrain = "Dẫn động cầu trước (FWD)";
+                        c.Dimensions = "4.885 × 1.840 × 1.445 mm";
+                        c.Wheelbase = "2.825 mm";
+                        c.GroundClearance = "140 mm";
+                        c.FuelConsumption = "4,6 L/100km (hỗn hợp)";
+                        c.SafetyFeatures = "7 túi khí, Toyota Safety Sense, Camera 360°, Cảnh báo điểm mù BSM";
+                        c.ImageUrl ??= "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=900&q=80";
+                    }
+                    else if (lower.Contains("cr-v") || lower.Contains("honda"))
+                    {
+                        c.Engine = "1.5L DOHC VTEC Turbo 4 xi-lanh";
+                        c.Power = "188 mã lực / 6.000 vòng/phút";
+                        c.Torque = "240 Nm / 1.700 - 5.000 vòng/phút";
+                        c.Drivetrain = "Dẫn động cầu trước (FWD)";
+                        c.Dimensions = "4.691 × 1.866 × 1.681 mm";
+                        c.Wheelbase = "2.701 mm";
+                        c.GroundClearance = "198 mm";
+                        c.FuelConsumption = "7,3 L/100km (hỗn hợp)";
+                        c.SafetyFeatures = "8 túi khí, Honda SENSING, Camera LaneWatch";
+                        c.ImageUrl ??= "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=900&q=80";
+                    }
+                    else if (lower.Contains("ranger") || lower.Contains("ford"))
+                    {
+                        c.Engine = "2.0L Bi-Turbo Diesel i4 TDCi";
+                        c.Power = "210 PS (154 kW) / 3.750 vòng/phút";
+                        c.Torque = "500 Nm / 1.750 - 2.000 vòng/phút";
+                        c.Drivetrain = "2 cầu chủ động (4WD)";
+                        c.Dimensions = "5.362 × 1.918 × 1.875 mm";
+                        c.Wheelbase = "3.270 mm";
+                        c.GroundClearance = "235 mm";
+                        c.FuelConsumption = "7,6 L/100km (hỗn hợp)";
+                        c.SafetyFeatures = "7 túi khí, Kiểm soát hành trình thích ứng (ACC), Giữ làn đường, Phanh khẩn cấp AEB, Camera 360°";
+                        c.ImageUrl ??= "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80";
+                    }
+                    else if (lower.Contains("cx-5") || lower.Contains("mazda"))
+                    {
+                        c.Engine = "2.0L SkyActiv-G 4 xi-lanh";
+                        c.Power = "154 mã lực / 6.000 vòng/phút";
+                        c.Torque = "200 Nm / 4.000 vòng/phút";
+                        c.Drivetrain = "Dẫn động cầu trước (FWD)";
+                        c.Dimensions = "4.590 × 1.845 × 1.680 mm";
+                        c.Wheelbase = "2.700 mm";
+                        c.GroundClearance = "200 mm";
+                        c.FuelConsumption = "6,9 L/100km (hỗn hợp)";
+                        c.SafetyFeatures = "6 túi khí, i-Activsense, Màn hình HUD, Camera 360°";
+                        c.ImageUrl ??= "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80";
+                    }
+                    else if (lower.Contains("bmw") || lower.Contains("320i"))
+                    {
+                        c.Engine = "2.0L TwinPower Turbo I4";
+                        c.Power = "184 mã lực / 5.000 - 6.500 vòng/phút";
+                        c.Torque = "300 Nm / 1.350 - 4.000 vòng/phút";
+                        c.Drivetrain = "Dẫn động cầu sau (RWD)";
+                        c.Dimensions = "4.713 × 1.827 × 1.440 mm";
+                        c.Wheelbase = "2.851 mm";
+                        c.GroundClearance = "140 mm";
+                        c.FuelConsumption = "6,5 L/100km (hỗn hợp)";
+                        c.SafetyFeatures = "6 túi khí, Cruise Control, Parking Assistant, Phanh ABS/DSC";
+                        c.ImageUrl ??= "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80";
+                    }
+                    else
+                    {
+                        c.Engine ??= "1.5L I4 Tăng áp + EQ Boost";
+                        c.Power = "204 mã lực / 5.800 - 6.100 vòng/phút";
+                        c.Torque = "300 Nm / 1.800 - 4.000 vòng/phút";
+                        c.Drivetrain = "Dẫn động cầu sau (RWD)";
+                        c.Dimensions = "4.751 × 1.820 × 1.437 mm";
+                        c.Wheelbase = "2.865 mm";
+                        c.GroundClearance = "135 mm";
+                        c.FuelConsumption = "6,8 L/100km (hỗn hợp)";
+                        c.SafetyFeatures = "7 túi khí, Active Brake Assist, ATTENTION ASSIST, Camera lùi";
+                        c.ImageUrl ??= "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80";
+                    }
+                    carsChanged = true;
+                }
             }
+            if (carsChanged) db.SaveChanges();
         }
 
-        // 3. Seed Accessories
+        // 3. Seed Accessories (với thông số kỹ thuật thật chi tiết như xe cộ)
         if (!db.Accessories.Any())
         {
             db.Accessories.AddRange(
@@ -146,10 +283,16 @@ public static class DbSeeder
                     Name = "Ghế Da Cao Cấp",
                     Category = "Nội thất",
                     Price = "15.000.000 ₫",
-                    ImageUrl = null,
-                    Description = "Ghế da bò thật, may thủ công, có sưởi và làm mát.",
-                    Material = "Da bò thật",
-                    Warranty = "24 tháng",
+                    ImageUrl = "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+                    Brand = "AutoGarage Bespoke Leather",
+                    Origin = "Ý (Nguyên liệu da bò Nappa)",
+                    Description = "Bộ bọc ghế da bò Nappa Ý thật 100%, may thủ công chuẩn form từng dòng xe, tích hợp sưởi và làm mát.",
+                    Material = "Da bò Nappa Ý thật 100%, đục lỗ thông hơi",
+                    Dimensions = "May đo chuẩn form hàng ghế trước & sau theo từng dòng xe",
+                    PowerOrCapacity = "Tích hợp sưởi 3 mức & quạt làm mát 12V",
+                    Installation = "Bọc chuẩn form zin, giữ nguyên túi khí hông ghế",
+                    Warranty = "24 tháng (bong tróc, nứt da)",
+                    Features = "Thoáng khí, chống bám bẩn, đường chỉ đôi thể thao",
                     Compat = "Toyota Camry,Honda CR-V,Mazda CX-5,BMW 320i,Mercedes C200"
                 },
                 new Accessory
@@ -157,10 +300,16 @@ public static class DbSeeder
                     Name = "Màn hình Android 12\"",
                     Category = "Nội thất",
                     Price = "8.500.000 ₫",
-                    ImageUrl = null,
-                    Description = "Màn hình Android 12 inch, chip xử lý mạnh, tích hợp CarPlay/Android Auto.",
-                    Material = "Kính cường lực",
-                    Warranty = "12 tháng",
+                    ImageUrl = "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80",
+                    Brand = "Zestech / OLEDPro",
+                    Origin = "Trung Quốc (Công nghệ Nhật Bản)",
+                    Description = "Màn hình Android 12.3 inch QLED sắc nét, chip xử lý 8 nhân mạnh mẽ, tích hợp Apple CarPlay/Android Auto không dây.",
+                    Material = "Kính cường lực 2.5D QLED chống chói",
+                    Dimensions = "12.3 inch — Độ phân giải Full HD 1920 × 720 px",
+                    PowerOrCapacity = "CPU 8 nhân 2.0GHz, RAM 4GB / ROM 64GB, Android 12, 4G LTE",
+                    Installation = "Cắm giắc zin 100% (Plug & Play), kèm mặt dưỡng theo xe",
+                    Warranty = "24 tháng (1 đổi 1 trong 12 tháng)",
+                    Features = "Apple CarPlay / Android Auto không dây, DSP 32 kênh, ra lệnh giọng nói tiếng Việt, Vietmap",
                     Compat = "Toyota Camry,Honda CR-V,Ford Ranger,Mazda CX-5"
                 },
                 new Accessory
@@ -168,10 +317,16 @@ public static class DbSeeder
                     Name = "Thảm Lót Sàn 5D",
                     Category = "Nội thất",
                     Price = "2.200.000 ₫",
-                    ImageUrl = null,
-                    Description = "Thảm da lót sàn 5D chống thấm, vừa khít theo xe.",
-                    Material = "Da tổng hợp",
-                    Warranty = "6 tháng",
+                    ImageUrl = "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80",
+                    Brand = "KATA / AutoGarage Pro",
+                    Origin = "Việt Nam / Thái Lan",
+                    Description = "Thảm da lót sàn 5D cắt CNC 3D vừa khít 100% sàn xe, chống thấm nước và cách âm gầm hiệu quả.",
+                    Material = "Da PU Carbon 5 lớp kết hợp lớp xốp XPE chống ồn",
+                    Dimensions = "Cắt CNC 3D chuẩn kích thước sàn xe từng đời",
+                    PowerOrCapacity = "Độ dày 12 mm — Chịu nhiệt -20°C đến 80°C",
+                    Installation = "Khóa cài cố định chống xô lệch, lắp đặt trong 10 phút",
+                    Warranty = "12 tháng",
+                    Features = "Chống thấm nước 100%, không mùi độc hại, cách âm gầm, dễ vệ sinh",
                     Compat = "Toyota Camry,Honda CR-V,Mazda CX-5,Ford Ranger,Hyundai"
                 },
                 new Accessory
@@ -179,10 +334,16 @@ public static class DbSeeder
                     Name = "Cánh Gió Thể Thao",
                     Category = "Ngoại thất",
                     Price = "5.500.000 ₫",
-                    ImageUrl = null,
-                    Description = "Cánh gió carbon fiber, tăng tính khí động học và thẩm mỹ.",
-                    Material = "Carbon Fiber",
+                    ImageUrl = "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=800&q=80",
+                    Brand = "AutoGarage Aero",
+                    Origin = "Đài Loan",
+                    Description = "Cánh gió sợi Carbon Fiber 3K tăng tính khí động học, ổn định thân xe ở tốc độ cao và nâng tầm diện mạo.",
+                    Material = "Sợi Carbon Fiber 3K phủ bóng chống tia UV",
+                    Dimensions = "1.380 × 165 × 55 mm (Trọng lượng ~1,4 kg)",
+                    PowerOrCapacity = "Tăng lực ép khí động học xuống trục sau ở tốc độ > 100 km/h",
+                    Installation = "Cố định bằng keo 3M VHB chính hãng + ốc định vị (tùy mẫu xe)",
                     Warranty = "12 tháng",
+                    Features = "Kháng tia UV không ố vàng, giảm lực cản gió, tăng vẻ thể thao",
                     Compat = "Honda CR-V,Mazda CX-5,BMW 320i,Ford Ranger"
                 },
                 new Accessory
@@ -190,10 +351,16 @@ public static class DbSeeder
                     Name = "Camera 360 Độ",
                     Category = "An toàn",
                     Price = "7.800.000 ₫",
-                    ImageUrl = null,
-                    Description = "Camera 360 độ, hiển thị góc nhìn toàn cảnh, hỗ trợ đỗ xe.",
-                    Material = "Cảm biến CMOS",
+                    ImageUrl = "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=80",
+                    Brand = "Owin / Elliview V5",
+                    Origin = "Hàn Quốc / Trung Quốc",
+                    Description = "Hệ thống Camera 360 độ 4 mắt Sony 1080P hiển thị toàn cảnh 3D xung quanh xe, xóa điểm mù khi lùi và vào hẻm.",
+                    Material = "Vỏ hợp kim nhôm chống va đập, thấu kính thủy tinh 6 lớp",
+                    Dimensions = "4 mắt camera Sony IMX225 AHD 1080P (góc rộng 180°/mắt)",
+                    PowerOrCapacity = "Nguồn 12V, chuẩn kháng nước & bụi IP68, lưu hành trình 4 hướng",
+                    Installation = "Lắp tại gương chiếu hậu, mặt ca-lăng & cốp sau, cắm giắc zin CANBUS",
                     Warranty = "18 tháng",
+                    Features = "Giả lập 3D toàn cảnh, xóa điểm mù, đánh lái theo vô-lăng, tự bật khi đi chậm < 20 km/h",
                     Compat = "Toyota Camry,Honda CR-V,Ford Ranger,Mazda CX-5,BMW 320i,Mercedes C200"
                 },
                 new Accessory
@@ -201,10 +368,16 @@ public static class DbSeeder
                     Name = "Lốp Michelin Pilot Sport",
                     Category = "Vận hành",
                     Price = "4.200.000 ₫",
-                    ImageUrl = null,
-                    Description = "Lốp thể thao cao cấp, bám đường tốt, giảm ồn.",
-                    Material = "Cao su tổng hợp",
-                    Warranty = "36 tháng",
+                    ImageUrl = "https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=800&q=80",
+                    Brand = "Michelin",
+                    Origin = "Thái Lan / Pháp",
+                    Description = "Lốp hiệu suất cao Michelin Pilot Sport 5 bám đường ướt/khô xuất sắc, vận hành êm ái và tuổi thọ gai lốp dài.",
+                    Material = "Hợp chất cao su Dual Sport Tread (silica + elastomer)",
+                    Dimensions = "235/45ZR18 (98Y) XL — Bề rộng 235 mm, mâm 18 inch",
+                    PowerOrCapacity = "Chỉ số tải trọng 98 (750 kg/lốp), tốc độ tối đa Y (300 km/h)",
+                    Installation = "Thay thế, cân bằng động & bơm khí Nitơ tiêu chuẩn",
+                    Warranty = "60 tháng (theo tiêu chuẩn Michelin Việt Nam)",
+                    Features = "Bám đường ướt/khô hạng A, công nghệ MaxTouch tăng tuổi thọ gai lốp, thành lốp nhung Premium Touch",
                     Compat = "Toyota Camry,BMW 320i,Mercedes C200"
                 },
                 new Accessory
@@ -212,10 +385,16 @@ public static class DbSeeder
                     Name = "Ắc Quy Khô 12V",
                     Category = "Vận hành",
                     Price = "2.900.000 ₫",
-                    ImageUrl = null,
-                    Description = "Ắc quy khô 12V 70Ah, tuổi thọ cao, khởi động mạnh.",
-                    Material = "Chì canxi",
+                    ImageUrl = "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80",
+                    Brand = "Varta / GS Battery",
+                    Origin = "Hàn Quốc / Việt Nam",
+                    Description = "Ắc quy khô miễn bảo dưỡng 12V 70Ah dòng khởi động lạnh mạnh mẽ, tuổi thọ cao và ổn định cho xe hiện đại.",
+                    Material = "Vỏ nhựa PP chịu nhiệt, bản cực hợp kim Chì - Canxi (MF)",
+                    Dimensions = "260 × 173 × 225 mm (Chuẩn cọc D26L / DIN70)",
+                    PowerOrCapacity = "Điện áp 12V — Dung lượng 70Ah — Dòng khởi động lạnh CCA 650A",
+                    Installation = "Ắc quy khô miễn bảo dưỡng, lắp đặt & kiểm tra máy phát miễn phí",
                     Warranty = "24 tháng",
+                    Features = "Khởi động mạnh tức thì, chống rò rỉ axit, mắt thần kiểm tra tình trạng bình",
                     Compat = "Toyota Camry,Honda CR-V,Ford Ranger,Mazda CX-5,BMW 320i,Mercedes C200"
                 },
                 new Accessory
@@ -223,10 +402,16 @@ public static class DbSeeder
                     Name = "Vô Lăng Bọc Da",
                     Category = "Nội thất",
                     Price = "1.800.000 ₫",
-                    ImageUrl = null,
-                    Description = "Vô lăng bọc da may tay, chống trượt, cảm giác cầm chắc.",
-                    Material = "Da PU cao cấp",
+                    ImageUrl = "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=800&q=80",
+                    Brand = "Sparco / AutoGarage Craft",
+                    Origin = "Ý / Đài Loan",
+                    Description = "Bọc vô lăng da Nappa may thủ công chống trượt, thấm hút mồ hôi tay và bảo vệ vô lăng nguyên bản.",
+                    Material = "Da PU Nappa cao cấp kết hợp lõi cao su tự nhiên không mùi",
+                    Dimensions = "Đường kính 37 - 38 cm (Size M tiêu chuẩn ô tô 4–7 chỗ)",
+                    PowerOrCapacity = "Độ dày vành 34 mm, độ bám tay tăng 40%",
+                    Installation = "Ôm khít vô lăng nguyên bản, lắp đặt nhanh trong 2 phút",
                     Warranty = "6 tháng",
+                    Features = "Thoáng khí chống mồ hôi tay, chống trượt khi đánh lái gắt, bảo vệ vô lăng zin",
                     Compat = "Toyota Camry,Honda CR-V,Mazda CX-5,Ford Ranger,Hyundai"
                 }
             );
@@ -234,13 +419,120 @@ public static class DbSeeder
         }
         else
         {
-            // Xóa các emoji cũ còn sót lại trong database
-            var oldEmojiAccs = db.Accessories.Where(a => a.ImageUrl != null && !a.ImageUrl.StartsWith("/") && !a.ImageUrl.StartsWith("http")).ToList();
-            if (oldEmojiAccs.Any())
+            // Xóa các emoji cũ & tự động bổ sung thông số thật cho các phụ kiện đã có trong DB
+            var existingAccs = db.Accessories.ToList();
+            bool accChanged = false;
+            foreach (var a in existingAccs)
             {
-                foreach (var a in oldEmojiAccs) a.ImageUrl = null;
-                db.SaveChanges();
+                if (a.ImageUrl != null && !a.ImageUrl.StartsWith("/") && !a.ImageUrl.StartsWith("http") && !a.ImageUrl.StartsWith("data:image/"))
+                {
+                    a.ImageUrl = null;
+                    accChanged = true;
+                }
+
+                if (string.IsNullOrWhiteSpace(a.Brand))
+                {
+                    var lower = a.Name.ToLower();
+                    if (lower.Contains("ghế da"))
+                    {
+                        a.Brand = "AutoGarage Bespoke Leather";
+                        a.Origin = "Ý (Nguyên liệu da bò Nappa)";
+                        a.Material = "Da bò Nappa Ý thật 100%, đục lỗ thông hơi";
+                        a.Dimensions = "May đo chuẩn form hàng ghế trước & sau theo từng dòng xe";
+                        a.PowerOrCapacity = "Tích hợp sưởi 3 mức & quạt làm mát 12V";
+                        a.Installation = "Bọc chuẩn form zin, giữ nguyên túi khí hông ghế";
+                        a.Warranty = "24 tháng (bong tróc, nứt da)";
+                        a.Features = "Thoáng khí, chống bám bẩn, đường chỉ đôi thể thao";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else if (lower.Contains("màn hình"))
+                    {
+                        a.Brand = "Zestech / OLEDPro";
+                        a.Origin = "Trung Quốc (Công nghệ Nhật Bản)";
+                        a.Material = "Kính cường lực 2.5D QLED chống chói";
+                        a.Dimensions = "12.3 inch — Độ phân giải Full HD 1920 × 720 px";
+                        a.PowerOrCapacity = "CPU 8 nhân 2.0GHz, RAM 4GB / ROM 64GB, Android 12, 4G LTE";
+                        a.Installation = "Cắm giắc zin 100% (Plug & Play), kèm mặt dưỡng theo xe";
+                        a.Warranty = "24 tháng (1 đổi 1 trong 12 tháng)";
+                        a.Features = "Apple CarPlay / Android Auto không dây, DSP 32 kênh, ra lệnh giọng nói tiếng Việt, Vietmap";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else if (lower.Contains("thảm"))
+                    {
+                        a.Brand = "KATA / AutoGarage Pro";
+                        a.Origin = "Việt Nam / Thái Lan";
+                        a.Material = "Da PU Carbon 5 lớp kết hợp lớp xốp XPE chống ồn";
+                        a.Dimensions = "Cắt CNC 3D chuẩn kích thước sàn xe từng đời";
+                        a.PowerOrCapacity = "Độ dày 12 mm — Chịu nhiệt -20°C đến 80°C";
+                        a.Installation = "Khóa cài cố định chống xô lệch, lắp đặt trong 10 phút";
+                        a.Warranty = "12 tháng";
+                        a.Features = "Chống thấm nước 100%, không mùi độc hại, cách âm gầm, dễ vệ sinh";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else if (lower.Contains("cánh gió"))
+                    {
+                        a.Brand = "AutoGarage Aero";
+                        a.Origin = "Đài Loan";
+                        a.Material = "Sợi Carbon Fiber 3K phủ bóng chống tia UV";
+                        a.Dimensions = "1.380 × 165 × 55 mm (Trọng lượng ~1,4 kg)";
+                        a.PowerOrCapacity = "Tăng lực ép khí động học xuống trục sau ở tốc độ > 100 km/h";
+                        a.Installation = "Cố định bằng keo 3M VHB chính hãng + ốc định vị (tùy mẫu xe)";
+                        a.Warranty = "12 tháng";
+                        a.Features = "Kháng tia UV không ố vàng, giảm lực cản gió, tăng vẻ thể thao";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else if (lower.Contains("camera"))
+                    {
+                        a.Brand = "Owin / Elliview V5";
+                        a.Origin = "Hàn Quốc / Trung Quốc";
+                        a.Material = "Vỏ hợp kim nhôm chống va đập, thấu kính thủy tinh 6 lớp";
+                        a.Dimensions = "4 mắt camera Sony IMX225 AHD 1080P (góc rộng 180°/mắt)";
+                        a.PowerOrCapacity = "Nguồn 12V, chuẩn kháng nước & bụi IP68, lưu hành trình 4 hướng";
+                        a.Installation = "Lắp tại gương chiếu hậu, mặt ca-lăng & cốp sau, cắm giắc zin CANBUS";
+                        a.Warranty = "18 tháng";
+                        a.Features = "Giả lập 3D toàn cảnh, xóa điểm mù, đánh lái theo vô-lăng, tự bật khi đi chậm < 20 km/h";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else if (lower.Contains("lốp") || lower.Contains("michelin"))
+                    {
+                        a.Brand = "Michelin";
+                        a.Origin = "Thái Lan / Pháp";
+                        a.Material = "Hợp chất cao su Dual Sport Tread (silica + elastomer)";
+                        a.Dimensions = "235/45ZR18 (98Y) XL — Bề rộng 235 mm, mâm 18 inch";
+                        a.PowerOrCapacity = "Chỉ số tải trọng 98 (750 kg/lốp), tốc độ tối đa Y (300 km/h)";
+                        a.Installation = "Thay thế, cân bằng động & bơm khí Nitơ tiêu chuẩn";
+                        a.Warranty = "60 tháng (theo tiêu chuẩn Michelin Việt Nam)";
+                        a.Features = "Bám đường ướt/khô hạng A, công nghệ MaxTouch tăng tuổi thọ gai lốp, thành lốp nhung Premium Touch";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else if (lower.Contains("ắc quy"))
+                    {
+                        a.Brand = "Varta / GS Battery";
+                        a.Origin = "Hàn Quốc / Việt Nam";
+                        a.Material = "Vỏ nhựa PP chịu nhiệt, bản cực hợp kim Chì - Canxi (MF)";
+                        a.Dimensions = "260 × 173 × 225 mm (Chuẩn cọc D26L / DIN70)";
+                        a.PowerOrCapacity = "Điện áp 12V — Dung lượng 70Ah — Dòng khởi động lạnh CCA 650A";
+                        a.Installation = "Ắc quy khô miễn bảo dưỡng, lắp đặt & kiểm tra máy phát miễn phí";
+                        a.Warranty = "24 tháng";
+                        a.Features = "Khởi động mạnh tức thì, chống rò rỉ axit, mắt thần kiểm tra tình trạng bình";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80";
+                    }
+                    else
+                    {
+                        a.Brand = "Sparco / AutoGarage Craft";
+                        a.Origin = "Ý / Đài Loan";
+                        a.Material = "Da PU Nappa cao cấp kết hợp lõi cao su tự nhiên không mùi";
+                        a.Dimensions = "Đường kính 37 - 38 cm (Size M tiêu chuẩn ô tô 4–7 chỗ)";
+                        a.PowerOrCapacity = "Độ dày vành 34 mm, độ bám tay tăng 40%";
+                        a.Installation = "Ôm khít vô lăng nguyên bản, lắp đặt nhanh trong 2 phút";
+                        a.Warranty = "6 tháng";
+                        a.Features = "Thoáng khí chống mồ hôi tay, chống trượt khi đánh lái gắt, bảo vệ vô lăng zin";
+                        a.ImageUrl ??= "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=800&q=80";
+                    }
+                    accChanged = true;
+                }
             }
+            if (accChanged) db.SaveChanges();
         }
 
         // 4. Seed Notifications
@@ -473,6 +765,82 @@ public static class DbSeeder
                     CreatedAt = DateTime.Now.AddDays(-1)
                 }
             );
+            db.SaveChanges();
+        }
+
+        // 8. Seed Dealers / Showrooms
+        if (!db.Dealers.Any())
+        {
+            db.Dealers.AddRange(
+                new Dealer
+                {
+                    Name = "AutoGarage Flagship Quận 1",
+                    City = "TP. Hồ Chí Minh",
+                    Address = "128 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+                    Phone = "028 3822 8899",
+                    WorkingHours = "08:00 - 19:00 (Thứ 2 - Chủ Nhật)",
+                    Latitude = 10.7745,
+                    Longitude = 106.7037,
+                    IsActive = true
+                },
+                new Dealer
+                {
+                    Name = "AutoGarage Trung Tâm Cầu Giấy",
+                    City = "Hà Nội",
+                    Address = "68 Trần Thái Tông, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội",
+                    Phone = "024 3795 6688",
+                    WorkingHours = "08:00 - 18:30 (Thứ 2 - Chủ Nhật)",
+                    Latitude = 21.0313,
+                    Longitude = 105.7885,
+                    IsActive = true
+                },
+                new Dealer
+                {
+                    Name = "AutoGarage Miền Trung Hải Châu",
+                    City = "Đà Nẵng",
+                    Address = "215 Nguyễn Văn Linh, Q. Hải Châu, TP. Đà Nẵng",
+                    Phone = "0236 365 7799",
+                    WorkingHours = "08:00 - 18:00 (Thứ 2 - Thứ 7)",
+                    Latitude = 16.0605,
+                    Longitude = 108.2123,
+                    IsActive = true
+                }
+            );
+            db.SaveChanges();
+        }
+
+        // 9. Seed VehicleUnits (xe vật lý theo số khung VIN)
+        if (!db.VehicleUnits.Any())
+        {
+            var firstDealer = db.Dealers.FirstOrDefault();
+            var sampleCars = db.Cars.Take(4).ToList();
+            int seq = 101;
+            foreach (var c in sampleCars)
+            {
+                var prefix = string.IsNullOrWhiteSpace(c.VinPrefix) ? "AGVN2024" : c.VinPrefix.Trim().ToUpper();
+                db.VehicleUnits.Add(new VehicleUnit
+                {
+                    CarId = c.Id,
+                    DealerId = firstDealer?.Id,
+                    VinNumber = $"{prefix}000{seq++}",
+                    EngineNumber = $"ENG{seq}9981",
+                    ExteriorColor = "Trắng Ngọc Trai",
+                    InteriorColor = "Đen Da Cao Cấp",
+                    Status = "Sẵn sàng giao",
+                    ArrivalDate = DateTime.Now.AddDays(-7)
+                });
+                db.VehicleUnits.Add(new VehicleUnit
+                {
+                    CarId = c.Id,
+                    DealerId = firstDealer?.Id,
+                    VinNumber = $"{prefix}000{seq++}",
+                    EngineNumber = $"ENG{seq}9982",
+                    ExteriorColor = "Đen Ánh Kim",
+                    InteriorColor = "Kem Nâu Sang Trọng",
+                    Status = "Sẵn sàng giao",
+                    ArrivalDate = DateTime.Now.AddDays(-3)
+                });
+            }
             db.SaveChanges();
         }
     }

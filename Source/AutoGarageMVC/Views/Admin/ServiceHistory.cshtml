@@ -1,0 +1,171 @@
+@model List<AutoGarageMVC.Models.Entities.ServiceHistoryRecord>
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Lịch Sử Bảo Dưỡng (VIN)";
+    ViewBag.Heading = "Quản Lý Hồ Sơ Bảo Dưỡng Theo Biển Số / VIN";
+    var search = (string?)ViewBag.Search ?? "";
+}
+
+<div class="tab-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <form method="get" action="/Admin/ServiceHistory" style="display:flex;gap:10px;align-items:center">
+    <input type="text" name="search" value="@search" placeholder="Tìm biển số, mã VIN, tên khách..." style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;min-width:260px" />
+    <button type="submit" class="admin-btn primary">Tìm Kiếm</button>
+  </form>
+  <button type="button" class="admin-btn primary" onclick="openHistoryModal()">+ Thêm Hồ Sơ Bảo Dưỡng</button>
+</div>
+
+<div class="admin-card">
+  <div style="overflow-x:auto">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Biển Số / VIN</th>
+          <th>Khách Hàng &amp; Xe</th>
+          <th>Ngày &amp; ODO</th>
+          <th>Hạng Mục &amp; Phụ Tùng</th>
+          <th>Chi Phí</th>
+          <th>Hành Động</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var r in Model)
+        {
+          <tr>
+            <td>
+              <strong style="color:#1a1a1a">@r.LicensePlate</strong>
+              @if (!string.IsNullOrWhiteSpace(r.VinNumber))
+              {
+                <div style="font-size:11px;color:#0284c7">VIN: @r.VinNumber</div>
+              }
+            </td>
+            <td>
+              <div style="font-weight:700">@r.CustomerName (@r.PhoneNumber)</div>
+              <div style="font-size:12px;color:#666">@r.CarModel</div>
+            </td>
+            <td>
+              <div>@r.ServiceDate.ToString("dd/MM/yyyy")</div>
+              <small style="color:#666">@r.MileageKm.ToString("N0") km</small>
+            </td>
+            <td style="max-width:300px;font-size:12.5px">
+              <div><strong>@r.ServicePerformed</strong></div>
+              @if (!string.IsNullOrWhiteSpace(r.PartsReplaced))
+              {
+                <div style="color:#555">Thay thế: @r.PartsReplaced</div>
+              }
+            </td>
+            <td style="color:#e63946;font-weight:700;white-space:nowrap">@r.TotalCost.ToString("N0") ₫</td>
+            <td style="white-space:nowrap">
+              <button type="button" class="admin-btn warning" style="padding:5px 10px;font-size:12px"
+                      onclick='editHistory(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+                          r.Id, r.LicensePlate, r.VinNumber, r.CustomerName, r.PhoneNumber, r.CarModel,
+                          r.MileageKm, ServiceDate = r.ServiceDate.ToString("yyyy-MM-dd"),
+                          r.TotalCost, r.ServicePerformed, r.PartsReplaced, r.TechnicianName, r.NextServiceRecommendation
+                      })))'>Sửa</button>
+              <form method="post" action="/Admin/DeleteServiceHistory" style="display:inline" data-confirm="Bạn có chắc muốn xóa hồ sơ bảo dưỡng này?">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@r.Id" />
+                <button type="submit" class="admin-btn danger" style="padding:5px 10px;font-size:12px">Xóa</button>
+              </form>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="history-modal" class="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+  <div class="admin-modal-content" style="background:#fff;padding:28px;border-radius:10px;max-width:620px;width:92%;max-height:90vh;overflow-y:auto;position:relative;">
+    <button type="button" onclick="document.getElementById('history-modal').style.display='none'" style="position:absolute;top:14px;right:18px;background:none;border:none;font-size:24px;cursor:pointer;">&times;</button>
+    <h2 id="history-modal-title" style="margin-top:0">Thêm Hồ Sơ Bảo Dưỡng (VIN)</h2>
+    <form id="history-form" method="post" action="/Admin/SaveServiceHistory">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="Id" id="hist-id" value="0" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Biển số xe *</label>
+          <input type="text" name="LicensePlate" required placeholder="51H-123.45" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Số khung VIN</label>
+          <input type="text" name="VinNumber" placeholder="RL0F..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Tên khách hàng *</label>
+          <input type="text" name="CustomerName" required style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Số điện thoại</label>
+          <input type="text" name="PhoneNumber" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Dòng xe</label>
+          <input type="text" name="CarModel" placeholder="Ford Ranger Wildtrak" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Số ODO (Km)</label>
+          <input type="number" name="MileageKm" value="10000" min="0" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Ngày thực hiện</label>
+          <input type="date" name="ServiceDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Tổng chi phí (VNĐ)</label>
+          <input type="number" name="TotalCost" value="1500000" min="0" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Hạng mục đã thực hiện *</label>
+        <input type="text" name="ServicePerformed" required placeholder="Thay nhớt động cơ, lọc gió, kiểm tra phanh..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Phụ tùng thay thế</label>
+        <input type="text" name="PartsReplaced" placeholder="Nhớt Castrol 5W30, lọc nhớt chính hãng..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Kỹ thuật viên</label>
+          <input type="text" name="TechnicianName" value="KTV AutoGarage" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Khuyến nghị lần tới</label>
+          <input type="text" name="NextServiceRecommendation" placeholder="Bảo dưỡng mốc 15.000 km" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" class="admin-btn outline" onclick="document.getElementById('history-modal').style.display='none'">Hủy</button>
+        <button type="submit" class="admin-btn primary">Lưu Hồ Sơ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    function openHistoryModal() {
+      document.getElementById('history-form').reset();
+      document.getElementById('hist-id').value = '0';
+      document.getElementById('history-modal-title').textContent = 'Thêm Hồ Sơ Bảo Dưỡng (VIN)';
+      document.getElementById('history-modal').style.display = 'flex';
+    }
+    function editHistory(r) {
+      const f = document.getElementById('history-form');
+      document.getElementById('hist-id').value = r.Id || 0;
+      f.querySelector('[name="LicensePlate"]').value = r.LicensePlate || '';
+      f.querySelector('[name="VinNumber"]').value = r.VinNumber || '';
+      f.querySelector('[name="CustomerName"]').value = r.CustomerName || '';
+      f.querySelector('[name="PhoneNumber"]').value = r.PhoneNumber || '';
+      f.querySelector('[name="CarModel"]').value = r.CarModel || '';
+      f.querySelector('[name="MileageKm"]').value = r.MileageKm ?? 0;
+      f.querySelector('[name="ServiceDate"]').value = r.ServiceDate || '';
+      f.querySelector('[name="TotalCost"]').value = r.TotalCost ?? 0;
+      f.querySelector('[name="ServicePerformed"]').value = r.ServicePerformed || '';
+      f.querySelector('[name="PartsReplaced"]').value = r.PartsReplaced || '';
+      f.querySelector('[name="TechnicianName"]').value = r.TechnicianName || '';
+      f.querySelector('[name="NextServiceRecommendation"]').value = r.NextServiceRecommendation || '';
+      document.getElementById('history-modal-title').textContent = 'Cập Nhật Hồ Sơ Bảo Dưỡng (VIN)';
+      document.getElementById('history-modal').style.display = 'flex';
+    }
+  </script>
+}

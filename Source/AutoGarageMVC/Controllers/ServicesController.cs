@@ -5,16 +5,19 @@ using AutoGarageMVC.Models.Entities;
 using AutoGarageMVC.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 public class ServicesController : Controller
 {
     private readonly AutoGarageDbContext _db;
     private readonly ImageUploadService _img;
+    private readonly EmailSmsService _notify;
 
-    public ServicesController(AutoGarageDbContext db, ImageUploadService img)
+    public ServicesController(AutoGarageDbContext db, ImageUploadService img, EmailSmsService notify)
     {
         _db = db;
         _img = img;
+        _notify = notify;
     }
 
     // ==========================================
@@ -30,8 +33,20 @@ public class ServicesController : Controller
     }
 
     [HttpPost]
-    public IActionResult BookAppointment(ServiceAppointment appointment)
+    public async Task<IActionResult> BookAppointment(ServiceAppointment appointment, string? otherServiceDetail = null)
     {
+        if (appointment.ServicePackage == "Khác")
+        {
+            if (string.IsNullOrWhiteSpace(otherServiceDetail))
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "Thiếu thông tin dịch vụ";
+                TempData["ToastMsg"] = "Vui lòng nhập hạng mục bạn muốn sửa chữa ở mục Khác!";
+                return RedirectToAction("Appointment");
+            }
+            appointment.ServicePackage = $"Khác: {otherServiceDetail.Trim()}";
+        }
+
         if (string.IsNullOrWhiteSpace(appointment.CustomerName) || 
             string.IsNullOrWhiteSpace(appointment.PhoneNumber) || 
             string.IsNullOrWhiteSpace(appointment.LicensePlate))
@@ -95,6 +110,14 @@ public class ServicesController : Controller
 
         _db.SaveChanges();
 
+        await _notify.SendSmsOrZaloZnsAsync(appointment.PhoneNumber, "Xác nhận lịch bảo dưỡng AutoGarage",
+            $"AutoGarage đã ghi nhận lịch bảo dưỡng xe {appointment.LicensePlate} ngày {appointment.AppointmentDate:dd/MM/yyyy} ({appointment.TimeSlot}).");
+        if (user != null)
+        {
+            await _notify.SendEmailAsync(user.Email, $"[AutoGarage] Xác nhận lịch bảo dưỡng xe {appointment.LicensePlate}",
+                $"<p>Xin chào <strong>{appointment.CustomerName}</strong>,</p><p>Lịch bảo dưỡng gói <strong>{appointment.ServicePackage}</strong> cho xe <strong>{appointment.LicensePlate}</strong> vào ngày <strong>{appointment.AppointmentDate:dd/MM/yyyy} ({appointment.TimeSlot})</strong> đã được ghi nhận.</p>");
+        }
+
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Đặt lịch thành công!";
         TempData["ToastMsg"] = $"AutoGarage đã ghi nhận lịch bảo dưỡng xe biển số {appointment.LicensePlate} vào ngày {appointment.AppointmentDate:dd/MM/yyyy}. Cố vấn dịch vụ sẽ gọi xác nhận ngay!";
@@ -111,7 +134,7 @@ public class ServicesController : Controller
         var userEmail = User.Identity?.Name;
         var user = !string.IsNullOrEmpty(userEmail) ? _db.Users.FirstOrDefault(u => u.Email == userEmail) : null;
         ViewBag.CustomerUser = user;
-        ViewBag.NewCars = _db.Cars.OrderBy(c => c.Name).ToList();
+        ViewBag.NewCars = _db.Cars.AsNoTracking().OrderBy(c => c.Name).ToList();
         return View();
     }
 
@@ -205,6 +228,11 @@ public class ServicesController : Controller
         });
 
         _db.SaveChanges();
+
+        await _notify.SendEmailAsync(model.Email ?? user?.Email, $"[AutoGarage] Đã tiếp nhận hồ sơ định giá xe {model.CurrentBrand} {model.CurrentModel}",
+            $"<p>Xin chào <strong>{model.CustomerName}</strong>,</p><p>Hồ sơ thẩm định xe <strong>{model.CurrentBrand} {model.CurrentModel} ({model.ManufactureYear})</strong> đã được tiếp nhận.</p>");
+        await _notify.SendSmsOrZaloZnsAsync(model.PhoneNumber, "Tiếp nhận định giá xe cũ",
+            $"AutoGarage đã tiếp nhận hồ sơ định giá xe {model.CurrentBrand} {model.CurrentModel}. Chuyên viên sẽ phản hồi sớm nhất.");
 
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Gửi thông tin thành công!";

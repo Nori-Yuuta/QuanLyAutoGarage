@@ -170,8 +170,29 @@
         <div class="td-group">
           <label>Địa điểm lái thử mong muốn</label>
           <select name="LocationType" id="location-select" onchange="toggleAddressField()">
-            <option value="Showroom">Tại Showroom AutoGarage (123 Đường Số 1, Q.1, TP.HCM)</option>
+            <option value="Showroom">Tại Showroom / Đại lý AutoGarage</option>
             <option value="Tại nhà">Lái thử tận nhà / Cơ quan (Có nhân viên mang xe đến)</option>
+          </select>
+        </div>
+
+        <!-- 7B. CHỌN ĐẠI LÝ / SHOWROOM -->
+        <div class="td-group full-width">
+          <label>Chọn Đại lý / Showroom tiếp nhận</label>
+          @{
+            var selectedDealer = (string?)ViewBag.SelectedDealer ?? "";
+            var dealers = new[] {
+              "AutoGarage Quận 1 — TP.HCM (123 Đường Số 1, Q.1)",
+              "AutoGarage Thủ Đức — TP.HCM (450 Xa Lộ Hà Nội)",
+              "AutoGarage Cầu Giấy — Hà Nội (88 Phạm Hùng)",
+              "AutoGarage Hải Châu — Đà Nẵng (210 Nguyễn Văn Linh)",
+              "AutoGarage Ninh Kiều — Cần Thơ (56 Đại Lộ Hòa Bình)"
+            };
+          }
+          <select name="dealerName">
+            @foreach (var d in dealers)
+            {
+              <option value="@d" selected="@(selectedDealer == d)">@d</option>
+            }
           </select>
         </div>
 

@@ -61,18 +61,40 @@ public class HomeController : Controller
             return NotFound();
         }
 
-        // Tăng lượt xem
-        news.Views++;
-        _db.SaveChanges();
+        // Tăng lượt xem nguyên tử theo mỗi lượt truy cập
+        _db.News.Where(n => n.Id == id)
+            .ExecuteUpdate(s => s.SetProperty(n => n.Views, n => n.Views + 1));
+        news.Views += 1;
 
         ViewBag.Title = news.Title;
         ViewBag.RelatedNews = _db.News
+            .AsNoTracking()
             .Where(n => n.Id != id)
             .OrderByDescending(n => n.CreatedAt)
             .Take(3)
             .ToList();
 
         return View(news);
+    }
+
+    [HttpGet]
+    public IActionResult GetNewsViews(int id)
+    {
+        var views = _db.News.AsNoTracking()
+            .Where(n => n.Id == id)
+            .Select(n => (int?)n.Views)
+            .FirstOrDefault();
+        if (!views.HasValue) return NotFound();
+        return Json(new { id, views = views.Value });
+    }
+
+    [HttpGet]
+    public IActionResult GetAllNewsViews()
+    {
+        var items = _db.News.AsNoTracking()
+            .Select(n => new { id = n.Id, views = n.Views })
+            .ToList();
+        return Json(new { items });
     }
 
     public IActionResult Privacy()

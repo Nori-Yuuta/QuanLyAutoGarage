@@ -79,6 +79,13 @@
     <div class="ferrari-brand-name">AUTOGARAGE</div>
   </div>
 </div>
+<script>
+  try {
+    if (sessionStorage.getItem('ag_ferrari_loader') === '1') {
+      document.getElementById('ferrari-loader').style.display = 'none';
+    }
+  } catch (e) {}
+</script>
 
 <!-- ========== MAIN SITE WRAPPER ========== -->
 <div id="main-site">
@@ -100,6 +107,7 @@
           <ul class="dropdown">
             <li><a href="/Cars">Tất Cả Hãng Xe</a></li>
             <li class="dropdown-group">Công Cụ Mua Xe</li>
+            <li><a href="/Cars/Configure">Cấu Hình &amp; Báo Giá Xe</a></li>
             <li><a href="/Deposit">Đặt Cọc Giữ Xe Online</a></li>
             <li><a href="/Cars/TestDrive">Đăng Ký Lái Thử</a></li>
             <li><a href="/Cars/Calculator">Tính Trả Góp & Lăn Bánh</a></li>
@@ -230,23 +238,6 @@
 <script src="~/js/toast.js"></script>
 <script src="~/js/loading.js" asp-append-version="true"></script>
 <script>
-  // Đảm bảo đóng loader chuẩn sau 2.2 giây
-  (function() {
-    function finishLoader() {
-      var loader = document.getElementById('ferrari-loader');
-      if (loader) {
-        loader.classList.add('fade-out');
-        setTimeout(function() {
-          loader.style.display = 'none';
-        }, 850);
-      }
-    }
-    window.addEventListener('load', function() {
-      setTimeout(finishLoader, 1800);
-    });
-    setTimeout(finishLoader, 2500); // Tối đa 2.5s tự động mở trang
-  })();
-
   document.addEventListener('DOMContentLoaded', () => {
     if (window.__toast && window.Toast) {
       const t = window.__toast;
@@ -385,7 +376,7 @@
     });
 
     fetchNotifications();
-    setInterval(fetchNotifications, 5000);
+    setInterval(fetchNotifications, 15000);
   })();
 </script>
 @RenderSection("Scripts", false)

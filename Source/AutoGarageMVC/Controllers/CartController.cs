@@ -106,7 +106,12 @@ public class CartController : Controller
     public IActionResult Checkout()
     {
         if (User.Identity?.IsAuthenticated != true)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Yêu cầu đăng nhập";
+            TempData["ToastMsg"] = "Vui lòng đăng nhập hoặc đăng ký tài khoản để tiếp tục thanh toán!";
             return RedirectToAction("Login", "Auth", new { returnUrl = "/Checkout" });
+        }
 
         return RedirectToAction("Index", "Checkout");
     }

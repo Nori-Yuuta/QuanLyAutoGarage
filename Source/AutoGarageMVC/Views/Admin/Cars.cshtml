@@ -21,6 +21,7 @@
         <th>Tên Xe</th>
         <th>Hãng</th>
         <th>Giá</th>
+        <th>Kho / Trạng Thái</th>
         <th>Năm SX</th>
         <th>Động Cơ</th>
         <th>Hành Động</th>
@@ -32,7 +33,7 @@
         <tr>
           <td>#@c.Id</td>
           <td>
-            @if (!string.IsNullOrWhiteSpace(c.ImageUrl) && (c.ImageUrl.StartsWith("/") || c.ImageUrl.StartsWith("http")))
+            @if (!string.IsNullOrWhiteSpace(c.ImageUrl) && (c.ImageUrl.StartsWith("/") || c.ImageUrl.StartsWith("http") || c.ImageUrl.StartsWith("data:image/")))
             {
               <img src="@c.ImageUrl" style="width:50px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #ddd;" />
             }
@@ -42,13 +43,17 @@
             }
           </td>
           <td><strong>@c.Name</strong></td>
-          <td>@c.Brand</td>
-          <td style="color:#e63946;font-weight:600">@c.Price</td>
+          <td style="white-space:nowrap">@c.Brand</td>
+          <td style="color:#e63946;font-weight:600;white-space:nowrap">@c.Price</td>
+          <td style="white-space:nowrap">
+            <div style="font-weight:700;font-size:13px">@c.Stock xe</div>
+            <span style="font-size:11px;padding:2px 8px;border-radius:10px;display:inline-block;white-space:nowrap;background:#fff3cd;color:#856404;font-weight:600">@c.Status</span>
+          </td>
           <td>@c.Year</td>
           <td>@c.Engine</td>
           <td style="white-space:nowrap">
             <button class="admin-btn warning" style="padding:6px 12px;font-size:12px;" onclick='editCar(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(c)))'>Sửa</button>
-            <form method="post" action="/Admin/DeleteCar" style="display:inline" onsubmit="return confirm('Bạn có chắc muốn xóa xe này?')">
+            <form method="post" action="/Admin/DeleteCar" style="display:inline" data-confirm="Bạn có chắc muốn xóa xe @c.Name?">
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@c.Id" />
               <button type="submit" class="admin-btn danger" style="padding:6px 12px;font-size:12px;">Xóa</button>
@@ -70,10 +75,14 @@
       @Html.AntiForgeryToken()
       <input type="hidden" id="car-id" name="Id" value="0" />
 
-      <!-- IMPORT EXCEL -->
-      <div style="background:#f8f9fa;padding:12px;border-radius:6px;border:1px dashed #ccc;margin-bottom:15px">
-        <label style="font-weight:600;font-size:13px">Hoặc nhập hàng loạt từ file Excel (.xlsx):</label>
-        <input type="file" name="excelFile" accept=".xlsx" style="margin-top:6px;display:block;width:100%" />
+      <!-- IMPORT EXCEL CÓ AI HỖ TRỢ -->
+      <div style="background:#f0f9ff;padding:12px;border-radius:8px;border:1px dashed #38bdf8;margin-bottom:15px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label style="font-weight:700;font-size:13px;color:#0369a1;margin:0">✨ Nhập hàng loạt từ Excel (.xlsx) — AI tự nhận diện hãng &amp; thông số xe:</label>
+          <button type="button" onclick="previewCarsExcel()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">AI Phân Tích &amp; Xem Trước</button>
+        </div>
+        <input type="file" id="car-excel-file" name="excelFile" accept=".xlsx" style="margin-top:8px;display:block;width:100%" />
+        <div id="car-excel-preview" style="display:none;margin-top:10px;max-height:160px;overflow:auto;background:#fff;border:1px solid #bae6fd;border-radius:6px;padding:8px;font-size:12px;"></div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
@@ -124,6 +133,47 @@
         </div>
       </div>
 
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Công suất cực đại</label>
+          <input type="text" id="car-power" name="Power" placeholder="210 PS / 3.750 rpm" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Mô-men xoắn cực đại</label>
+          <input type="text" id="car-torque" name="Torque" placeholder="500 Nm / 1.750-2.000 rpm" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Hệ dẫn động</label>
+          <input type="text" id="car-drivetrain" name="Drivetrain" placeholder="4WD / AWD / FWD / RWD" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Kích thước (D×R×C)</label>
+          <input type="text" id="car-dimensions" name="Dimensions" placeholder="5362 x 1918 x 1884 mm" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Chiều dài cơ sở</label>
+          <input type="text" id="car-wheelbase" name="Wheelbase" placeholder="3270 mm" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Khoảng sáng gầm</label>
+          <input type="text" id="car-clearance" name="GroundClearance" placeholder="235 mm" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:15px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Tiêu thụ nhiên liệu</label>
+          <input type="text" id="car-fuelcons" name="FuelConsumption" placeholder="7.5 L/100km" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Hệ thống an toàn &amp; ADAS</label>
+          <input type="text" id="car-safety" name="SafetyFeatures" placeholder="7 túi khí, Camera 360, Phanh khẩn cấp AEB, Ga thích ứng ACC..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+      </div>
+
       <div style="margin-top:12px">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Chọn file ảnh xe từ máy tính (Khuyến nghị):</label>
         <input type="file" name="imageFile" accept="image/*" style="width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;background:#f9f9fa;" />
@@ -132,6 +182,25 @@
       <div style="margin-top:10px">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Hoặc dán đường dẫn ảnh (URL):</label>
         <input type="text" id="car-img" name="ImageUrl" placeholder="https://... hoặc /uploads/..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:12px">
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Tồn kho (xe)</label>
+          <input type="number" id="car-stock" name="Stock" value="5" min="0" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Trạng thái bán</label>
+          <select id="car-status" name="Status" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#fff">
+            <option value="Sẵn sàng giao">Sẵn sàng giao</option>
+            <option value="Đặt trước">Đặt trước</option>
+            <option value="Tạm hết hàng">Tạm hết hàng</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Mã lô khung VIN</label>
+          <input type="text" id="car-vin" name="VinPrefix" placeholder="VD: RL0F..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        </div>
       </div>
 
       <div style="margin-top:12px">
@@ -161,8 +230,20 @@
       document.getElementById('car-seats').value = '5';
       document.getElementById('car-trans').value = '';
       document.getElementById('car-origin').value = '';
+      document.getElementById('car-power').value = '';
+      document.getElementById('car-torque').value = '';
+      document.getElementById('car-drivetrain').value = '';
+      document.getElementById('car-dimensions').value = '';
+      document.getElementById('car-wheelbase').value = '';
+      document.getElementById('car-clearance').value = '';
+      document.getElementById('car-fuelcons').value = '';
+      document.getElementById('car-safety').value = '';
+      document.getElementById('car-stock').value = '5';
+      document.getElementById('car-status').value = 'Sẵn sàng giao';
+      document.getElementById('car-vin').value = '';
       document.getElementById('car-img').value = '';
       document.getElementById('car-desc').value = '';
+      document.getElementById('car-excel-preview').style.display = 'none';
       document.getElementById('car-modal').style.display = 'flex';
     }
 
@@ -178,9 +259,72 @@
       document.getElementById('car-seats').value = car.Seats || 5;
       document.getElementById('car-trans').value = car.Transmission || '';
       document.getElementById('car-origin').value = car.Origin || '';
+      document.getElementById('car-power').value = car.Power || '';
+      document.getElementById('car-torque').value = car.Torque || '';
+      document.getElementById('car-drivetrain').value = car.Drivetrain || '';
+      document.getElementById('car-dimensions').value = car.Dimensions || '';
+      document.getElementById('car-wheelbase').value = car.Wheelbase || '';
+      document.getElementById('car-clearance').value = car.GroundClearance || '';
+      document.getElementById('car-fuelcons').value = car.FuelConsumption || '';
+      document.getElementById('car-safety').value = car.SafetyFeatures || '';
+      document.getElementById('car-stock').value = car.Stock != null ? car.Stock : 5;
+      document.getElementById('car-status').value = car.Status || 'Sẵn sàng giao';
+      document.getElementById('car-vin').value = car.VinPrefix || '';
       document.getElementById('car-img').value = car.ImageUrl || '';
       document.getElementById('car-desc').value = car.Description || '';
+      document.getElementById('car-excel-preview').style.display = 'none';
       document.getElementById('car-modal').style.display = 'flex';
+    }
+
+    async function previewCarsExcel() {
+      const fileInput = document.getElementById('car-excel-file');
+      const box = document.getElementById('car-excel-preview');
+      if (!fileInput.files || !fileInput.files.length) {
+        if (window.Toast) Toast.warning('Chưa chọn file', 'Vui lòng chọn file Excel (.xlsx) trước khi phân tích!');
+        return;
+      }
+      const fd = new FormData();
+      fd.append('excelFile', fileInput.files[0]);
+      box.style.display = 'block';
+      box.innerHTML = '<span style="color:#0284c7">✨ AI đang đọc và lọc thông số xe từ file Excel...</span>';
+      try {
+        const res = await fetch('/Admin/PreviewCarsExcel', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.ok || !data.items || !data.items.length) {
+          box.innerHTML = '<span style="color:#dc2626">Không trích xuất được dữ liệu xe nào từ file Excel.</span>';
+          return;
+        }
+        if (data.items.length === 1) {
+          const c = data.items[0];
+          document.getElementById('car-name').value = c.name || '';
+          document.getElementById('car-brand').value = c.brand || '';
+          document.getElementById('car-price').value = c.price || '';
+          document.getElementById('car-year').value = c.year || 2024;
+          document.getElementById('car-engine').value = c.engine || '';
+          document.getElementById('car-fuel').value = c.fuel || '';
+          document.getElementById('car-seats').value = c.seats || 5;
+          document.getElementById('car-trans').value = c.transmission || '';
+          document.getElementById('car-origin').value = c.origin || '';
+          document.getElementById('car-power').value = c.power || '';
+          document.getElementById('car-torque').value = c.torque || '';
+          document.getElementById('car-drivetrain').value = c.drivetrain || '';
+          document.getElementById('car-dimensions').value = c.dimensions || '';
+          document.getElementById('car-wheelbase').value = c.wheelbase || '';
+          document.getElementById('car-clearance').value = c.groundClearance || '';
+          document.getElementById('car-fuelcons').value = c.fuelConsumption || '';
+          document.getElementById('car-safety').value = c.safetyFeatures || '';
+          document.getElementById('car-desc').value = c.description || '';
+        }
+        let html = '<div style="font-weight:700;color:#0369a1;margin-bottom:6px">AI đã lọc được ' + data.items.length + ' xe (Nhấn "Lưu Dữ Liệu" để nhập hàng loạt):</div>';
+        html += '<table style="width:100%;border-collapse:collapse;font-size:11.5px;"><thead><tr style="background:#e0f2fe"><th style="padding:4px;text-align:left">Hãng</th><th style="padding:4px;text-align:left">Tên xe</th><th style="padding:4px;text-align:left">Giá</th><th style="padding:4px;text-align:left">Động cơ / Công suất</th><th style="padding:4px;text-align:left">Hộp số / Dẫn động</th></tr></thead><tbody>';
+        data.items.forEach(c => {
+          html += '<tr style="border-top:1px solid #e2e8f0"><td style="padding:4px">' + (c.brand || '') + '</td><td style="padding:4px"><strong>' + (c.name || '') + '</strong></td><td style="padding:4px;white-space:nowrap">' + (c.price || '') + '</td><td style="padding:4px">' + [c.engine, c.power].filter(Boolean).join(' • ') + '</td><td style="padding:4px">' + [c.transmission, c.drivetrain].filter(Boolean).join(' • ') + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = '<span style="color:#dc2626">Lỗi khi AI đọc file Excel.</span>';
+      }
     }
 
     function closeCarModal() {

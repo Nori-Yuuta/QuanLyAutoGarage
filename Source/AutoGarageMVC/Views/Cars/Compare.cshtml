@@ -177,7 +177,7 @@
         {
           <td class="car-col">
             <div class="compare-car-thumb">
-              @if (!string.IsNullOrWhiteSpace(car.ImageUrl) && (car.ImageUrl.StartsWith("/") || car.ImageUrl.StartsWith("http")))
+              @if (!string.IsNullOrWhiteSpace(car.ImageUrl) && (car.ImageUrl.StartsWith("/") || car.ImageUrl.StartsWith("http") || car.ImageUrl.StartsWith("data:image/")))
               {
                 <img src="@car.ImageUrl" alt="@car.Name" />
               }
@@ -227,16 +227,25 @@
         }
       </tr>
 
-      <!-- 5. NHIÊN LIỆU -->
+      <!-- 4B. CÔNG SUẤT CỰC ĐẠI -->
       <tr>
-        <td class="feature-title">Nhiên liệu</td>
+        <td class="feature-title">Công suất cực đại</td>
         @foreach (var car in Model)
         {
-          <td>@(string.IsNullOrWhiteSpace(car.Fuel) ? "Xăng" : car.Fuel)</td>
+          <td>@(string.IsNullOrWhiteSpace(car.Power) ? "Đang cập nhật" : car.Power)</td>
         }
       </tr>
 
-      <!-- 6. HỘP SỐ -->
+      <!-- 4C. MÔ-MEN XOẮN CỰC ĐẠI -->
+      <tr>
+        <td class="feature-title">Mô-men xoắn cực đại</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.Torque) ? "Đang cập nhật" : car.Torque)</td>
+        }
+      </tr>
+
+      <!-- 5. HỘP SỐ -->
       <tr>
         <td class="feature-title">Hộp số</td>
         @foreach (var car in Model)
@@ -245,7 +254,34 @@
         }
       </tr>
 
-      <!-- 7. SỐ CHỖ NGỒI -->
+      <!-- 6. HỆ DẪN ĐỘNG -->
+      <tr>
+        <td class="feature-title">Hệ dẫn động</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.Drivetrain) ? "Đang cập nhật" : car.Drivetrain)</td>
+        }
+      </tr>
+
+      <!-- 7. NHIÊN LIỆU -->
+      <tr>
+        <td class="feature-title">Nhiên liệu</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.Fuel) ? "Xăng" : car.Fuel)</td>
+        }
+      </tr>
+
+      <!-- 8. MỨC TIÊU THỤ NHIÊN LIỆU -->
+      <tr>
+        <td class="feature-title">Mức tiêu thụ nhiên liệu</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.FuelConsumption) ? "Đang cập nhật" : car.FuelConsumption)</td>
+        }
+      </tr>
+
+      <!-- 9. SỐ CHỖ NGỒI -->
       <tr>
         <td class="feature-title">Số chỗ ngồi</td>
         @foreach (var car in Model)
@@ -254,12 +290,57 @@
         }
       </tr>
 
-      <!-- 8. XUẤT XỨ -->
+      <!-- 10. KÍCH THƯỚC D×R×C -->
+      <tr>
+        <td class="feature-title">Kích thước (D×R×C)</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.Dimensions) ? "Đang cập nhật" : car.Dimensions)</td>
+        }
+      </tr>
+
+      <!-- 11. CHIỀU DÀI CƠ SỞ -->
+      <tr>
+        <td class="feature-title">Chiều dài cơ sở</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.Wheelbase) ? "Đang cập nhật" : car.Wheelbase)</td>
+        }
+      </tr>
+
+      <!-- 12. KHOẢNG SÁNG GẦM XE -->
+      <tr>
+        <td class="feature-title">Khoảng sáng gầm xe</td>
+        @foreach (var car in Model)
+        {
+          <td>@(string.IsNullOrWhiteSpace(car.GroundClearance) ? "Đang cập nhật" : car.GroundClearance)</td>
+        }
+      </tr>
+
+      <!-- 13. XUẤT XỨ -->
       <tr>
         <td class="feature-title">Xuất xứ</td>
         @foreach (var car in Model)
         {
           <td>@(string.IsNullOrWhiteSpace(car.Origin) ? "Nhập khẩu / Lắp ráp" : car.Origin)</td>
+        }
+      </tr>
+
+      <!-- 14. AN TOÀN & HỖ TRỢ LÁI -->
+      <tr>
+        <td class="feature-title">An toàn &amp; Hỗ trợ lái</td>
+        @foreach (var car in Model)
+        {
+          <td style="font-size:13px;color:#333;line-height:1.5">@(string.IsNullOrWhiteSpace(car.SafetyFeatures) ? "Tiêu chuẩn an toàn hãng" : car.SafetyFeatures)</td>
+        }
+      </tr>
+
+      <!-- 15. TÌNH TRẠNG KHO -->
+      <tr>
+        <td class="feature-title">Tình trạng kho</td>
+        @foreach (var car in Model)
+        {
+          <td><strong>@car.Status</strong> (@(car.Stock > 0 ? $"Còn {car.Stock} xe" : "Tạm hết"))</td>
         }
       </tr>
 

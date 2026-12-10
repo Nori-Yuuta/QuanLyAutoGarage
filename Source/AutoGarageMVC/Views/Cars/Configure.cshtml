@@ -1,0 +1,299 @@
+@using AutoGarageMVC.Models.Entities
+@{
+    ViewBag.Title = "Cấu Hình Xe & Báo Giá Tạm Tính";
+    var allCars = (List<Car>)ViewBag.AllCars;
+    var selectedCar = (Car?)ViewBag.SelectedCar;
+    decimal basePrice = ViewBag.SelectedCarBasePrice != null ? (decimal)ViewBag.SelectedCarBasePrice : 0;
+    var accessories = (List<Accessory>)ViewBag.Accessories ?? new List<Accessory>();
+    var customerUser = (User?)ViewBag.CustomerUser;
+}
+
+@section Styles {
+  <link rel="stylesheet" href="~/css/page.css" />
+  <style>
+    .cfg-container { max-width: 1260px; margin: 0 auto; padding: 30px 20px 60px; }
+    .cfg-hero { background: #1a1a1a; color: #fff; padding: 28px 32px; border-radius: 14px; margin-bottom: 28px; border-left: 6px solid #ffcc00; }
+    .cfg-layout { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 28px; align-items: start; }
+    .cfg-card { background: #fff; padding: 26px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #eee; margin-bottom: 22px; }
+    .cfg-step-title { font-size: 17px; font-weight: 800; color: #1a1a1a; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+    .cfg-step-num { background: #ffcc00; color: #1a1a1a; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+    .cfg-option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .cfg-option { border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.2s; background: #fafafa; }
+    .cfg-option:hover { border-color: #ffcc00; background: #fff; }
+    .cfg-option.selected { border-color: #1a1a1a; background: #fffbeb; box-shadow: 0 4px 12px rgba(255,204,0,0.22); }
+    .cfg-swatch-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .cfg-swatch { display: flex; align-items: center; gap: 10px; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: #fafafa; transition: all 0.2s; }
+    .cfg-swatch.selected { border-color: #1a1a1a; background: #fffbeb; }
+    .cfg-color-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
+    .cfg-summary { background: #1a1a1a; color: #fff; padding: 28px; border-radius: 14px; position: sticky; top: 88px; }
+    .cfg-summary-img { width: 100%; height: 200px; background: #262626; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .cfg-summary-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cfg-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #333; font-size: 13.5px; }
+    .cfg-total-box { margin: 18px 0; padding: 16px; background: #262626; border-radius: 10px; border: 1px solid #3a3a3a; }
+    .cfg-btn { display: block; width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; }
+    .cfg-btn-gold { background: #ffcc00; color: #1a1a1a; }
+    .cfg-btn-gold:hover { background: #ffaa00; }
+    .cfg-btn-outline { background: transparent; color: #fff; border: 1px solid #555; }
+    .cfg-btn-outline:hover { border-color: #ffcc00; color: #ffcc00; }
+    .cfg-input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #444; background: #262626; color: #fff; border-radius: 8px; font-size: 13.5px; margin-bottom: 10px; }
+    .cfg-input::placeholder { color: #999; }
+    @@media (max-width: 960px) { .cfg-layout { grid-template-columns: 1fr; } .cfg-summary { position: static; } }
+  </style>
+}
+
+<div class="cfg-container">
+  <div class="cfg-hero">
+    <span style="background:#ffcc00;color:#1a1a1a;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:800;letter-spacing:1px">BUILD &amp; PRICE — CHUẨN FORD VIỆT NAM</span>
+    <h1 style="margin:12px 0 6px;font-size:28px">Cấu Hình Xe &amp; Dự Toán Báo Giá</h1>
+    <p style="margin:0;color:#ccc;font-size:14px">Tùy chọn phiên bản, màu sắc ngoại/nội thất, phụ kiện chính hãng và kết nối Đại lý nhận báo giá lăn bánh chi tiết.</p>
+  </div>
+
+  <!-- CHỌN DÒNG XE -->
+  <div class="cfg-card">
+    <div class="cfg-step-title"><span class="cfg-step-num">1</span> Chọn Mẫu Xe Cần Cấu Hình</div>
+    <select id="cfg-car-select" onchange="window.location.href='/Cars/Configure?carId=' + this.value" style="width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:8px;font-size:15px;font-weight:600;background:#fff">
+      @foreach (var c in allCars)
+      {
+        <option value="@c.Id" selected="@(selectedCar?.Id == c.Id)">@c.Name (@c.Brand) — Giá gốc: @c.Price</option>
+      }
+    </select>
+  </div>
+
+  <div class="cfg-layout">
+    <div>
+      <!-- BƯỚC 2: PHIÊN BẢN -->
+      <div class="cfg-card">
+        <div class="cfg-step-title"><span class="cfg-step-num">2</span> Lựa Chọn Phiên Bản</div>
+        <div class="cfg-option-grid" id="version-options">
+          <div class="cfg-option selected" data-name="Tiêu Chuẩn (Standard)" data-extra="0" onclick="selectVersion(this)">
+            <div style="font-weight:800;color:#1a1a1a;margin-bottom:4px">Tiêu Chuẩn (Standard)</div>
+            <div style="font-size:12.5px;color:#666;margin-bottom:8px">Trang bị an toàn &amp; vận hành tiêu chuẩn hãng</div>
+            <div style="font-weight:700;color:#e63946;font-size:13px">+ 0 ₫</div>
+          </div>
+          <div class="cfg-option" data-name="Cao Cấp (Titanium)" data-extra="60000000" onclick="selectVersion(this)">
+            <div style="font-weight:800;color:#1a1a1a;margin-bottom:4px">Cao Cấp (Titanium)</div>
+            <div style="font-size:12.5px;color:#666;margin-bottom:8px">Bổ sung cửa sổ trời, ghế da cao cấp &amp; ADAS</div>
+            <div style="font-weight:700;color:#e63946;font-size:13px">+ 60.000.000 ₫</div>
+          </div>
+          <div class="cfg-option" data-name="Thể Thao (Sport / Stormtrak)" data-extra="120000000" onclick="selectVersion(this)">
+            <div style="font-weight:800;color:#1a1a1a;margin-bottom:4px">Thể Thao (Sport)</div>
+            <div style="font-size:12.5px;color:#666;margin-bottom:8px">Bodykit thể thao, mâm hợp kim 20&quot; &amp; dẫn động AWD</div>
+            <div style="font-weight:700;color:#e63946;font-size:13px">+ 120.000.000 ₫</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 3: MÀU NGOẠI THẤT & NỘI THẤT -->
+      <div class="cfg-card">
+        <div class="cfg-step-title"><span class="cfg-step-num">3</span> Màu Ngoại Thất &amp; Nội Thất</div>
+        <div style="font-size:13px;font-weight:700;color:#444;margin-bottom:10px">Màu sơn ngoại thất:</div>
+        <div class="cfg-swatch-row" id="exterior-options" style="margin-bottom:20px">
+          <div class="cfg-swatch selected" data-name="Trắng Ngọc Trai" data-extra="0" onclick="selectExterior(this)">
+            <span class="cfg-color-dot" style="background:#f8fafc"></span>
+            <div><div style="font-weight:700;font-size:13px">Trắng Ngọc Trai</div><small style="color:#666">Tiêu chuẩn</small></div>
+          </div>
+          <div class="cfg-swatch" data-name="Đen Ánh Kim" data-extra="0" onclick="selectExterior(this)">
+            <span class="cfg-color-dot" style="background:#18181b"></span>
+            <div><div style="font-weight:700;font-size:13px">Đen Ánh Kim</div><small style="color:#666">Tiêu chuẩn</small></div>
+          </div>
+          <div class="cfg-swatch" data-name="Xám Bạc Kim Loại" data-extra="0" onclick="selectExterior(this)">
+            <span class="cfg-color-dot" style="background:#94a3b8"></span>
+            <div><div style="font-weight:700;font-size:13px">Xám Bạc</div><small style="color:#666">Tiêu chuẩn</small></div>
+          </div>
+          <div class="cfg-swatch" data-name="Đỏ Pha Lê" data-extra="15000000" onclick="selectExterior(this)">
+            <span class="cfg-color-dot" style="background:#dc2626"></span>
+            <div><div style="font-weight:700;font-size:13px">Đỏ Pha Lê</div><small style="color:#e63946">+ 15.000.000 ₫</small></div>
+          </div>
+          <div class="cfg-swatch" data-name="Xanh Đậm" data-extra="10000000" onclick="selectExterior(this)">
+            <span class="cfg-color-dot" style="background:#1e3a8a"></span>
+            <div><div style="font-weight:700;font-size:13px">Xanh Đậm</div><small style="color:#e63946">+ 10.000.000 ₫</small></div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:#444;margin-bottom:10px">Màu nội thất:</div>
+        <div class="cfg-swatch-row" id="interior-options">
+          <div class="cfg-swatch selected" data-name="Đen Da Cao Cấp" onclick="selectInterior(this)">
+            <span class="cfg-color-dot" style="background:#27272a"></span>
+            <div style="font-weight:700;font-size:13px">Đen Da Cao Cấp</div>
+          </div>
+          <div class="cfg-swatch" data-name="Kem Nâu Sang Trọng" onclick="selectInterior(this)">
+            <span class="cfg-color-dot" style="background:#d6c0a1"></span>
+            <div style="font-weight:700;font-size:13px">Kem Nâu Sang Trọng</div>
+          </div>
+          <div class="cfg-swatch" data-name="Đỏ Đen Thể Thao" onclick="selectInterior(this)">
+            <span class="cfg-color-dot" style="background:#991b1b"></span>
+            <div style="font-weight:700;font-size:13px">Đỏ Đen Thể Thao</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 4: PHỤ KIỆN CHÍNH HÃNG ĐI KÈM -->
+      <div class="cfg-card">
+        <div class="cfg-step-title"><span class="cfg-step-num">4</span> Gói Phụ Kiện Tương Thích Theo Xe</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:12px">
+          @foreach (var acc in accessories)
+          {
+            var digits = new string((acc.Price ?? "").Where(char.IsDigit).ToArray());
+            decimal accPrice = decimal.TryParse(digits, out var ap) ? ap : 0;
+            <label style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;background:#fafafa">
+              <input type="checkbox" class="cfg-acc-check" data-name="@acc.Name" data-price="@accPrice" onchange="recalcConfig()" style="width:16px;height:16px;cursor:pointer;flex-shrink:0" />
+              <div style="width:52px;height:52px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                @if (!string.IsNullOrWhiteSpace(acc.ImageUrl) && (acc.ImageUrl.StartsWith("/") || acc.ImageUrl.StartsWith("http") || acc.ImageUrl.StartsWith("data:image/")))
+                {
+                  <img src="@acc.ImageUrl" alt="@acc.Name" style="width:100%;height:100%;object-fit:cover" />
+                }
+                else
+                {
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#999" stroke-width="1.6"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                }
+              </div>
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:700;font-size:13.5px;color:#1a1a1a">@acc.Name</div>
+                <div style="font-size:11.5px;color:#777">@acc.Category</div>
+                <div style="font-size:12.5px;color:#e63946;font-weight:700;margin-top:2px">+ @acc.Price</div>
+              </div>
+            </label>
+          }
+        </div>
+      </div>
+
+      <!-- BƯỚC 5: CHỌN ĐẠI LÝ ỦY QUYỀN -->
+      <div class="cfg-card">
+        <div class="cfg-step-title"><span class="cfg-step-num">5</span> Chọn Đại Lý / Showroom AutoGarage Tiếp Nhận</div>
+        <select id="cfg-dealer-select" onchange="recalcConfig()" style="width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff">
+          <option value="AutoGarage Quận 1 — TP.HCM (123 Đường Số 1, Q.1)">AutoGarage Quận 1 — TP.HCM (123 Đường Số 1, Q.1)</option>
+          <option value="AutoGarage Thủ Đức — TP.HCM (450 Xa Lộ Hà Nội)">AutoGarage Thủ Đức — TP.HCM (450 Xa Lộ Hà Nội)</option>
+          <option value="AutoGarage Cầu Giấy — Hà Nội (88 Phạm Hùng)">AutoGarage Cầu Giấy — Hà Nội (88 Phạm Hùng)</option>
+          <option value="AutoGarage Hải Châu — Đà Nẵng (210 Nguyễn Văn Linh)">AutoGarage Hải Châu — Đà Nẵng (210 Nguyễn Văn Linh)</option>
+          <option value="AutoGarage Ninh Kiều — Cần Thơ (56 Đại Lộ Hòa Bình)">AutoGarage Ninh Kiều — Cần Thơ (56 Đại Lộ Hòa Bình)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: TỔNG KẾT & BÁO GIÁ TẠM TÍNH -->
+    <div class="cfg-summary">
+      <div class="cfg-summary-img">
+        @if (selectedCar != null && !string.IsNullOrWhiteSpace(selectedCar.ImageUrl))
+        {
+          <img src="@selectedCar.ImageUrl" alt="@selectedCar.Name" />
+        }
+        else
+        {
+          <span style="color:#888">AutoGarage Showroom</span>
+        }
+      </div>
+
+      <h2 style="margin:0 0 4px;font-size:21px;color:#ffcc00">@(selectedCar?.Name ?? "Chọn mẫu xe")</h2>
+      <div style="font-size:13px;color:#bbb;margin-bottom:14px">@(selectedCar?.Brand ?? "") • Năm @(selectedCar?.Year ?? 2025)</div>
+
+      <div class="cfg-row"><span style="color:#aaa">Phiên bản:</span><strong id="sum-version">Tiêu Chuẩn (Standard)</strong></div>
+      <div class="cfg-row"><span style="color:#aaa">Ngoại thất:</span><strong id="sum-exterior">Trắng Ngọc Trai</strong></div>
+      <div class="cfg-row"><span style="color:#aaa">Nội thất:</span><strong id="sum-interior">Đen Da Cao Cấp</strong></div>
+      <div class="cfg-row"><span style="color:#aaa">Phụ kiện thêm:</span><strong id="sum-acc">0 món</strong></div>
+      <div class="cfg-row" style="border-bottom:none"><span style="color:#aaa">Đại lý:</span><strong id="sum-dealer" style="text-align:right;max-width:60%">AutoGarage Quận 1</strong></div>
+
+      <div class="cfg-total-box">
+        <div style="font-size:12px;color:#ccc;text-transform:uppercase;letter-spacing:0.8px">Giá Niêm Yết Dự Tính</div>
+        <div id="sum-total-price" style="font-size:28px;font-weight:800;color:#ffcc00;margin:4px 0">0 ₫</div>
+        <small style="color:#aaa;font-size:11.5px">* Giá tham khảo, giá lăn bánh &amp; ưu đãi cuối cùng sẽ được Đại lý xác nhận trực tiếp.</small>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+        <a id="btn-goto-deposit" href="/Deposit?carId=@(selectedCar?.Id ?? 0)" class="cfg-btn cfg-btn-gold">Đặt Cọc Giữ Xe Cấu Hình Này</a>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <a id="btn-goto-calc" href="/Cars/Calculator?carId=@(selectedCar?.Id ?? 0)" class="cfg-btn cfg-btn-outline">Tính Lăn Bánh</a>
+          <a id="btn-goto-td" href="/Cars/TestDrive?carId=@(selectedCar?.Id ?? 0)" class="cfg-btn cfg-btn-outline">Lái Thử Ngay</a>
+        </div>
+      </div>
+
+      <!-- FORM YÊU CẦU BÁO GIÁ TỪ ĐẠI LÝ -->
+      <div style="border-top:1px solid #333;padding-top:16px">
+        <div style="font-weight:800;font-size:14px;color:#fff;margin-bottom:10px">Nhận Báo Giá Lăn Bánh &amp; Ưu Đãi Từ Đại Lý</div>
+        <form method="post" action="/Cars/RequestQuote">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="carId" value="@(selectedCar?.Id ?? 0)" />
+          <input type="hidden" name="versionName" id="inp-version" value="Tiêu Chuẩn (Standard)" />
+          <input type="hidden" name="exteriorColor" id="inp-exterior" value="Trắng Ngọc Trai" />
+          <input type="hidden" name="interiorColor" id="inp-interior" value="Đen Da Cao Cấp" />
+          <input type="hidden" name="accessoriesSummary" id="inp-acc" value="" />
+          <input type="hidden" name="dealerName" id="inp-dealer" value="AutoGarage Quận 1 — TP.HCM (123 Đường Số 1, Q.1)" />
+          <input type="hidden" name="estimatedTotal" id="inp-total" value="@basePrice" />
+
+          <input type="text" name="customerName" class="cfg-input" placeholder="Họ và tên *" value="@(customerUser?.Name ?? "")" required />
+          <input type="tel" name="phoneNumber" class="cfg-input" placeholder="Số điện thoại (10 số) *" pattern="0[3|5|7|8|9][0-9]{8}" value="@(customerUser?.Phone ?? "")" required />
+          <input type="email" name="email" class="cfg-input" placeholder="Email nhận bảng báo giá" value="@(customerUser?.Email ?? "")" />
+          <input type="text" name="note" class="cfg-input" placeholder="Ghi chú thêm (trả góp, thời gian nhận xe...)" />
+          <button type="submit" class="cfg-btn cfg-btn-gold" style="background:#e63946;color:#fff">Gửi Yêu Cầu Báo Giá</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    var baseCarPrice = @basePrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var selectedVersion = { name: 'Tiêu Chuẩn (Standard)', extra: 0 };
+    var selectedExterior = { name: 'Trắng Ngọc Trai', extra: 0 };
+    var selectedInterior = 'Đen Da Cao Cấp';
+    var carId = @(selectedCar?.Id ?? 0);
+
+    function formatVnd(n) {
+      return Math.round(n).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function selectVersion(el) {
+      document.querySelectorAll('#version-options .cfg-option').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedVersion = { name: el.getAttribute('data-name'), extra: parseFloat(el.getAttribute('data-extra')) || 0 };
+      recalcConfig();
+    }
+
+    function selectExterior(el) {
+      document.querySelectorAll('#exterior-options .cfg-swatch').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedExterior = { name: el.getAttribute('data-name'), extra: parseFloat(el.getAttribute('data-extra')) || 0 };
+      recalcConfig();
+    }
+
+    function selectInterior(el) {
+      document.querySelectorAll('#interior-options .cfg-swatch').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedInterior = el.getAttribute('data-name');
+      recalcConfig();
+    }
+
+    function recalcConfig() {
+      var accNames = [];
+      var accTotal = 0;
+      document.querySelectorAll('.cfg-acc-check:checked').forEach(function (cb) {
+        accNames.push(cb.getAttribute('data-name'));
+        accTotal += parseFloat(cb.getAttribute('data-price')) || 0;
+      });
+
+      var dealer = document.getElementById('cfg-dealer-select').value;
+      var total = baseCarPrice + selectedVersion.extra + selectedExterior.extra + accTotal;
+
+      document.getElementById('sum-version').textContent = selectedVersion.name;
+      document.getElementById('sum-exterior').textContent = selectedExterior.name;
+      document.getElementById('sum-interior').textContent = selectedInterior;
+      document.getElementById('sum-acc').textContent = accNames.length ? (accNames.length + ' món') : '0 món';
+      document.getElementById('sum-dealer').textContent = dealer.split('(')[0].trim();
+      document.getElementById('sum-total-price').textContent = formatVnd(total);
+
+      document.getElementById('inp-version').value = selectedVersion.name;
+      document.getElementById('inp-exterior').value = selectedExterior.name;
+      document.getElementById('inp-interior').value = selectedInterior;
+      document.getElementById('inp-acc').value = accNames.join(', ');
+      document.getElementById('inp-dealer').value = dealer;
+      document.getElementById('inp-total').value = Math.round(total);
+
+      var noteText = 'Phiên bản: ' + selectedVersion.name + ' | Nội thất: ' + selectedInterior + (accNames.length ? ' | Phụ kiện: ' + accNames.join(', ') : '');
+      document.getElementById('btn-goto-deposit').href = '/Deposit?carId=' + carId + '&color=' + encodeURIComponent(selectedExterior.name) + '&dealer=' + encodeURIComponent(dealer) + '&note=' + encodeURIComponent(noteText);
+      document.getElementById('btn-goto-calc').href = '/Cars/Calculator?carId=' + carId + '&customPrice=' + Math.round(total);
+      document.getElementById('btn-goto-td').href = '/Cars/TestDrive?carId=' + carId + '&dealer=' + encodeURIComponent(dealer);
+    }
+
+    document.addEventListener('DOMContentLoaded', recalcConfig);
+  </script>
+}
