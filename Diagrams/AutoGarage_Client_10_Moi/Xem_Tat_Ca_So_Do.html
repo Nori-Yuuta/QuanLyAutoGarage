@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sơ Đồ UML 10 Chức Năng Mới (Khách Hàng) - QuanLyAutoGarage</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #111113; color: #f4f4f5; }
+  header { position: sticky; top: 0; z-index: 100; background: #18181b; color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #27272a; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+  header h1 { margin: 0; font-size: 18px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a { color: #e4e4e7; text-decoration: none; background: #27272a; padding: 6px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #3f3f46; }
+  nav a:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+  main { max-width: 1300px; margin: 24px auto; padding: 0 16px 60px; }
+  section h2 { font-size: 22px; color: #f4f4f5; border-left: 5px solid #3b82f6; padding-left: 12px; margin: 36px 0 16px; }
+  .card { background: #18181b; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.35); margin-bottom: 24px; overflow: hidden; border: 1px solid #27272a; }
+  .card-head { padding: 14px 18px; background: #202024; border-bottom: 1px solid #27272a; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .card-head h3 { margin: 0; font-size: 16px; color: #f4f4f5; }
+  .dl-btn { background: #2563eb; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .dl-btn:hover { background: #1d4ed8; }
+  .img-wrap { padding: 20px; overflow-x: auto; text-align: center; background: #18181b; }
+  .img-wrap img { max-width: 100%; height: auto; display: inline-block; }
+  .print-btn { background: #10b981; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .print-btn:hover { background: #059669; }
+  @media print {
+    header, .dl-btn { display: none !important; }
+    body { background: #18181b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card { break-inside: avoid; border: 1px solid #3f3f46; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Sơ Đồ UML Chi Tiết (10 Chức Năng Mới — Phân Hệ Khách Hàng)</h1>
+    <nav><a href="#01_UseCase">1. Sơ đồ Use Case (Chuẩn UML Người que) (5)</a><a href="#02_Activity">2. Sơ đồ Activity (Swimlane) (27)</a><a href="#03_Sequence">3. Sơ đồ Sequence (Web ➔ Server ➔ SQL) (27)</a><a href="#04_ClassDiagram">4. Sơ đồ Class Diagram (6)</a><button class="print-btn" onclick="window.print()">In / Lưu PDF</button></nav>
+  </header>
+  <main>
+    
+  <section id="01_UseCase">
+    <h2>1. Sơ đồ Use Case (Chuẩn UML Người que) (5 sơ đồ)</h2>
+    
+      <div class="card">
+        <div class="card-head">
+          <h3>1.1. Use Case Tổng Quát — 10 Chức Năng Mới (Phân Hệ Khách Hàng)</h3>
+          <a class="dl-btn" href="01_UseCase/01_1_1_Use_Case_Tong_Quat_10_Chuc_Nang_Moi.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="01_UseCase/01_1_1_Use_Case_Tong_Quat_10_Chuc_Nang_Moi.png" alt="1.1. Use Case Tổng Quát — 10 Chức Năng Mới (Phân Hệ Khách Hàng)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.2. Use Case Chi Tiết — Xác Thực Email OTP & Khôi Phục Mật Khẩu (Chức Năng 1–2)</h3>
+          <a class="dl-btn" href="01_UseCase/02_1_2_Use_Case_Chi_Tiet_OTP_Khoi_Phuc_MK_1_2.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="01_UseCase/02_1_2_Use_Case_Chi_Tiet_OTP_Khoi_Phuc_MK_1_2.png" alt="1.2. Use Case Chi Tiết — Xác Thực Email OTP & Khôi Phục Mật Khẩu (Chức Năng 1–2)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.3. Use Case Chi Tiết — Cấu Hình Xe, Gợi Ý Phụ Kiện, Wishlist & Đánh Giá (3–6)</h3>
+          <a class="dl-btn" href="01_UseCase/03_1_3_Use_Case_Chi_Tiet_Cau_Hinh_Wishlist_Review_3_6.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="01_UseCase/03_1_3_Use_Case_Chi_Tiet_Cau_Hinh_Wishlist_Review_3_6.png" alt="1.3. Use Case Chi Tiết — Cấu Hình Xe, Gợi Ý Phụ Kiện, Wishlist & Đánh Giá (3–6)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.4. Use Case Chi Tiết — Theo Dõi Dịch Vụ, Hủy Đơn, Thông Báo & Bản Tin (7–9)</h3>
+          <a class="dl-btn" href="01_UseCase/04_1_4_Use_Case_Chi_Tiet_Ho_So_Thong_Bao_Tin_Tuc_7_9.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="01_UseCase/04_1_4_Use_Case_Chi_Tiet_Ho_So_Thong_Bao_Tin_Tuc_7_9.png" alt="1.4. Use Case Chi Tiết — Theo Dõi Dịch Vụ, Hủy Đơn, Thông Báo & Bản Tin (7–9)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.5. Use Case Chi Tiết — Ràng Buộc Đăng Nhập Bắt Buộc Khi Giao Dịch (Chức Năng 10)</h3>
+          <a class="dl-btn" href="01_UseCase/05_1_5_Use_Case_Chi_Tiet_Rang_Buoc_Dang_Nhap_10.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="01_UseCase/05_1_5_Use_Case_Chi_Tiet_Rang_Buoc_Dang_Nhap_10.png" alt="1.5. Use Case Chi Tiết — Ràng Buộc Đăng Nhập Bắt Buộc Khi Giao Dịch (Chức Năng 10)" loading="lazy" />
+        </div>
+      </div>
+    
+  </section>
+
+
+  <section id="02_Activity">
+    <h2>2. Sơ đồ Activity (Swimlane) (27 sơ đồ)</h2>
+    
+      <div class="card">
+        <div class="card-head">
+          <h3>1.1. Đăng ký tài khoản mới & Sinh mã OTP 6 số</h3>
+          <a class="dl-btn" href="02_Activity/01_1_1_Dang_ky_va_sinh_OTP.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/01_1_1_Dang_ky_va_sinh_OTP.png" alt="1.1. Đăng ký tài khoản mới & Sinh mã OTP 6 số" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.2. Nhập & Xác thực mã OTP kích hoạt Email</h3>
+          <a class="dl-btn" href="02_Activity/02_1_2_Nhap_va_xac_thuc_OTP_Email.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/02_1_2_Nhap_va_xac_thuc_OTP_Email.png" alt="1.2. Nhập & Xác thực mã OTP kích hoạt Email" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.3. Gửi lại mã OTP xác thực mới</h3>
+          <a class="dl-btn" href="02_Activity/03_1_3_Gui_lai_ma_OTP_xac_thuc.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/03_1_3_Gui_lai_ma_OTP_xac_thuc.png" alt="1.3. Gửi lại mã OTP xác thực mới" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.4. Kiểm tra xác thực Email khi Đăng nhập</h3>
+          <a class="dl-btn" href="02_Activity/04_1_4_Kiem_tra_xac_thuc_Email_khi_Dang_nhap.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/04_1_4_Kiem_tra_xac_thuc_Email_khi_Dang_nhap.png" alt="1.4. Kiểm tra xác thực Email khi Đăng nhập" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>2.1. Yêu cầu gửi mã OTP khôi phục mật khẩu</h3>
+          <a class="dl-btn" href="02_Activity/05_2_1_Yeu_cau_gui_OTP_khoi_phuc_MK.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/05_2_1_Yeu_cau_gui_OTP_khoi_phuc_MK.png" alt="2.1. Yêu cầu gửi mã OTP khôi phục mật khẩu" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>2.2. Xác thực OTP & Đặt lại mật khẩu mới</h3>
+          <a class="dl-btn" href="02_Activity/06_2_2_Xac_thuc_OTP_va_Dat_lai_mat_khau_moi.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/06_2_2_Xac_thuc_OTP_va_Dat_lai_mat_khau_moi.png" alt="2.2. Xác thực OTP & Đặt lại mật khẩu mới" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>3.1. Tải giao diện Cấu hình xe & Tùy chỉnh Build & Price</h3>
+          <a class="dl-btn" href="02_Activity/07_3_1_Cau_hinh_xe_Build_and_Price.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/07_3_1_Cau_hinh_xe_Build_and_Price.png" alt="3.1. Tải giao diện Cấu hình xe & Tùy chỉnh Build & Price" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>3.2. Gửi yêu cầu báo giá cấu hình xe từ Đại lý</h3>
+          <a class="dl-btn" href="02_Activity/08_3_2_Gui_yeu_cau_bao_gia_cau_hinh_xe.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/08_3_2_Gui_yeu_cau_bao_gia_cau_hinh_xe.png" alt="3.2. Gửi yêu cầu báo giá cấu hình xe từ Đại lý" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.1. Gợi ý phụ kiện tương thích trên trang Chi tiết xe</h3>
+          <a class="dl-btn" href="02_Activity/09_4_1_Goi_y_phu_kien_Chi_tiet_xe.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/09_4_1_Goi_y_phu_kien_Chi_tiet_xe.png" alt="4.1. Gợi ý phụ kiện tương thích trên trang Chi tiết xe" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.2. Gợi ý gói phụ kiện tương thích trong Cấu hình xe</h3>
+          <a class="dl-btn" href="02_Activity/10_4_2_Goi_y_phu_kien_Cau_hinh_xe.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/10_4_2_Goi_y_phu_kien_Cau_hinh_xe.png" alt="4.2. Gợi ý gói phụ kiện tương thích trong Cấu hình xe" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>5.1. Thêm / Bỏ Yêu thích sản phẩm Xe hoặc Phụ kiện (Toggle)</h3>
+          <a class="dl-btn" href="02_Activity/11_5_1_Them_Bo_Yeu_thich_Wishlist.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/11_5_1_Them_Bo_Yeu_thich_Wishlist.png" alt="5.1. Thêm / Bỏ Yêu thích sản phẩm Xe hoặc Phụ kiện (Toggle)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>5.2. Xem danh sách Yêu thích trong Hồ sơ cá nhân</h3>
+          <a class="dl-btn" href="02_Activity/12_5_2_Xem_danh_sach_Yeu_thich.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/12_5_2_Xem_danh_sach_Yeu_thich.png" alt="5.2. Xem danh sách Yêu thích trong Hồ sơ cá nhân" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>5.3. Xóa sản phẩm khỏi danh sách Yêu thích</h3>
+          <a class="dl-btn" href="02_Activity/13_5_3_Xoa_san_pham_khoi_Yeu_thich.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/13_5_3_Xoa_san_pham_khoi_Yeu_thich.png" alt="5.3. Xóa sản phẩm khỏi danh sách Yêu thích" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>6.1. Xem danh sách đánh giá & Điểm trung bình sao</h3>
+          <a class="dl-btn" href="02_Activity/14_6_1_Xem_danh_gia_va_diem_TB_sao.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/14_6_1_Xem_danh_gia_va_diem_TB_sao.png" alt="6.1. Xem danh sách đánh giá & Điểm trung bình sao" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>6.2. Gửi đánh giá sao (1–5 sao) & Bình luận sản phẩm</h3>
+          <a class="dl-btn" href="02_Activity/15_6_2_Gui_danh_gia_sao_va_binh_luan.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/15_6_2_Gui_danh_gia_sao_va_binh_luan.png" alt="6.2. Gửi đánh giá sao (1–5 sao) & Bình luận sản phẩm" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.1. Theo dõi tiến độ Đặt cọc, Lái thử, Bảo dưỡng & Định giá xe cũ</h3>
+          <a class="dl-btn" href="02_Activity/16_7_1_Theo_doi_tien_do_dich_vu_Ho_so.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/16_7_1_Theo_doi_tien_do_dich_vu_Ho_so.png" alt="7.1. Theo dõi tiến độ Đặt cọc, Lái thử, Bảo dưỡng & Định giá xe cũ" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.2. Hủy đơn hàng phụ kiện đang Chờ xử lý & Hoàn tồn kho</h3>
+          <a class="dl-btn" href="02_Activity/17_7_2_Huy_don_hang_cho_xu_ly_Hoan_kho.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/17_7_2_Huy_don_hang_cho_xu_ly_Hoan_kho.png" alt="7.2. Hủy đơn hàng phụ kiện đang Chờ xử lý & Hoàn tồn kho" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.3. Hủy đơn đặt cọc / Gửi yêu cầu hoàn cọc</h3>
+          <a class="dl-btn" href="02_Activity/18_7_3_Huy_dat_coc_Hoan_coc.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/18_7_3_Huy_dat_coc_Hoan_coc.png" alt="7.3. Hủy đơn đặt cọc / Gửi yêu cầu hoàn cọc" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.4. Hủy lịch hẹn lái thử trong Hồ sơ cá nhân</h3>
+          <a class="dl-btn" href="02_Activity/19_7_4_Huy_lich_hen_lai_thu.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/19_7_4_Huy_lich_hen_lai_thu.png" alt="7.4. Hủy lịch hẹn lái thử trong Hồ sơ cá nhân" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>8.1. Tải & Polling Chuông thông báo thời gian thực (15s)</h3>
+          <a class="dl-btn" href="02_Activity/20_8_1_Polling_chuong_thong_bao_15s.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/20_8_1_Polling_chuong_thong_bao_15s.png" alt="8.1. Tải & Polling Chuông thông báo thời gian thực (15s)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>8.2. Đánh dấu đã đọc thông báo (Dropdown & Tab Thông báo)</h3>
+          <a class="dl-btn" href="02_Activity/21_8_2_Danh_dau_da_doc_thong_bao.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/21_8_2_Danh_dau_da_doc_thong_bao.png" alt="8.2. Đánh dấu đã đọc thông báo (Dropdown & Tab Thông báo)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>8.3. Xem danh sách & Xóa thông báo cá nhân</h3>
+          <a class="dl-btn" href="02_Activity/22_8_3_Xem_va_xoa_thong_bao_ca_nhan.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/22_8_3_Xem_va_xoa_thong_bao_ca_nhan.png" alt="8.3. Xem danh sách & Xóa thông báo cá nhân" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>9.1. Xem, lọc, tìm kiếm Bản tin & Polling lượt xem danh sách</h3>
+          <a class="dl-btn" href="02_Activity/23_9_1_Xem_loc_Ban_tin_va_Views_DS.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/23_9_1_Xem_loc_Ban_tin_va_Views_DS.png" alt="9.1. Xem, lọc, tìm kiếm Bản tin & Polling lượt xem danh sách" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>9.2. Đọc chi tiết Bản tin, Tăng lượt xem & Polling Realtime (4s)</h3>
+          <a class="dl-btn" href="02_Activity/24_9_2_Doc_chi_tiet_Ban_tin_Realtime_4s.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/24_9_2_Doc_chi_tiet_Ban_tin_Realtime_4s.png" alt="9.2. Đọc chi tiết Bản tin, Tăng lượt xem & Polling Realtime (4s)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>10.1. Ràng buộc đăng nhập khi Thêm phụ kiện vào giỏ</h3>
+          <a class="dl-btn" href="02_Activity/25_10_1_Rang_buoc_DN_Them_vao_gio.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/25_10_1_Rang_buoc_DN_Them_vao_gio.png" alt="10.1. Ràng buộc đăng nhập khi Thêm phụ kiện vào giỏ" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>10.2. Ràng buộc đăng nhập khi Thanh toán giỏ hàng</h3>
+          <a class="dl-btn" href="02_Activity/26_10_2_Rang_buoc_DN_Thanh_toan_gio_hang.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/26_10_2_Rang_buoc_DN_Thanh_toan_gio_hang.png" alt="10.2. Ràng buộc đăng nhập khi Thanh toán giỏ hàng" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>10.3. Ràng buộc đăng nhập khi Đặt cọc giữ xe trực tuyến</h3>
+          <a class="dl-btn" href="02_Activity/27_10_3_Rang_buoc_DN_Dat_coc_giu_xe.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="02_Activity/27_10_3_Rang_buoc_DN_Dat_coc_giu_xe.png" alt="10.3. Ràng buộc đăng nhập khi Đặt cọc giữ xe trực tuyến" loading="lazy" />
+        </div>
+      </div>
+    
+  </section>
+
+
+  <section id="03_Sequence">
+    <h2>3. Sơ đồ Sequence (Web ➔ Server ➔ SQL) (27 sơ đồ)</h2>
+    
+      <div class="card">
+        <div class="card-head">
+          <h3>1.1. Đăng ký tài khoản mới & Sinh mã OTP 6 số</h3>
+          <a class="dl-btn" href="03_Sequence/01_1_1_Dang_ky_tai_khoan_moi_Sinh_ma_OTP_6_so.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/01_1_1_Dang_ky_tai_khoan_moi_Sinh_ma_OTP_6_so.png" alt="1.1. Đăng ký tài khoản mới & Sinh mã OTP 6 số" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.2. Nhập & Xác thực mã OTP kích hoạt Email</h3>
+          <a class="dl-btn" href="03_Sequence/02_1_2_Nhap_Xac_thuc_ma_OTP_kich_hoat_Email.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/02_1_2_Nhap_Xac_thuc_ma_OTP_kich_hoat_Email.png" alt="1.2. Nhập & Xác thực mã OTP kích hoạt Email" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.3. Gửi lại mã OTP xác thực mới</h3>
+          <a class="dl-btn" href="03_Sequence/03_1_3_Gui_lai_ma_OTP_xac_thuc_moi.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/03_1_3_Gui_lai_ma_OTP_xac_thuc_moi.png" alt="1.3. Gửi lại mã OTP xác thực mới" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>1.4. Kiểm tra xác thực Email khi Đăng nhập</h3>
+          <a class="dl-btn" href="03_Sequence/04_1_4_Kiem_tra_xac_thuc_Email_khi_Dang_nhap.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/04_1_4_Kiem_tra_xac_thuc_Email_khi_Dang_nhap.png" alt="1.4. Kiểm tra xác thực Email khi Đăng nhập" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>2.1. Yêu cầu gửi mã OTP khôi phục mật khẩu</h3>
+          <a class="dl-btn" href="03_Sequence/05_2_1_Yeu_cau_gui_ma_OTP_khoi_phuc_mat_khau.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/05_2_1_Yeu_cau_gui_ma_OTP_khoi_phuc_mat_khau.png" alt="2.1. Yêu cầu gửi mã OTP khôi phục mật khẩu" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>2.2. Xác thực OTP & Đặt lại mật khẩu mới</h3>
+          <a class="dl-btn" href="03_Sequence/06_2_2_Xac_thuc_OTP_Dat_lai_mat_khau_moi.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/06_2_2_Xac_thuc_OTP_Dat_lai_mat_khau_moi.png" alt="2.2. Xác thực OTP & Đặt lại mật khẩu mới" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>3.1. Tải giao diện Cấu hình xe & Tùy chỉnh Build & Price</h3>
+          <a class="dl-btn" href="03_Sequence/07_3_1_Tai_giao_dien_Cau_hinh_xe_Tuy_chinh_Build_Price.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/07_3_1_Tai_giao_dien_Cau_hinh_xe_Tuy_chinh_Build_Price.png" alt="3.1. Tải giao diện Cấu hình xe & Tùy chỉnh Build & Price" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>3.2. Gửi yêu cầu báo giá cấu hình xe từ Đại lý</h3>
+          <a class="dl-btn" href="03_Sequence/08_3_2_Gui_yeu_cau_bao_gia_cau_hinh_xe_tu_Dai_ly.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/08_3_2_Gui_yeu_cau_bao_gia_cau_hinh_xe_tu_Dai_ly.png" alt="3.2. Gửi yêu cầu báo giá cấu hình xe từ Đại lý" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.1. Gợi ý phụ kiện tương thích trên trang Chi tiết xe</h3>
+          <a class="dl-btn" href="03_Sequence/09_4_1_Goi_y_phu_kien_tuong_thich_tren_trang_Chi_tiet_xe.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/09_4_1_Goi_y_phu_kien_tuong_thich_tren_trang_Chi_tiet_xe.png" alt="4.1. Gợi ý phụ kiện tương thích trên trang Chi tiết xe" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.2. Gợi ý gói phụ kiện tương thích trong trang Cấu hình xe</h3>
+          <a class="dl-btn" href="03_Sequence/10_4_2_Goi_y_goi_phu_kien_tuong_thich_trong_trang_Cau_hinh_xe.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/10_4_2_Goi_y_goi_phu_kien_tuong_thich_trong_trang_Cau_hinh_xe.png" alt="4.2. Gợi ý gói phụ kiện tương thích trong trang Cấu hình xe" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>5.1. Thêm / Bỏ Yêu thích sản phẩm Xe hoặc Phụ kiện (Toggle)</h3>
+          <a class="dl-btn" href="03_Sequence/11_5_1_Them_Bo_Yeu_thich_san_pham_Xe_hoac_Phu_kien_Toggle.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/11_5_1_Them_Bo_Yeu_thich_san_pham_Xe_hoac_Phu_kien_Toggle.png" alt="5.1. Thêm / Bỏ Yêu thích sản phẩm Xe hoặc Phụ kiện (Toggle)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>5.2. Xem danh sách Yêu thích trong Hồ sơ cá nhân</h3>
+          <a class="dl-btn" href="03_Sequence/12_5_2_Xem_danh_sach_Yeu_thich_trong_Ho_so_ca_nhan.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/12_5_2_Xem_danh_sach_Yeu_thich_trong_Ho_so_ca_nhan.png" alt="5.2. Xem danh sách Yêu thích trong Hồ sơ cá nhân" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>5.3. Xóa sản phẩm khỏi danh sách Yêu thích</h3>
+          <a class="dl-btn" href="03_Sequence/13_5_3_Xoa_san_pham_khoi_danh_sach_Yeu_thich.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/13_5_3_Xoa_san_pham_khoi_danh_sach_Yeu_thich.png" alt="5.3. Xóa sản phẩm khỏi danh sách Yêu thích" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>6.1. Xem danh sách đánh giá & Điểm trung bình sao</h3>
+          <a class="dl-btn" href="03_Sequence/14_6_1_Xem_danh_sach_danh_gia_Diem_trung_binh_sao.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/14_6_1_Xem_danh_sach_danh_gia_Diem_trung_binh_sao.png" alt="6.1. Xem danh sách đánh giá & Điểm trung bình sao" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>6.2. Gửi đánh giá sao (1–5 sao) & Bình luận sản phẩm</h3>
+          <a class="dl-btn" href="03_Sequence/15_6_2_Gui_danh_gia_sao_1_5_sao_Binh_luan_san_pham.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/15_6_2_Gui_danh_gia_sao_1_5_sao_Binh_luan_san_pham.png" alt="6.2. Gửi đánh giá sao (1–5 sao) & Bình luận sản phẩm" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.1. Theo dõi tiến độ Đặt cọc, Lái thử, Bảo dưỡng & Định giá xe cũ</h3>
+          <a class="dl-btn" href="03_Sequence/16_7_1_Theo_doi_tien_do_Dat_coc_Lai_thu_Bao_duong_Dinh_gia_xe_cu.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/16_7_1_Theo_doi_tien_do_Dat_coc_Lai_thu_Bao_duong_Dinh_gia_xe_cu.png" alt="7.1. Theo dõi tiến độ Đặt cọc, Lái thử, Bảo dưỡng & Định giá xe cũ" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.2. Hủy đơn hàng phụ kiện đang Chờ xử lý & Hoàn tồn kho</h3>
+          <a class="dl-btn" href="03_Sequence/17_7_2_Huy_don_hang_phu_kien_dang_Cho_xu_ly_Hoan_ton_kho.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/17_7_2_Huy_don_hang_phu_kien_dang_Cho_xu_ly_Hoan_ton_kho.png" alt="7.2. Hủy đơn hàng phụ kiện đang Chờ xử lý & Hoàn tồn kho" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.3. Hủy đơn đặt cọc / Gửi yêu cầu hoàn cọc</h3>
+          <a class="dl-btn" href="03_Sequence/18_7_3_Huy_don_dat_coc_Gui_yeu_cau_hoan_coc.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/18_7_3_Huy_don_dat_coc_Gui_yeu_cau_hoan_coc.png" alt="7.3. Hủy đơn đặt cọc / Gửi yêu cầu hoàn cọc" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>7.4. Hủy lịch hẹn lái thử trong Hồ sơ cá nhân</h3>
+          <a class="dl-btn" href="03_Sequence/19_7_4_Huy_lich_hen_lai_thu_trong_Ho_so_ca_nhan.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/19_7_4_Huy_lich_hen_lai_thu_trong_Ho_so_ca_nhan.png" alt="7.4. Hủy lịch hẹn lái thử trong Hồ sơ cá nhân" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>8.1. Tải & Polling Chuông thông báo thời gian thực (15s)</h3>
+          <a class="dl-btn" href="03_Sequence/20_8_1_Tai_Polling_Chuong_thong_bao_thoi_gian_thuc_15s.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/20_8_1_Tai_Polling_Chuong_thong_bao_thoi_gian_thuc_15s.png" alt="8.1. Tải & Polling Chuông thông báo thời gian thực (15s)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>8.2. Đánh dấu đã đọc thông báo (Dropdown & Tab Thông báo)</h3>
+          <a class="dl-btn" href="03_Sequence/21_8_2_Danh_dau_da_doc_thong_bao_Dropdown_Tab_Thong_bao.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/21_8_2_Danh_dau_da_doc_thong_bao_Dropdown_Tab_Thong_bao.png" alt="8.2. Đánh dấu đã đọc thông báo (Dropdown & Tab Thông báo)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>8.3. Xem danh sách & Xóa thông báo cá nhân</h3>
+          <a class="dl-btn" href="03_Sequence/22_8_3_Xem_danh_sach_Xoa_thong_bao_ca_nhan.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/22_8_3_Xem_danh_sach_Xoa_thong_bao_ca_nhan.png" alt="8.3. Xem danh sách & Xóa thông báo cá nhân" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>9.1. Xem, lọc, tìm kiếm Bản tin & Polling lượt xem danh sách</h3>
+          <a class="dl-btn" href="03_Sequence/23_9_1_Xem_loc_tim_kiem_Ban_tin_Polling_luot_xem_danh_sach.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/23_9_1_Xem_loc_tim_kiem_Ban_tin_Polling_luot_xem_danh_sach.png" alt="9.1. Xem, lọc, tìm kiếm Bản tin & Polling lượt xem danh sách" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>9.2. Đọc chi tiết Bản tin, Tăng lượt xem & Polling Realtime (4s)</h3>
+          <a class="dl-btn" href="03_Sequence/24_9_2_Doc_chi_tiet_Ban_tin_Tang_luot_xem_Polling_Realtime_4s.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/24_9_2_Doc_chi_tiet_Ban_tin_Tang_luot_xem_Polling_Realtime_4s.png" alt="9.2. Đọc chi tiết Bản tin, Tăng lượt xem & Polling Realtime (4s)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>10.1. Ràng buộc đăng nhập khi Thêm phụ kiện vào giỏ</h3>
+          <a class="dl-btn" href="03_Sequence/25_10_1_Rang_buoc_dang_nhap_khi_Them_phu_kien_vao_gio.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/25_10_1_Rang_buoc_dang_nhap_khi_Them_phu_kien_vao_gio.png" alt="10.1. Ràng buộc đăng nhập khi Thêm phụ kiện vào giỏ" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>10.2. Ràng buộc đăng nhập khi Thanh toán giỏ hàng</h3>
+          <a class="dl-btn" href="03_Sequence/26_10_2_Rang_buoc_dang_nhap_khi_Thanh_toan_gio_hang.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/26_10_2_Rang_buoc_dang_nhap_khi_Thanh_toan_gio_hang.png" alt="10.2. Ràng buộc đăng nhập khi Thanh toán giỏ hàng" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>10.3. Ràng buộc đăng nhập khi Đặt cọc giữ xe trực tuyến</h3>
+          <a class="dl-btn" href="03_Sequence/27_10_3_Rang_buoc_dang_nhap_khi_Dat_coc_giu_xe_truc_tuyen.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="03_Sequence/27_10_3_Rang_buoc_dang_nhap_khi_Dat_coc_giu_xe_truc_tuyen.png" alt="10.3. Ràng buộc đăng nhập khi Đặt cọc giữ xe trực tuyến" loading="lazy" />
+        </div>
+      </div>
+    
+  </section>
+
+
+  <section id="04_ClassDiagram">
+    <h2>4. Sơ đồ Class Diagram (6 sơ đồ)</h2>
+    
+      <div class="card">
+        <div class="card-head">
+          <h3>4.1. Phân hệ Xác thực Email OTP & Khôi phục Mật khẩu (Chức năng 1–2)</h3>
+          <a class="dl-btn" href="04_ClassDiagram/01_4_1_Phan_he_Xac_thuc_Email_OTP_Khoi_phuc_Mat_khau_Chuc_nang_1_2.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="04_ClassDiagram/01_4_1_Phan_he_Xac_thuc_Email_OTP_Khoi_phuc_Mat_khau_Chuc_nang_1_2.png" alt="4.1. Phân hệ Xác thực Email OTP & Khôi phục Mật khẩu (Chức năng 1–2)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.2. Phân hệ Cấu hình xe (Build & Price) & Gợi ý Phụ kiện Tương thích (Chức năng 3–4)</h3>
+          <a class="dl-btn" href="04_ClassDiagram/02_4_2_Phan_he_Cau_hinh_xe_Build_Price_Goi_y_Phu_kien_Tuong_thich_Chuc_nang_3_4.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="04_ClassDiagram/02_4_2_Phan_he_Cau_hinh_xe_Build_Price_Goi_y_Phu_kien_Tuong_thich_Chuc_nang_3_4.png" alt="4.2. Phân hệ Cấu hình xe (Build & Price) & Gợi ý Phụ kiện Tương thích (Chức năng 3–4)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.3. Phân hệ Yêu thích (Wishlist) & Đánh giá Sản phẩm (Chức năng 5–6)</h3>
+          <a class="dl-btn" href="04_ClassDiagram/03_4_3_Phan_he_Yeu_thich_Wishlist_Danh_gia_San_pham_Chuc_nang_5_6.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="04_ClassDiagram/03_4_3_Phan_he_Yeu_thich_Wishlist_Danh_gia_San_pham_Chuc_nang_5_6.png" alt="4.3. Phân hệ Yêu thích (Wishlist) & Đánh giá Sản phẩm (Chức năng 5–6)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.4. Phân hệ Theo dõi Dịch vụ, Hủy Đơn & Chuông Thông báo (Chức năng 7–8)</h3>
+          <a class="dl-btn" href="04_ClassDiagram/04_4_4_Phan_he_Theo_doi_Dich_vu_Huy_Don_Chuong_Thong_bao_Chuc_nang_7_8.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="04_ClassDiagram/04_4_4_Phan_he_Theo_doi_Dich_vu_Huy_Don_Chuong_Thong_bao_Chuc_nang_7_8.png" alt="4.4. Phân hệ Theo dõi Dịch vụ, Hủy Đơn & Chuông Thông báo (Chức năng 7–8)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.5. Phân hệ Bản tin Realtime & Ràng buộc Đăng nhập Giao dịch (Chức năng 9–10)</h3>
+          <a class="dl-btn" href="04_ClassDiagram/05_4_5_Phan_he_Ban_tin_Realtime_Rang_buoc_Dang_nhap_Giao_dich_Chuc_nang_9_10.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="04_ClassDiagram/05_4_5_Phan_he_Ban_tin_Realtime_Rang_buoc_Dang_nhap_Giao_dich_Chuc_nang_9_10.png" alt="4.5. Phân hệ Bản tin Realtime & Ràng buộc Đăng nhập Giao dịch (Chức năng 9–10)" loading="lazy" />
+        </div>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-head">
+          <h3>4.6. Class Diagram Tổng Hợp Thực Thể & Quan Hệ (10 Chức Năng Mới)</h3>
+          <a class="dl-btn" href="04_ClassDiagram/06_4_6_Class_Diagram_Tong_Hop_Thuc_The_Quan_He_10_Chuc_Nang_Moi.png" download>Tải ảnh PNG</a>
+        </div>
+        <div class="img-wrap">
+          <img src="04_ClassDiagram/06_4_6_Class_Diagram_Tong_Hop_Thuc_The_Quan_He_10_Chuc_Nang_Moi.png" alt="4.6. Class Diagram Tổng Hợp Thực Thể & Quan Hệ (10 Chức Năng Mới)" loading="lazy" />
+        </div>
+      </div>
+    
+  </section>
+
+  </main>
+</body>
+</html>

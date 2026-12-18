@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ Activity bổ sung - 3 chức năng</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 24px;
+    }
+    h1 {
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #475569;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      padding: 24px;
+      margin: 0 auto 28px auto;
+      max-width: 1100px;
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #1d4ed8;
+      font-size: 1.2rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sơ đồ Activity Bổ Sung (3 Chức Năng)</h1>
+  <p class="subtitle">AutoGarageMVC — Tự động trừ kho &amp; Đặt trước | AI nhập Excel | Thu thập Lead CRM &amp; Thông báo tự động</p>
+
+  <div class="card">
+    <h2>1. Tự động trừ kho &amp; chuyển trạng thái "Đặt trước" (Đặt hàng / Đặt cọc)</h2>
+    <div class="mermaid">
+flowchart TD
+    Start([Bắt đầu: Đặt hàng / Đặt cọc]) --> A[Khách hàng xác nhận đơn hàng / đặt cọc]
+    A --> B[Hệ thống kiểm tra số lượng tồn kho hiện tại]
+    B --> C[Tự động trừ số lượng kho: Stock = Stock - Quantity]
+    C --> D{Kiểm tra loại sản phẩm &amp; ngưỡng tồn kho?}
+    D -->|Xe ô tô: Stock &lt; 3| E[Cập nhật Status = 'Đặt trước']
+    D -->|Phụ kiện: Stock &lt; 8| E
+    D -->|Đủ tồn kho| F[Giữ nguyên Status = 'Đang xử lý' / 'Còn hàng']
+    E --> G[Lưu đơn hàng &amp; cập nhật trạng thái sản phẩm vào CSDL]
+    F --> G
+    G --> End([Kết thúc])
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. AI nhập Excel (Gửi file → AI phân tích &amp; xem trước → Xác nhận lưu)</h2>
+    <div class="mermaid">
+flowchart TD
+    Start([Bắt đầu: Nhập hàng loạt từ Excel]) --> A[Admin chọn &amp; gửi file Excel .xlsx/.csv]
+    A --> B[Hệ thống gửi dữ liệu file tới AI phân tích cấu trúc &amp; chuẩn hóa]
+    B --> C{Dữ liệu hợp lệ?}
+    C -->|Lỗi định dạng| D[Hiển thị cảnh báo lỗi từng dòng cho Admin]
+    D --> A
+    C -->|Hợp lệ| E[Hiển thị bảng xem trước dữ liệu đã được AI trích xuất]
+    E --> F{Admin kiểm tra &amp; Xác nhận lưu?}
+    F -->|Hủy / Chỉnh sửa| A
+    F -->|Xác nhận lưu| G[Lưu hàng loạt Xe / Phụ kiện vào CSDL]
+    G --> H[Cập nhật danh sách &amp; hiển thị thông báo thành công]
+    H --> End([Kết thúc])
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Thu thập Lead CRM &amp; Thông báo tự động</h2>
+    <div class="mermaid">
+flowchart TD
+    Start([Bắt đầu: Khách hàng gửi yêu cầu]) --> A{Nguồn thu thập Lead CRM}
+    A -->|Đặt lịch bảo dưỡng| B[Ghi nhận thông tin khách &amp; lịch bảo dưỡng]
+    A -->|Yêu cầu báo giá / Cấu hình xe| B
+    A -->|Đặt cọc / Lái thử / Định giá xe cũ| B
+    B --> C[Lưu Lead mới vào hệ thống CRM]
+    C --> D[Lưu thông báo nội bộ cho Admin / Nhân viên]
+    D --> E[Tự động gửi Email / Zalo ZNS xác nhận cho Khách hàng]
+    E --> End([Kết thúc])
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: "default" });
+  </script>
+</body>
+</html>
