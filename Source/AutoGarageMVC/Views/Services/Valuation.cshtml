@@ -163,6 +163,19 @@
         </div>
 
         <div class="val-group">
+          <label>Ngày hẹn kiểm định 160 điểm</label>
+          <input type="date" name="InspectionDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="val-group">
+          <label>Địa điểm kiểm định xe</label>
+          <select name="InspectionLocation">
+            <option value="Tại Showroom AutoGarage">Tại Xưởng Dịch Vụ AutoGarage</option>
+            <option value="Kiểm định tận nhà">Chuyên viên đến kiểm định tận nhà</option>
+          </select>
+        </div>
+
+        <div class="val-group">
           <label>Tải lên ảnh xe thực tế (Tối đa 8MB)</label>
           <input type="file" name="carPhoto" id="val-car-photo" accept=".jpg,.jpeg,.png,.webp,.jfif" onchange="previewUploadedCarPhoto(this)" />
           <div id="val-photo-preview" style="display:none;margin-top:10px;border:1px solid #ddd;border-radius:10px;overflow:hidden;background:#f8f9fa;padding:8px;">

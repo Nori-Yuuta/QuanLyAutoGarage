@@ -223,7 +223,7 @@
         </div>
       </div>
 
-      <button type="submit" class="dep-submit-btn">
+      <button type="submit" id="dep-submit-btn" class="dep-submit-btn">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
           <line x1="1" y1="10" x2="23" y2="10"></line>
@@ -233,3 +233,16 @@
     </form>
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    document.querySelector('form[action="/Deposit/CreateDeposit"]')?.addEventListener('submit', function () {
+      const btn = document.getElementById('dep-submit-btn');
+      if (btn && !btn.disabled) {
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.querySelector('span').textContent = 'ĐANG KHỞI TẠO HỒ SƠ ĐẶT CỌC...';
+      }
+    });
+  </script>
+}

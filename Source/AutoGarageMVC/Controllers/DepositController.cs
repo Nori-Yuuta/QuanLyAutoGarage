@@ -3,6 +3,7 @@ namespace AutoGarageMVC.Controllers;
 using AutoGarageMVC.Models;
 using AutoGarageMVC.Models.Entities;
 using AutoGarageMVC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 public class DepositController : Controller
@@ -65,7 +66,7 @@ public class DepositController : Controller
 
         // Kiểm tra định dạng số điện thoại Việt Nam
         var phoneClean = model.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^0[35789][0-9]{8}$"))
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
@@ -84,11 +85,11 @@ public class DepositController : Controller
         }
 
         var car = model.CarId.HasValue ? _db.Cars.Find(model.CarId.Value) : null;
-        if (car == null && !model.CarId.HasValue)
+        if (car == null)
         {
             TempData["ToastType"] = "error";
-            TempData["ToastTitle"] = "Chưa chọn xe";
-            TempData["ToastMsg"] = "Vui lòng chọn mẫu xe muốn đặt cọc giữ chỗ!";
+            TempData["ToastTitle"] = "Xe không tồn tại";
+            TempData["ToastMsg"] = "Vui lòng chọn mẫu xe hợp lệ muốn đặt cọc giữ chỗ!";
             return RedirectToAction("Index");
         }
 
@@ -151,6 +152,7 @@ public class DepositController : Controller
         return View(deposit);
     }
 
+    [Authorize(Roles = "admin")]
     [HttpPost]
     public IActionResult ConfirmPaymentSuccess(string depositCode, string? transactionRef)
     {

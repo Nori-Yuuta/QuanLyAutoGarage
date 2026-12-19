@@ -170,7 +170,10 @@
   <!-- MAIN CONTENT -->
   <main class="admin-main">
     <header class="admin-header">
-      <h1 id="page-heading">@ViewBag.Heading</h1>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button type="button" class="admin-mobile-toggle" onclick="document.querySelector('.admin-sidebar')?.classList.toggle('open')" aria-label="Mở danh mục quản trị">☰</button>
+        <h1 id="page-heading">@ViewBag.Heading</h1>
+      </div>
       <a href="/Admin/Account" class="admin-profile" style="text-decoration:none">
         <div class="admin-profile-info">
           <div class="admin-name">@adminName</div>

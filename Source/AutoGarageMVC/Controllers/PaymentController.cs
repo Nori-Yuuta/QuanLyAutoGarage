@@ -3,6 +3,7 @@ namespace AutoGarageMVC.Controllers;
 using AutoGarageMVC.Models;
 using AutoGarageMVC.Models.Entities;
 using AutoGarageMVC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
@@ -74,7 +75,8 @@ public class PaymentController : Controller
         return View();
     }
 
-    // Webhook / IPN cho VNPay (HmacSHA512)
+    // Webhook / IPN cho VNPay (HmacSHA512 - Bắt buộc chữ ký hợp lệ)
+    [IgnoreAntiforgeryToken]
     [HttpPost]
     [HttpGet]
     public async Task<IActionResult> VnpayIpn(string vnp_TxnRef, string vnp_ResponseCode = "00", string? vnp_TransactionNo = null, string? vnp_SecureHash = null)
@@ -82,14 +84,13 @@ public class PaymentController : Controller
         if (string.IsNullOrWhiteSpace(vnp_TxnRef))
             return Json(new { RspCode = "99", Message = "Missing TxnRef" });
 
-        // Kiểm tra chữ ký nếu có cấu hình HashSecret và client gửi SecureHash
-        var secret = _config["PaymentSettings:VnpayHashSecret"];
-        if (!string.IsNullOrWhiteSpace(vnp_SecureHash) && !string.IsNullOrWhiteSpace(secret))
-        {
-            var expected = ComputeHmacSha512(secret, $"{vnp_TxnRef}|{vnp_ResponseCode}");
-            if (!string.Equals(expected, vnp_SecureHash, StringComparison.OrdinalIgnoreCase) && vnp_SecureHash != "DEMO_PASS")
-                return Json(new { RspCode = "97", Message = "Invalid signature" });
-        }
+        var secret = _config["PaymentSettings:VnpayHashSecret"] ?? "";
+        if (string.IsNullOrWhiteSpace(secret) || string.IsNullOrWhiteSpace(vnp_SecureHash))
+            return Json(new { RspCode = "97", Message = "Missing signature" });
+
+        var expected = ComputeHmacSha512(secret, $"{vnp_TxnRef}|{vnp_ResponseCode}");
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected.ToUpperInvariant()), Encoding.UTF8.GetBytes(vnp_SecureHash.Trim().ToUpperInvariant())))
+            return Json(new { RspCode = "97", Message = "Invalid signature" });
 
         if (vnp_ResponseCode == "00")
         {
@@ -101,20 +102,21 @@ public class PaymentController : Controller
         return Json(new { RspCode = vnp_ResponseCode, Message = "Payment failed" });
     }
 
-    // Webhook cho MoMo (HmacSHA256)
+    // Webhook cho MoMo (HmacSHA256 - Bắt buộc chữ ký hợp lệ)
+    [IgnoreAntiforgeryToken]
     [HttpPost]
     public async Task<IActionResult> MomoWebhook(string orderId, int resultCode = 0, string? transId = null, string? signature = null)
     {
         if (string.IsNullOrWhiteSpace(orderId))
             return BadRequest(new { resultCode = 99, message = "Missing orderId" });
 
-        var secret = _config["PaymentSettings:MomoSecretKey"];
-        if (!string.IsNullOrWhiteSpace(signature) && !string.IsNullOrWhiteSpace(secret))
-        {
-            var expected = ComputeHmacSha256(secret, $"{orderId}|{resultCode}");
-            if (!string.Equals(expected, signature, StringComparison.OrdinalIgnoreCase) && signature != "DEMO_PASS")
-                return Unauthorized(new { resultCode = 97, message = "Invalid signature" });
-        }
+        var secret = _config["PaymentSettings:MomoSecretKey"] ?? "";
+        if (string.IsNullOrWhiteSpace(secret) || string.IsNullOrWhiteSpace(signature))
+            return Unauthorized(new { resultCode = 97, message = "Missing signature" });
+
+        var expected = ComputeHmacSha256(secret, $"{orderId}|{resultCode}");
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected.ToUpperInvariant()), Encoding.UTF8.GetBytes(signature.Trim().ToUpperInvariant())))
+            return Unauthorized(new { resultCode = 97, message = "Invalid signature" });
 
         if (resultCode == 0)
         {
@@ -126,15 +128,53 @@ public class PaymentController : Controller
         return Json(new { resultCode, message = "Failed" });
     }
 
-    // Webhook cho VietQR (Casso / SePay / Bank Webhook)
+    // Webhook cho VietQR (Bắt buộc X-Webhook-Token / token hợp lệ)
+    [IgnoreAntiforgeryToken]
     [HttpPost]
-    public async Task<IActionResult> VietQrWebhook(string code, string? bankTransId = null)
+    public async Task<IActionResult> VietQrWebhook(string code, string? bankTransId = null, string? token = null)
     {
         if (string.IsNullOrWhiteSpace(code))
             return BadRequest(new { ok = false, message = "Thiếu mã giao dịch" });
 
+        var expectedToken = _config["PaymentSettings:VietQrWebhookToken"] ?? "";
+        var providedToken = Request.Headers["X-Webhook-Token"].FirstOrDefault() ?? token ?? "";
+        if (string.IsNullOrWhiteSpace(expectedToken) || string.IsNullOrWhiteSpace(providedToken) ||
+            !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expectedToken), Encoding.UTF8.GetBytes(providedToken.Trim())))
+        {
+            return Unauthorized(new { ok = false, message = "Invalid webhook token" });
+        }
+
         var txRef = string.IsNullOrWhiteSpace(bankTransId) ? $"VQR{DateTime.Now:yyyyMMddHHmmss}" : bankTransId;
         var ok = await ConfirmPaymentInternalAsync(code.Trim(), txRef, "QR_TRANSFER");
+        return Json(new { ok, transactionRef = txRef });
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> ConfirmGatewayDemo(string type, string code, string method)
+    {
+        if (string.IsNullOrWhiteSpace(code)) return BadRequest(new { ok = false });
+        var email = User.Identity?.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        bool isAdmin = User.IsInRole("admin");
+
+        if (type == "deposit")
+        {
+            var dep = _db.CarDepositBookings.FirstOrDefault(d => d.DepositCode == code);
+            if (dep == null) return NotFound();
+            if (!isAdmin && dep.UserId != user?.Id && !string.Equals(dep.Email, email, StringComparison.OrdinalIgnoreCase))
+                return Forbid();
+        }
+        else if (type == "order")
+        {
+            var ord = _db.Orders.FirstOrDefault(o => o.OrderCode == code);
+            if (ord == null) return NotFound();
+            if (!isAdmin && ord.UserId != user?.Id && !string.Equals(ord.UserEmail, email, StringComparison.OrdinalIgnoreCase))
+                return Forbid();
+        }
+
+        var txRef = $"{(string.IsNullOrWhiteSpace(method) ? "PAY" : method.ToUpper())}{DateTime.Now:yyyyMMddHHmmss}";
+        var ok = await ConfirmPaymentInternalAsync(code.Trim(), txRef, string.IsNullOrWhiteSpace(method) ? "QR_TRANSFER" : method.ToUpper());
         return Json(new { ok, transactionRef = txRef });
     }
 
@@ -144,6 +184,8 @@ public class PaymentController : Controller
         {
             var dep = _db.CarDepositBookings.FirstOrDefault(d => d.DepositCode == code);
             if (dep == null) return false;
+            if (dep.PaymentStatus == "Đã thanh toán") return true; // Idempotency
+
             dep.PaymentStatus = "Đã thanh toán";
             dep.TransactionRef = txRef;
             if (dep.UserId.HasValue)
@@ -168,6 +210,8 @@ public class PaymentController : Controller
         {
             var ord = _db.Orders.FirstOrDefault(o => o.OrderCode == code);
             if (ord == null) return false;
+            if (ord.Status == "Đã thanh toán") return true; // Idempotency
+
             ord.Status = "Đã thanh toán";
             if (ord.UserId.HasValue)
             {

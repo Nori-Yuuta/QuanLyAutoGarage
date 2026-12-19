@@ -23,22 +23,29 @@ public class ExcelImportService
     public List<Dictionary<string, string>> ReadFirstSheet(Stream stream)
     {
         var result = new List<Dictionary<string, string>>();
-        using var wb = new XLWorkbook(stream);
-        var ws = wb.Worksheets.FirstOrDefault();
-        if (ws == null) return result;
-
-        var headers = ws.Row(1).CellsUsed().Select(c => c.GetString().Trim()).ToList();
-        foreach (var row in ws.RowsUsed().Skip(1))
+        try
         {
-            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            bool hasAnyValue = false;
-            for (int i = 0; i < headers.Count; i++)
+            using var wb = new XLWorkbook(stream);
+            var ws = wb.Worksheets.FirstOrDefault();
+            if (ws == null) return result;
+
+            var headers = ws.Row(1).CellsUsed().Select(c => c.GetString().Trim()).ToList();
+            foreach (var row in ws.RowsUsed().Skip(1))
             {
-                var val = row.Cell(i + 1).GetString().Trim();
-                if (!string.IsNullOrWhiteSpace(val)) hasAnyValue = true;
-                dict[headers[i]] = val;
+                var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                bool hasAnyValue = false;
+                for (int i = 0; i < headers.Count; i++)
+                {
+                    var val = row.Cell(i + 1).GetString().Trim();
+                    if (!string.IsNullOrWhiteSpace(val)) hasAnyValue = true;
+                    dict[headers[i]] = val;
+                }
+                if (hasAnyValue) result.Add(dict);
             }
-            if (hasAnyValue) result.Add(dict);
+        }
+        catch
+        {
+            return new List<Dictionary<string, string>>();
         }
         return result;
     }
@@ -63,9 +70,12 @@ public class ExcelImportService
             if (brand.Equals("Mercedes", StringComparison.OrdinalIgnoreCase)) brand = "Mercedes-Benz";
 
             var price = Pick(r, "Giá", "Giá bán", "Giá niêm yết", "Price") ?? "0 ₫";
-            if (!price.Contains("₫") && !price.Contains("đ", StringComparison.OrdinalIgnoreCase) && decimal.TryParse(Regex.Replace(price, @"[^\d]", ""), out var pNum) && pNum > 0)
+            decimal priceNumeric = 0;
+            if (decimal.TryParse(Regex.Replace(price, @"[^\d]", ""), out var pNum) && pNum > 0)
             {
-                price = pNum.ToString("N0") + " ₫";
+                priceNumeric = pNum;
+                if (!price.Contains("₫") && !price.Contains("đ", StringComparison.OrdinalIgnoreCase))
+                    price = pNum.ToString("N0") + " ₫";
             }
 
             var desc = Pick(r, "Mô tả", "Description", "Thông tin", "Chi tiết", "Thông số") ?? "";
@@ -118,6 +128,7 @@ public class ExcelImportService
                 Name = name,
                 Brand = brand,
                 Price = price,
+                PriceNumeric = priceNumeric,
                 ImageUrl = Pick(r, "Hình", "Ảnh", "ImageUrl", "Image") ?? "",
                 Year = year,
                 Engine = engine,

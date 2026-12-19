@@ -25,5 +25,12 @@ public class TradeInValuation
     public decimal? EstimatedPrice { get; set; } // Showroom định giá dự kiến
     public string Status { get; set; } = "Chờ thẩm định"; // Chờ thẩm định, Đã gửi định giá, Đã chốt thu xe, Hủy
     public string? AdminNote { get; set; }
+
+    // Quy trình bán xe 3 bước (Đặt lịch kiểm định -> Chấm điểm 160 hạng mục -> Khách chốt bán)
+    public DateTime? InspectionDate { get; set; }
+    public string? InspectionLocation { get; set; } = "Tại Showroom AutoGarage";
+    public string? InspectionScore { get; set; }
+    public string? CustomerDecision { get; set; } = "Chờ khách xác nhận"; // Chờ khách xác nhận | Đồng ý bán | Từ chối giá
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }

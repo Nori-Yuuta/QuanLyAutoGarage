@@ -1,0 +1,17 @@
+@{
+    var code = (int)(ViewBag.StatusCode ?? 404);
+    ViewBag.Title = code == 404 ? "Không tìm thấy trang" : $"Lỗi {code}";
+}
+
+<section style="max-width:640px;margin:70px auto;padding:40px 24px;text-align:center;background:#fff;border-radius:16px;box-shadow:0 10px 35px rgba(0,0,0,0.06);border:1px solid #eee;">
+  <div style="font-size:64px;font-weight:900;color:#1a1a1a;line-height:1;">@code</div>
+  <div style="width:60px;height:4px;background:#ffcc00;margin:14px auto;border-radius:2px;"></div>
+  <h2 style="margin:0 0 10px;color:#1a1a1a;">@(code == 404 ? "Không tìm thấy trang bạn yêu cầu" : "Đã có sự cố xảy ra")</h2>
+  <p style="color:#666;font-size:14.5px;line-height:1.6;margin:0 0 26px;">
+    Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi. Vui lòng quay lại trang chủ AutoGarage để tiếp tục khám phá.
+  </p>
+  <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+    <a href="/" style="padding:12px 24px;background:#1a1a1a;color:#ffcc00;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">← Về Trang Chủ</a>
+    <a href="/Cars" style="padding:12px 24px;background:#ffcc00;color:#1a1a1a;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Xem Danh Sách Xe</a>
+  </div>
+</section>

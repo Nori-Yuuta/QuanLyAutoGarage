@@ -117,7 +117,7 @@
         <div class="summary-row total"><span>Tổng cộng:</span><span id="co-total">@total.ToString("N0") ₫</span></div>
       </div>
 
-      <button class="btn-checkout" form="checkout-form" type="submit" style="margin-top:20px;width:100%">
+      <button class="btn-checkout" id="btn-submit-checkout" form="checkout-form" type="submit" style="margin-top:20px;width:100%">
         Xác Nhận Đặt Hàng
       </button>
     </aside>
@@ -168,6 +168,14 @@
       shippingEl.textContent = currShipping.toLocaleString('vi-VN') + ' ₫';
       const finalTotal = Math.max(0, subtotal + currShipping - discount);
       totalEl.textContent = finalTotal.toLocaleString('vi-VN') + ' ₫';
+    });
+    document.getElementById('checkout-form')?.addEventListener('submit', function () {
+      const btn = document.getElementById('btn-submit-checkout');
+      if (btn && !btn.disabled) {
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.textContent = 'Đang xử lý đơn hàng...';
+      }
     });
   </script>
 }

@@ -68,7 +68,7 @@ public class CheckoutController : Controller
             var activeEvent = _db.Events.FirstOrDefault(e =>
                 e.Code != null &&
                 e.Code.ToUpper() == coupon &&
-                e.Status == "active" &&
+                (e.Status == "Đang diễn ra" || e.Status == "active") &&
                 e.EndDate >= DateTime.Today);
 
             if (activeEvent != null)
@@ -95,6 +95,37 @@ public class CheckoutController : Controller
             else if (coupon == "SHIPFREE")
             {
                 shipping = 0;
+            }
+            else
+            {
+                ModelState.AddModelError("Coupon", "Mã giảm giá không hợp lệ hoặc đã hết hạn.");
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Mã giảm giá không hợp lệ";
+                TempData["ToastMsg"] = $"Mã '{coupon}' không tồn tại hoặc đã hết hạn sử dụng!";
+                ViewBag.Items = items;
+                ViewBag.Subtotal = subtotal;
+                ViewBag.Shipping = shipping;
+                ViewBag.Total = subtotal + shipping;
+                return View(vm);
+            }
+        }
+
+        // Kiểm tra tồn kho trước khi tạo đơn hàng
+        foreach (var it in items)
+        {
+            var acc = _db.Accessories.Find(it.Id);
+            if (acc == null || acc.Stock < it.Qty)
+            {
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Không đủ tồn kho";
+                TempData["ToastMsg"] = acc == null
+                    ? $"Sản phẩm {it.Name} không còn tồn tại."
+                    : $"Sản phẩm {acc.Name} chỉ còn {acc.Stock} chiếc trong kho!";
+                ViewBag.Items = items;
+                ViewBag.Subtotal = subtotal;
+                ViewBag.Shipping = shipping;
+                ViewBag.Total = Math.Max(0, subtotal + shipping - discount);
+                return View(vm);
             }
         }
 

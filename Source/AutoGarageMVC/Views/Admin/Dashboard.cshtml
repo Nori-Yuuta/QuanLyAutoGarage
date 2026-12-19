@@ -13,9 +13,19 @@
     var recentOrders = (List<Order>)ViewBag.RecentOrders;
 }
 
-<div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:20px;flex-wrap:wrap">
-  <a href="/Admin/ExportOrdersExcel" class="admin-btn primary" style="text-decoration:none">Xuất Excel Đơn Hàng</a>
-  <a href="/Admin/ExportDepositsExcel" class="admin-btn warning" style="text-decoration:none">Xuất Excel Đặt Cọc Xe</a>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+  <form method="get" action="/Admin/Dashboard" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <label style="font-size:13px;font-weight:700;color:#444;">Từ ngày:</label>
+    <input type="date" name="fromDate" value="@ViewBag.FromDate" style="padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;" />
+    <label style="font-size:13px;font-weight:700;color:#444;">Đến ngày:</label>
+    <input type="date" name="toDate" value="@ViewBag.ToDate" style="padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;" />
+    <button type="submit" class="admin-btn primary" style="padding:8px 14px;font-size:13px;">Lọc Biểu Đồ</button>
+    <a href="/Admin/Dashboard" class="admin-btn outline" style="padding:7px 12px;font-size:13px;text-decoration:none;color:#333;border-color:#ccc;">7 Ngày</a>
+  </form>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="/Admin/ExportOrdersExcel" class="admin-btn primary" style="text-decoration:none">Xuất Excel Đơn Hàng</a>
+    <a href="/Admin/ExportDepositsExcel" class="admin-btn warning" style="text-decoration:none">Xuất Excel Đặt Cọc Xe</a>
+  </div>
 </div>
 
 <div class="stats-grid">
@@ -77,7 +87,7 @@
 
 <div class="admin-card" style="margin-top:24px;display:grid;grid-template-columns:2fr 1fr;gap:20px;">
   <div>
-    <h3 style="margin-top:0">Biểu Đồ Doanh Thu &amp; Đặt Cọc 7 Ngày Gần Nhất</h3>
+    <h3 style="margin-top:0">Biểu Đồ Doanh Thu &amp; Đặt Cọc (@ViewBag.FromDate → @ViewBag.ToDate)</h3>
     <canvas id="revenueChart" height="110"></canvas>
   </div>
   <div>

@@ -58,37 +58,28 @@ public class CarsController : Controller
             query = query.Where(c => c.Seats == seats.Value);
         }
 
-        var cars = query.ToList();
-
-        // Lọc Khoảng giá (Parse chuỗi Price thành số)
+        // Lọc Khoảng giá trực tiếp trên SQL Server bằng PriceNumeric
         if (!string.IsNullOrWhiteSpace(priceRange))
         {
-            cars = cars.Where(c =>
+            query = priceRange switch
             {
-                var priceVal = ParsePriceToNumber(c.Price);
-                return priceRange switch
-                {
-                    "under-600" => priceVal < 600_000_000,
-                    "600-1000" => priceVal >= 600_000_000 && priceVal <= 1_000_000_000,
-                    "1000-1500" => priceVal > 1_000_000_000 && priceVal <= 1_500_000_000,
-                    "above-1500" => priceVal > 1_500_000_000,
-                    _ => true
-                };
-            }).ToList();
-        }
-
-        // Sắp xếp
-        if (!string.IsNullOrWhiteSpace(sortBy))
-        {
-            cars = sortBy switch
-            {
-                "price-asc" => cars.OrderBy(c => ParsePriceToNumber(c.Price)).ToList(),
-                "price-desc" => cars.OrderByDescending(c => ParsePriceToNumber(c.Price)).ToList(),
-                "year-desc" => cars.OrderByDescending(c => c.Year).ToList(),
-                "name-asc" => cars.OrderBy(c => c.Name).ToList(),
-                _ => cars
+                "under-600" => query.Where(c => c.PriceNumeric < 600_000_000m),
+                "600-1000" => query.Where(c => c.PriceNumeric >= 600_000_000m && c.PriceNumeric <= 1_000_000_000m),
+                "1000-1500" => query.Where(c => c.PriceNumeric > 1_000_000_000m && c.PriceNumeric <= 1_500_000_000m),
+                "above-1500" => query.Where(c => c.PriceNumeric > 1_500_000_000m),
+                _ => query
             };
         }
+
+        // Sắp xếp trực tiếp trên SQL Server
+        query = sortBy switch
+        {
+            "price-asc" => query.OrderBy(c => c.PriceNumeric),
+            "price-desc" => query.OrderByDescending(c => c.PriceNumeric),
+            "year-desc" => query.OrderByDescending(c => c.Year),
+            "name-asc" => query.OrderBy(c => c.Name),
+            _ => query.OrderByDescending(c => c.Id)
+        };
 
         ViewBag.Brand = brand;
         ViewBag.Search = search;
@@ -100,25 +91,32 @@ public class CarsController : Controller
         ViewBag.AllBrands = new[] { "toyota", "honda", "ford", "mazda", "bmw", "mercedes" };
 
         const int pageSize = 9;
-        var totalItems = cars.Count;
+        var totalItems = query.Count();
         var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
         page = Math.Clamp(page, 1, totalPages);
         ViewBag.CurrentPage = page;
         ViewBag.TotalPages = totalPages;
 
-        return View(cars.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
     }
 
     // 2. SO SÁNH XE (CAR COMPARISON TOOL)
     public IActionResult Compare(int? car1, int? car2)
     {
-        var allCars = _db.Cars.OrderBy(c => c.Brand).ThenBy(c => c.Name).ToList();
+        var allCars = _db.Cars.AsNoTracking().OrderBy(c => c.Brand).ThenBy(c => c.Name).ToList();
         ViewBag.AllCars = allCars;
+
+        if (car1.HasValue && car2.HasValue && car1.Value > 0 && car1.Value == car2.Value)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Trùng mẫu xe so sánh";
+            TempData["ToastMsg"] = "Bạn đang chọn cùng 1 mẫu xe. Vui lòng chọn 2 mẫu xe khác nhau để đối chiếu chính xác hơn!";
+        }
 
         // Lấy danh sách các xe được chọn để so sánh (tối đa 2 xe)
         var selectedIds = new List<int>();
         if (car1.HasValue && car1.Value > 0) selectedIds.Add(car1.Value);
-        if (car2.HasValue && car2.Value > 0) selectedIds.Add(car2.Value);
+        if (car2.HasValue && car2.Value > 0 && car2.Value != car1) selectedIds.Add(car2.Value);
 
         // Mặc định nếu chưa chọn xe nào, lấy 2 xe đầu tiên để người dùng thấy bảng mẫu
         if (!selectedIds.Any() && allCars.Count >= 2)
@@ -127,7 +125,13 @@ public class CarsController : Controller
             selectedIds.Add(allCars[1].Id);
         }
 
-        var comparisonCars = allCars.Where(c => selectedIds.Contains(c.Id)).ToList();
+        var comparisonCars = new List<Car>();
+        foreach (var id in selectedIds)
+        {
+            var found = allCars.FirstOrDefault(c => c.Id == id);
+            if (found != null) comparisonCars.Add(found);
+        }
+
         ViewBag.Car1 = car1 ?? (comparisonCars.Count > 0 ? comparisonCars[0].Id : 0);
         ViewBag.Car2 = car2 ?? (comparisonCars.Count > 1 ? comparisonCars[1].Id : 0);
 
@@ -205,7 +209,7 @@ public class CarsController : Controller
         }
 
         var phoneClean = phoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^0[35789][0-9]{8}$"))
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
@@ -268,7 +272,7 @@ public class CarsController : Controller
 
         // Kiểm tra định dạng số điện thoại Việt Nam
         var phoneClean = booking.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^0[35789][0-9]{8}$"))
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
@@ -283,6 +287,21 @@ public class CarsController : Controller
             TempData["ToastType"] = "warning";
             TempData["ToastTitle"] = "Ngày hẹn không hợp lệ";
             TempData["ToastMsg"] = "Ngày hẹn lái thử phải từ ngày hôm nay trở đi!";
+            return RedirectToAction("TestDrive", new { carId = booking.CarId });
+        }
+
+        // Chống đặt trùng lịch lái thử (cùng SĐT, xe, ngày và khung giờ)
+        bool isDuplicate = _db.TestDriveBookings.Any(t =>
+            t.PhoneNumber == phoneClean &&
+            t.CarId == booking.CarId &&
+            t.PreferredDate.Date == booking.PreferredDate.Date &&
+            t.PreferredTimeSlot == booking.PreferredTimeSlot &&
+            t.Status != "Đã hủy");
+        if (isDuplicate)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Lịch hẹn bị trùng";
+            TempData["ToastMsg"] = $"Số điện thoại {phoneClean} đã đăng ký lái thử mẫu xe này vào ngày {booking.PreferredDate:dd/MM/yyyy} ({booking.PreferredTimeSlot})!";
             return RedirectToAction("TestDrive", new { carId = booking.CarId });
         }
 

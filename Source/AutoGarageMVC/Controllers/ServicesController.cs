@@ -59,7 +59,7 @@ public class ServicesController : Controller
 
         // Kiểm tra số điện thoại
         var phoneClean = appointment.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^0[35789][0-9]{8}$"))
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Số điện thoại không hợp lệ";
@@ -154,7 +154,7 @@ public class ServicesController : Controller
 
         // Kiểm tra số điện thoại
         var phoneClean = model.PhoneNumber.Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^(0[3|5|7|8|9])[0-9]{8}$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phoneClean, @"^0[35789][0-9]{8}$"))
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Số điện thoại không hợp lệ";

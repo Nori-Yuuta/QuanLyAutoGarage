@@ -1,0 +1,308 @@
+@model AutoGarageMVC.Models.Entities.CarDepositBooking
+@{
+    ViewBag.Title = $"Thủ Tục Mua Xe #{Model.DepositCode}";
+    var carPrice = (decimal)(ViewBag.CarPrice ?? 0m);
+    int curStep = Math.Clamp(Model.PurchaseStep, 1, 5);
+    var steps = new[]
+    {
+        (1, "Đặt Cọc & Giữ VIN", "Khóa xe vật lý"),
+        (2, "Hồ Sơ & Hợp Đồng", "CCCD & Đăng ký"),
+        (3, "Thanh Toán Đợt 2", "Trả thẳng / Vay NH"),
+        (4, "Đăng Ký Biển Số", "Trước bạ & Đăng kiểm"),
+        (5, "PDI & Bàn Giao Xe", "Nhận xe & Bảo hành")
+    };
+}
+
+<section style="max-width:1040px;margin:32px auto 60px;padding:0 20px;">
+  <div style="background:#111827;color:#fff;padding:28px 32px;border-radius:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+    <div>
+      <span style="background:#ffcc00;color:#111;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;">QUY TRÌNH MUA XE CHÍNH HÃNG 5 BƯỚC</span>
+      <h1 style="margin:10px 0 4px;font-size:24px;">@Model.CarName — Mã Hồ Sơ #@Model.DepositCode</h1>
+      <div style="font-size:13.5px;color:#cbd5e1;">
+        Khách hàng: <strong>@Model.CustomerName</strong> • SĐT: @Model.PhoneNumber
+        @if (!string.IsNullOrWhiteSpace(Model.AssignedVin))
+        {
+          <span> • Số khung VIN: <strong style="color:#ffcc00">@Model.AssignedVin</strong></span>
+        }
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="/Document/DepositContract/@Model.Id" target="_blank" style="padding:10px 16px;background:#ffcc00;color:#111;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px;">🖨️ In Hợp Đồng PDF</a>
+      <a href="/Profile?tab=deposits" style="padding:10px 16px;background:rgba(255,255,255,0.12);color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px;">← Quay lại hồ sơ</a>
+    </div>
+  </div>
+
+  <!-- THANH TIẾN TRÌNH 5 BƯỚC (STEPPER) -->
+  <div style="background:#fff;padding:24px;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 4px 18px rgba(0,0,0,0.04);margin-bottom:24px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+      @foreach (var s in steps)
+      {
+        bool isDone = curStep > s.Item1 || (curStep == 5 && s.Item1 == 5);
+        bool isActive = curStep == s.Item1;
+        var bg = isDone ? "#ecfdf5" : (isActive ? "#fffbeb" : "#f8fafc");
+        var border = isDone ? "#10b981" : (isActive ? "#f59e0b" : "#e2e8f0");
+        var badgeBg = isDone ? "#10b981" : (isActive ? "#f59e0b" : "#94a3b8");
+        <div style="background:@bg;border:1.5px solid @border;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:26px;height:26px;border-radius:50%;background:@badgeBg;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">
+              @(isDone ? "✓" : s.Item1.ToString())
+            </span>
+            <strong style="font-size:13px;color:#111827;">@s.Item2</strong>
+          </div>
+          <small style="font-size:11.5px;color:#64748b;padding-left:34px;">@s.Item3</small>
+        </div>
+      }
+    </div>
+  </div>
+
+  <style>
+    .purchase-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @@media (max-width: 860px) {
+      .purchase-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <div class="purchase-grid">
+    <!-- CỘT TRÁI: THAO TÁC THEO BƯỚC -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <!-- BƯỚC 1 -->
+      <div style="background:#fff;padding:22px;border-radius:14px;border:1px solid #e5e7eb;">
+        <h3 style="margin:0 0 10px;font-size:16px;color:#111827;">Bước 1: Đặt Cọc &amp; Khóa Số Khung VIN</h3>
+        <div style="font-size:13.5px;color:#475569;line-height:1.7;">
+          <div>• Tiền đặt cọc: <strong style="color:#e63946">@Model.DepositAmount.ToString("N0") ₫</strong> (Trạng thái: <strong>@Model.PaymentStatus</strong>)</div>
+          <div>• Màu sắc: <strong>@(Model.CarColor ?? "Tiêu chuẩn")</strong> • Số VIN giữ chỗ: <strong>@(Model.AssignedVin ?? Model.Car?.VinPrefix ?? "Đang phân bổ")</strong></div>
+        </div>
+        @if (Model.PaymentStatus == "Chờ thanh toán")
+        {
+          <div style="margin-top:12px;">
+            <a href="/Payment/Gateway?type=deposit&code=@Model.DepositCode" style="display:inline-block;padding:10px 18px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px;">Thanh Toán Tiền Cọc Ngay →</a>
+          </div>
+        }
+      </div>
+
+      <!-- BƯỚC 2: HỒ SƠ PHÁP LÝ -->
+      <div style="background:#fff;padding:22px;border-radius:14px;border:1px solid @(curStep == 2 ? "#f59e0b" : "#e5e7eb");">
+        <h3 style="margin:0 0 12px;font-size:16px;color:#111827;">Bước 2: Kê Khai Hồ Sơ Pháp Lý &amp; Hợp Đồng Mua Bán</h3>
+        <form method="post" action="/Purchase/SaveLegalInfo" enctype="multipart/form-data">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="id" value="@Model.Id" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">Hình thức mua xe</label>
+              <select name="paymentType" id="step2-payment-type" onchange="syncStep3Mode(this.value)" style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;">
+                <option value="Trả thẳng" selected="@(Model.PaymentType != "Trả góp ngân hàng")">Trả thẳng (100% tiền mặt/CK)</option>
+                <option value="Trả góp ngân hàng" selected="@(Model.PaymentType == "Trả góp ngân hàng")">Trả góp qua Ngân hàng</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">Tỉnh / Thành phố đăng ký biển số *</label>
+              <input type="text" name="registrationProvince" value="@Model.RegistrationProvince" required placeholder="TP. Hồ Chí Minh" style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">Địa chỉ hộ khẩu (ghi trên cà-vẹt) *</label>
+            <input type="text" name="ownerAddress" value="@Model.OwnerAddress" required placeholder="123 Lê Lợi, Q.1, TP.HCM" style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div style="border:1px dashed #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;">
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;">Ảnh CCCD mặt trước @(string.IsNullOrWhiteSpace(Model.IdCardFrontUrl) ? "*" : "")</label>
+              <input type="file" name="idFrontFile" accept="image/*" @(string.IsNullOrWhiteSpace(Model.IdCardFrontUrl) ? "required" : "") onchange="previewCccd(this, 'cccd-front-preview')" style="width:100%;font-size:12px;" />
+              <div style="margin-top:8px;text-align:center;">
+                <img id="cccd-front-preview" src="@(Model.IdCardFrontUrl ?? "")" alt="CCCD mặt trước"
+                     style="@(string.IsNullOrWhiteSpace(Model.IdCardFrontUrl) ? "display:none;" : "display:inline-block;")max-height:110px;max-width:100%;border-radius:6px;border:1px solid #ddd;object-fit:cover;" />
+              </div>
+            </div>
+            <div style="border:1px dashed #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;">
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;">Ảnh CCCD mặt sau @(string.IsNullOrWhiteSpace(Model.IdCardBackUrl) ? "*" : "")</label>
+              <input type="file" name="idBackFile" accept="image/*" @(string.IsNullOrWhiteSpace(Model.IdCardBackUrl) ? "required" : "") onchange="previewCccd(this, 'cccd-back-preview')" style="width:100%;font-size:12px;" />
+              <div style="margin-top:8px;text-align:center;">
+                <img id="cccd-back-preview" src="@(Model.IdCardBackUrl ?? "")" alt="CCCD mặt sau"
+                     style="@(string.IsNullOrWhiteSpace(Model.IdCardBackUrl) ? "display:none;" : "display:inline-block;")max-height:110px;max-width:100%;border-radius:6px;border:1px solid #ddd;object-fit:cover;" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" style="padding:10px 18px;background:#111827;color:#ffcc00;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">
+            @(string.IsNullOrWhiteSpace(Model.IdCardFrontUrl) ? "Lưu Hồ Sơ & Ký Hợp Đồng →" : "Cập Nhật Hồ Sơ Pháp Lý")
+          </button>
+        </form>
+      </div>
+
+      <!-- BƯỚC 3: THANH TOÁN PHẦN CÒN LẠI / GIẢI NGÂN TRẢ GÓP -->
+      <div style="background:#fff;padding:22px;border-radius:14px;border:1px solid @(curStep == 3 ? "#f59e0b" : "#e5e7eb");">
+        <h3 style="margin:0 0 10px;font-size:16px;color:#111827;">Bước 3: <span id="step3-heading">@(Model.PaymentType == "Trả góp ngân hàng" ? "Hồ Sơ Vay & Giải Ngân Ngân Hàng" : "Thanh Toán Đợt 2 (Trả Thẳng)")</span></h3>
+        @if (Model.RemainingPaid)
+        {
+          <div style="padding:12px;background:#ecfdf5;color:#065f46;border-radius:8px;font-weight:700;font-size:13.5px;">
+            @if (Model.PaymentType == "Trả góp ngân hàng")
+            {
+              <span>✅ Đã duyệt giải ngân @Model.LoanPercent% (@Model.LoanMonths tháng) qua ngân hàng <strong>@(Model.BankName ?? "Vietcombank")</strong> &amp; hoàn tất đối ứng.</span>
+            }
+            else
+            {
+              <span>✅ Đã hoàn tất thanh toán 100% giá trị xe (@Model.RemainingAmount.ToString("N0") ₫).</span>
+            }
+          </div>
+        }
+        else
+        {
+          <form method="post" action="/Purchase/PayRemaining">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="paymentType" id="step3-payment-type" value="@(Model.PaymentType ?? "Trả thẳng")" />
+
+            <div id="step3-cash-box" style="display:@(Model.PaymentType == "Trả góp ngân hàng" ? "none" : "block");">
+              <p style="font-size:13.5px;color:#475569;margin:0 0 12px;">
+                Số tiền còn lại cần thanh toán (Trả thẳng): <strong style="color:#e63946;font-size:16px;">@Model.RemainingAmount.ToString("N0") ₫</strong>
+              </p>
+            </div>
+
+            <div id="step3-loan-box" style="display:@(Model.PaymentType == "Trả góp ngân hàng" ? "block" : "none");margin-bottom:14px;background:#f8fafc;padding:14px;border-radius:10px;border:1px solid #e2e8f0;">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Ngân hàng vay</label>
+                  <select name="bankName" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:12.5px;">
+                    <option value="Vietcombank" selected="@(Model.BankName == "Vietcombank")">Vietcombank (7.5%/năm)</option>
+                    <option value="Techcombank" selected="@(Model.BankName == "Techcombank")">Techcombank (7.9%/năm)</option>
+                    <option value="TPBank" selected="@(Model.BankName == "TPBank")">TPBank Auto (8.2%/năm)</option>
+                    <option value="BIDV" selected="@(Model.BankName == "BIDV")">BIDV (7.6%/năm)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Tỷ lệ vay ngân hàng</label>
+                  <select name="loanPercent" id="loan-pct-select" onchange="recalcInstallment()" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:12.5px;">
+                    <option value="50" selected="@(Model.LoanPercent == 50)">Vay 50% giá trị xe</option>
+                    <option value="70" selected="@(Model.LoanPercent == 70 || Model.LoanPercent == 0)">Vay 70% giá trị xe</option>
+                    <option value="80" selected="@(Model.LoanPercent == 80)">Vay 80% giá trị xe</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kỳ hạn trả góp</label>
+                  <select name="loanMonths" id="loan-months-select" onchange="recalcInstallment()" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:12.5px;">
+                    <option value="36" selected="@(Model.LoanMonths == 36)">36 tháng (3 năm)</option>
+                    <option value="60" selected="@(Model.LoanMonths == 60 || Model.LoanMonths == 0)">60 tháng (5 năm)</option>
+                    <option value="84" selected="@(Model.LoanMonths == 84)">84 tháng (7 năm)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="font-size:13px;color:#334155;display:flex;flex-direction:column;gap:5px;">
+                <div style="display:flex;justify-content:space-between;"><span>Ngân hàng giải ngân dự kiến:</span><strong id="loan-bank-amount" style="color:#0284c7;">0 ₫</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Tiền đối ứng khách tự trả thêm (sau cọc):</span><strong id="loan-downpay-amount" style="color:#e63946;">0 ₫</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Ước tính góp hàng tháng (lãi ~8%/năm):</span><strong id="loan-monthly-amount" style="color:#16a34a;">0 ₫/tháng</strong></div>
+              </div>
+            </div>
+
+            <button type="submit" id="step3-submit-btn" style="padding:10px 18px;background:#ffcc00;color:#111;border:none;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;">
+              @(Model.PaymentType == "Trả góp ngân hàng" ? "Gửi Hồ Sơ Vay & Xác Nhận Giải Ngân Ngân Hàng →" : "Xác Nhận Thanh Toán Đợt 2 (Trả thẳng) →")
+            </button>
+          </form>
+        }
+      </div>
+
+      <!-- BƯỚC 4 & 5: ĐĂNG KÝ BIỂN SỐ & BÀN GIAO XE -->
+      <div style="background:#fff;padding:22px;border-radius:14px;border:1px solid @(curStep >= 4 ? "#10b981" : "#e5e7eb");">
+        <h3 style="margin:0 0 10px;font-size:16px;color:#111827;">Bước 4 &amp; 5: Thủ Tục Biển Số, Đăng Kiểm &amp; Bàn Giao Xe</h3>
+        <div style="font-size:13.5px;color:#475569;line-height:1.8;">
+          <div>• <strong>Số khung (VIN) chính thức:</strong> @(Model.AssignedVin ?? "Đang chờ Showroom phân bổ")</div>
+          <div>• <strong>Biển số xe đã bấm:</strong> <span style="background:#111;color:#ffcc00;padding:2px 8px;border-radius:4px;font-weight:700;">@(Model.LicensePlateAssigned ?? "Đang làm thủ tục")</span></div>
+          <div>• <strong>Ngày hẹn bàn giao (PDI):</strong> @(Model.DeliveryDate.HasValue ? Model.DeliveryDate.Value.ToString("dd/MM/yyyy") : "Sẽ thông báo sau khi hoàn tất đăng kiểm")</div>
+          <div>• <strong>Trạng thái hiện tại:</strong> @(curStep == 5 ? "🎉 Đã bàn giao xe & Kích hoạt bảo hành điện tử chính hãng" : "Đang xử lý thủ tục tại Showroom")</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: TÓM TẮT CHI PHÍ MUA XE -->
+    <aside style="background:#fff;padding:24px;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 4px 18px rgba(0,0,0,0.05);position:sticky;top:90px;">
+      <h3 style="margin:0 0 16px;font-size:17px;color:#111827;">Bảng Tính Quyết Toán Mua Xe</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:#334155;">
+        <div style="display:flex;justify-content:space-between;"><span>Giá xe niêm yết:</span><strong>@carPrice.ToString("N0") ₫</strong></div>
+        <div style="display:flex;justify-content:space-between;color:#16a34a;"><span>Đã đặt cọc giữ xe:</span><strong>-@Model.DepositAmount.ToString("N0") ₫</strong></div>
+        @if (Model.TradeInDeduction > 0)
+        {
+          <div style="display:flex;justify-content:space-between;color:#0284c7;"><span>Bù trừ bán xe cũ:</span><strong>-@Model.TradeInDeduction.ToString("N0") ₫</strong></div>
+        }
+        <hr style="border:0;border-top:1px dashed #cbd5e1;margin:6px 0;" />
+        <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;color:#e63946;">
+          <span>Còn lại thanh toán:</span>
+          <span>@Model.RemainingAmount.ToString("N0") ₫</span>
+        </div>
+      </div>
+      <div style="margin-top:18px;padding:12px;background:#f8fafc;border-radius:8px;font-size:12.5px;color:#64748b;line-height:1.5;">
+        * Giá trên chưa bao gồm lệ phí trước bạ &amp; phí ra biển số theo khu vực. Cố vấn dịch vụ sẽ xuất hóa đơn VAT &amp; hỗ trợ bấm biển trọn gói.
+      </div>
+    </aside>
+  </div>
+</section>
+
+@section Scripts {
+  <script>
+    const totalCarPrice = @((long)carPrice);
+    const depositPaid = @((long)Model.DepositAmount);
+    const tradeInDeduct = @((long)Model.TradeInDeduction);
+
+    function previewCccd(input, imgId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.getElementById(imgId);
+          if (img) {
+            img.src = e.target.result;
+            img.style.display = 'inline-block';
+          }
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function fmtVnd(n) {
+      return Math.max(0, Math.round(n)).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function recalcInstallment() {
+      const pctEl = document.getElementById('loan-pct-select');
+      const monEl = document.getElementById('loan-months-select');
+      if (!pctEl || !monEl) return;
+
+      const pct = parseInt(pctEl.value || '70', 10) / 100;
+      const months = parseInt(monEl.value || '60', 10);
+      const loanAmt = totalCarPrice * pct;
+      const downPay = Math.max(0, totalCarPrice - loanAmt - depositPaid - tradeInDeduct);
+      const r = 0.08 / 12;
+      const monthly = loanAmt > 0 ? (loanAmt * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1) : 0;
+
+      const bankEl = document.getElementById('loan-bank-amount');
+      const dpEl = document.getElementById('loan-downpay-amount');
+      const mEl = document.getElementById('loan-monthly-amount');
+      if (bankEl) bankEl.textContent = fmtVnd(loanAmt);
+      if (dpEl) dpEl.textContent = fmtVnd(downPay);
+      if (mEl) mEl.textContent = fmtVnd(monthly) + '/tháng';
+    }
+
+    function syncStep3Mode(val) {
+      const isLoan = val === 'Trả góp ngân hàng';
+      const heading = document.getElementById('step3-heading');
+      const cashBox = document.getElementById('step3-cash-box');
+      const loanBox = document.getElementById('step3-loan-box');
+      const btn = document.getElementById('step3-submit-btn');
+      const hiddenType = document.getElementById('step3-payment-type');
+
+      if (heading) heading.textContent = isLoan ? 'Hồ Sơ Vay & Giải Ngân Ngân Hàng' : 'Thanh Toán Đợt 2 (Trả Thẳng)';
+      if (cashBox) cashBox.style.display = isLoan ? 'none' : 'block';
+      if (loanBox) loanBox.style.display = isLoan ? 'block' : 'none';
+      if (hiddenType) hiddenType.value = val;
+      if (btn) btn.textContent = isLoan ? 'Gửi Hồ Sơ Vay & Xác Nhận Giải Ngân Ngân Hàng →' : 'Xác Nhận Thanh Toán Đợt 2 (Trả thẳng) →';
+      if (isLoan) recalcInstallment();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const sel = document.getElementById('step2-payment-type');
+      if (sel) syncStep3Mode(sel.value);
+    });
+  </script>
+}

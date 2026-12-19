@@ -77,7 +77,24 @@
               </td>
               <td style="font-size:12px;color:#666">
                 @d.CreatedAt.ToString("dd/MM/yyyy HH:mm")
-                <div style="margin-top:4px"><a href="/Document/DepositContract/@d.Id" target="_blank" style="font-size:11.5px;color:#0284c7;font-weight:700;text-decoration:none;">🖨️ Hợp Đồng PDF</a></div>
+                <div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href="/Document/DepositContract/@d.Id" target="_blank" style="font-size:11.5px;color:#0284c7;font-weight:700;text-decoration:none;">🖨️ Hợp Đồng PDF</a>
+                  <a href="/Purchase/Track/@d.Id" target="_blank" style="font-size:11.5px;color:#16a34a;font-weight:700;text-decoration:none;">📋 Tiến độ (@d.PurchaseStep/5)</a>
+                </div>
+                <form method="post" action="/Admin/UpdatePurchaseProcedure" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@d.Id" />
+                  <select name="purchaseStep" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;">
+                    <option value="1" selected="@(d.PurchaseStep == 1)">B1: Đặt cọc</option>
+                    <option value="2" selected="@(d.PurchaseStep == 2)">B2: Hồ sơ/HĐ</option>
+                    <option value="3" selected="@(d.PurchaseStep == 3)">B3: TT đợt 2</option>
+                    <option value="4" selected="@(d.PurchaseStep == 4)">B4: Biển số</option>
+                    <option value="5" selected="@(d.PurchaseStep == 5)">B5: Bàn giao</option>
+                  </select>
+                  <input type="text" name="assignedVin" value="@d.AssignedVin" placeholder="Số VIN..." style="width:88px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;" />
+                  <input type="text" name="licensePlateAssigned" value="@d.LicensePlateAssigned" placeholder="Biển số..." style="width:76px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;" />
+                  <button type="submit" style="padding:3px 8px;background:#1a1a1a;color:#ffcc00;border:none;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">Lưu</button>
+                </form>
               </td>
             </tr>
           }

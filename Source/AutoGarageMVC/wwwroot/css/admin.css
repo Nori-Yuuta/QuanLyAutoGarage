@@ -170,7 +170,29 @@ body.admin-body {
   box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.15);
 }
 
+.admin-mobile-toggle {
+  display: none;
+  background: #1a1a1a;
+  color: #ffcc00;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
 @media (max-width: 768px) {
+  .admin-mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .admin-sidebar {
+    position: fixed;
+    top: 0; left: -270px; bottom: 0;
+    z-index: 9999;
+    transition: left 0.25s ease;
+  }
+  .admin-sidebar.open { left: 0; box-shadow: 8px 0 30px rgba(0,0,0,0.35); }
+  .admin-header { padding: 0 14px; }
+  .admin-header h1 { font-size: 16px; }
+  .admin-content { padding: 16px; }
   .account-grid {
     grid-template-columns: 1fr !important;
     gap: 15px !important;

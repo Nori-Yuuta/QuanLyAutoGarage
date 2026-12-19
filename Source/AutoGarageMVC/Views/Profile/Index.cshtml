@@ -155,6 +155,7 @@
                 <span style="color:#666">Tổng tiền:</span>
                 <div style="display:flex;align-items:center;gap:12px">
                   <strong style="color:#e63946;font-size:16px">@o.Total.ToString("N0") ₫</strong>
+                  <a href="/Document/OrderInvoice/@o.Id" target="_blank" style="padding:5px 10px;background:#f1f5f9;color:#0284c7;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:700;text-decoration:none;">🖨️ Hóa đơn PDF</a>
                   @if (o.Status == "Chờ xử lý")
                   {
                     <form method="post" action="/Profile/CancelOrder" style="margin:0" onsubmit="return confirm('Xác nhận hủy đơn hàng @o.OrderCode?')">
@@ -268,9 +269,11 @@
                 <div style="font-size:13px;color:#666;margin-bottom:10px"><strong>Ghi chú:</strong> @d.Note</div>
               }
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+                <a href="/Purchase/Track/@d.Id" style="padding:7px 14px;background:#111827;color:#ffcc00;border-radius:6px;font-size:12.5px;font-weight:700;text-decoration:none">📋 Thủ tục mua xe (Bước @d.PurchaseStep/5)</a>
+                <a href="/Document/DepositContract/@d.Id" target="_blank" style="padding:7px 14px;background:#f1f5f9;color:#0284c7;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;font-weight:700;text-decoration:none">🖨️ Hợp đồng PDF</a>
                 @if (d.PaymentStatus == "Chờ thanh toán")
                 {
-                  <a href="/Deposit/Payment?depositCode=@d.DepositCode" style="padding:7px 14px;background:#ffcc00;color:#1a1a1a;border-radius:6px;font-size:12.5px;font-weight:700;text-decoration:none">Thanh toán ngay</a>
+                  <a href="/Payment/Gateway?type=deposit&code=@d.DepositCode" style="padding:7px 14px;background:#ffcc00;color:#1a1a1a;border-radius:6px;font-size:12.5px;font-weight:700;text-decoration:none">Thanh toán ngay</a>
                 }
                 @if (d.PaymentStatus == "Chờ thanh toán" || d.PaymentStatus == "Đã thanh toán" || d.PaymentStatus == "Đã xác nhận giữ xe")
                 {
@@ -448,11 +451,43 @@
                   <div><strong>Xe muốn đổi:</strong> @ti.TargetCarModel</div>
                 }
                 <div><strong>Ngày gửi:</strong> @ti.CreatedAt.ToString("dd/MM/yyyy")</div>
+                @if (ti.InspectionDate.HasValue)
+                {
+                  <div><strong>Lịch kiểm định:</strong> @ti.InspectionDate.Value.ToString("dd/MM/yyyy") (@ti.InspectionLocation)</div>
+                }
               </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;font-size:11.5px;">
+                <div style="padding:6px 8px;border-radius:6px;background:#ecfdf5;color:#065f46;font-weight:700;">1. Gửi hồ sơ &amp; Kiểm định ✓</div>
+                <div style="padding:6px 8px;border-radius:6px;background:@(ti.EstimatedPrice > 0 ? "#ecfdf5" : "#fef3c7");color:@(ti.EstimatedPrice > 0 ? "#065f46" : "#92400e");font-weight:700;">2. Thẩm định &amp; Báo giá @(ti.EstimatedPrice > 0 ? "✓" : "⏳")</div>
+                <div style="padding:6px 8px;border-radius:6px;background:@(ti.CustomerDecision == "Đồng ý bán" ? "#ecfdf5" : "#f1f5f9");color:@(ti.CustomerDecision == "Đồng ý bán" ? "#065f46" : "#475569");font-weight:700;">3. @(ti.CustomerDecision ?? "Chờ chốt bán")</div>
+              </div>
+              @if (!string.IsNullOrWhiteSpace(ti.InspectionScore))
+              {
+                <div style="margin-top:8px;font-size:12.5px;color:#334155;background:#f1f5f9;padding:8px 10px;border-radius:6px;">
+                  <strong>Kết quả kiểm định 160 điểm:</strong> @ti.InspectionScore
+                </div>
+              }
               @if (ti.EstimatedPrice.HasValue && ti.EstimatedPrice.Value > 0)
               {
-                <div style="margin-top:8px;font-size:14px;color:#0b7a3e;font-weight:700;background:#eefaf3;padding:8px 12px;border-radius:6px;">
-                  Giá thu mua dự kiến: @ti.EstimatedPrice.Value.ToString("N0") đ
+                <div style="margin-top:8px;font-size:14px;color:#0b7a3e;font-weight:700;background:#eefaf3;padding:8px 12px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                  <span>Giá thu mua chính thức: @ti.EstimatedPrice.Value.ToString("N0") đ</span>
+                  @if (ti.CustomerDecision != "Đồng ý bán" && ti.CustomerDecision != "Từ chối giá")
+                  {
+                    <div style="display:flex;gap:6px;">
+                      <form method="post" action="/Profile/RespondTradeIn" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@ti.Id" />
+                        <input type="hidden" name="decision" value="Đồng ý bán" />
+                        <button type="submit" style="padding:5px 12px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">✓ Đồng ý bán</button>
+                      </form>
+                      <form method="post" action="/Profile/RespondTradeIn" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@ti.Id" />
+                        <input type="hidden" name="decision" value="Từ chối giá" />
+                        <button type="submit" style="padding:5px 12px;background:#fff;color:#dc2626;border:1px solid #dc2626;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">✕ Từ chối</button>
+                      </form>
+                    </div>
+                  }
                 </div>
               }
               @if (!string.IsNullOrWhiteSpace(ti.AdminNote))

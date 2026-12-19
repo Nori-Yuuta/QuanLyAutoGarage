@@ -19,11 +19,13 @@
 
   <!-- NỘI DUNG CHÍNH Ở TRUNG TÂM -->
   <div class="ferrari-hero-content">
-    <h1 class="hero-title">Khám Phá Thế Giới Xe Hơi</h1>
-    <p class="hero-subtitle">Hệ thống showroom ô tô chính hãng — Phụ kiện cao cấp — Xưởng dịch vụ tận tâm.</p>
+    <span style="display:inline-block;background:rgba(255,204,0,0.18);border:1px solid rgba(255,204,0,0.65);color:#ffcc00;padding:6px 14px;border-radius:30px;font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;">SHOWROOM Ô TÔ CHÍNH HÃNG • CHUẨN 5 SAO</span>
+    <h1 class="hero-title" style="letter-spacing:-0.5px;">Đẳng Cấp Khác Biệt Trên Mọi Cung Đường</h1>
+    <p class="hero-subtitle">Trải nghiệm quy trình mua xe minh bạch 5 bước, thu cũ đổi mới giá cao &amp; xưởng dịch vụ tiêu chuẩn quốc tế.</p>
     <div class="hero-actions">
-      <a href="/Cars" class="hero-btn hero-btn-primary">Xem Danh Sách Xe</a>
-      <a href="/Accessories" class="hero-btn hero-btn-outline">Khám Phá Phụ Kiện</a>
+      <a href="/Cars" class="hero-btn hero-btn-primary">Khám Phá Bộ Sưu Tập Xe</a>
+      <a href="/Cars/TestDrive" class="hero-btn hero-btn-outline">Đặt Lịch Lái Thử</a>
+      <a href="/Services/Valuation" class="hero-btn hero-btn-outline" style="border-color:rgba(255,204,0,0.6);color:#ffcc00;">Định Giá Bán Xe Cũ</a>
     </div>
   </div>
 
@@ -34,7 +36,7 @@
       <div class="flash-code-group">
         <span class="flash-pulse-badge">FLASH SALE -30%</span>
         <span class="flash-text-label">MÃ ƯU ĐÃI:</span>
-        <button type="button" class="flash-code-transparent" onclick="navigator.clipboard.writeText('SALE30');alert('Đã sao chép mã SALE30!');" title="Nhấn để sao chép mã">
+        <button type="button" class="flash-code-transparent" onclick="navigator.clipboard.writeText('SALE30');if(window.Toast){Toast.success('Đã sao chép!','Mã ưu đãi SALE30 đã được lưu.');}" title="Nhấn để sao chép mã">
           <strong>SALE30</strong>
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:5px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
         </button>
@@ -52,6 +54,143 @@
           <span class="cd-dot">:</span>
           <span class="cd-num-box"><b id="cd-secs">00</b><small>GIÂY</small></span>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THANH TÌM KIẾM NHANH & HÃNG XE NỔI BẬT (NẰM DƯỚI BANNER, KHÔNG CHE FLASH SALE) -->
+<section style="max-width:1200px;margin:38px auto 38px;padding:0 20px;position:relative;z-index:20;">
+  <div style="background:#ffffff;border-radius:18px;padding:24px 28px;box-shadow:0 12px 38px rgba(15,23,42,0.08);border:1px solid #e2e8f0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div style="font-size:14px;font-weight:800;color:#111827;letter-spacing:0.3px;">TÌM KIẾM MẪU XE PHÙ HỢP VỚI BẠN</div>
+      <a href="/Cars/Compare" style="font-size:12.5px;font-weight:700;color:#0284c7;text-decoration:none;">So sánh thông số xe →</a>
+    </div>
+    <form method="get" action="/Cars" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-items:center;">
+      <input type="text" name="search" placeholder="Nhập tên xe (Camry, Ranger, BMW...)" style="padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px;outline:none;background:#f8fafc;" />
+      <select name="brand" style="padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px;background:#f8fafc;">
+        <option value="">Tất cả hãng xe</option>
+        <option value="toyota">Toyota</option>
+        <option value="honda">Honda</option>
+        <option value="ford">Ford</option>
+        <option value="mazda">Mazda</option>
+        <option value="bmw">BMW</option>
+        <option value="mercedes">Mercedes-Benz</option>
+      </select>
+      <select name="priceRange" style="padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px;background:#f8fafc;">
+        <option value="">Mọi tầm giá</option>
+        <option value="under-600">Dưới 600 triệu</option>
+        <option value="600-1000">600 triệu - 1 tỷ</option>
+        <option value="1000-1500">1 tỷ - 1.5 tỷ</option>
+        <option value="above-1500">Trên 1.5 tỷ</option>
+      </select>
+      <select name="fuel" style="padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px;background:#f8fafc;">
+        <option value="">Mọi nhiên liệu</option>
+        <option value="Xăng">Động cơ Xăng</option>
+        <option value="Dầu">Động cơ Dầu</option>
+        <option value="Hybrid">Hybrid</option>
+      </select>
+      <button type="submit" style="padding:12px 22px;background:#111827;color:#ffcc00;border:none;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(17,24,39,0.2);">Tìm Xe Ngay</button>
+    </form>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9;align-items:center;">
+      <span style="font-size:11.5px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-right:4px;">Hãng nổi bật:</span>
+      @foreach (var b in new[] { ("toyota", "Toyota"), ("honda", "Honda"), ("ford", "Ford"), ("mazda", "Mazda"), ("bmw", "BMW"), ("mercedes", "Mercedes-Benz") })
+      {
+        <a href="/Cars?brand=@b.Item1" style="padding:6px 15px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:12.5px;font-weight:700;color:#1e293b;text-decoration:none;transition:0.2s;" onmouseover="this.style.background='#111827';this.style.color='#ffcc00';this.style.borderColor='#111827'" onmouseout="this.style.background='#f8fafc';this.style.color='#1e293b';this.style.borderColor='#e2e8f0'">@b.Item2</a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- XE NỔI BẬT TẠI SHOWROOM -->
+@{
+  var featuredCars = ViewBag.Cars as List<AutoGarageMVC.Models.Entities.Car> ?? new List<AutoGarageMVC.Models.Entities.Car>();
+}
+@if (featuredCars.Any())
+{
+  <section style="max-width:1200px;margin:0 auto 48px;padding:0 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <span style="background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:0.6px;">BỘ SƯU TẬP SHOWROOM</span>
+        <h2 style="font-size:26px;margin:8px 0 4px;color:#111827;">Mẫu Xe Nổi Bật Sẵn Sàng Giao</h2>
+        <p style="color:#64748b;font-size:14px;margin:0;">Cam kết xe chính hãng, minh bạch số VIN và hỗ trợ trả góp tới 80%</p>
+      </div>
+      <a href="/Cars" style="color:#111827;font-weight:800;font-size:13.5px;text-decoration:none;border-bottom:2px solid #ffcc00;padding-bottom:2px;">Xem tất cả xe →</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;">
+      @foreach (var car in featuredCars.Take(3))
+      {
+        <div style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(0,0,0,0.05);display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.25s,box-shadow 0.25s;" onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='0 16px 36px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.05)'">
+          <a href="/Product/Detail?type=car&id=@car.Id" style="text-decoration:none;color:inherit;">
+            <div style="position:relative;aspect-ratio:16/9;background:#f1f5f9;overflow:hidden;">
+              <span style="position:absolute;top:12px;left:12px;z-index:2;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:@(car.Status == "Sẵn sàng giao" ? "#10b981" : "#f59e0b");color:#fff;">@car.Status</span>
+              @if (!string.IsNullOrWhiteSpace(car.ImageUrl))
+              {
+                <img src="@car.ImageUrl" alt="@car.Name" style="width:100%;height:100%;object-fit:cover;" />
+              }
+            </div>
+            <div style="padding:18px 20px 10px;">
+              <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;">@car.Brand • @car.Year</div>
+              <h3 style="margin:4px 0 6px;font-size:18px;color:#111827;">@car.Name</h3>
+              <div style="font-size:18px;font-weight:800;color:#dc2626;margin-bottom:10px;">@car.Price</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#475569;">
+                <span style="background:#f1f5f9;padding:4px 8px;border-radius:6px;">@(car.Fuel ?? "Xăng")</span>
+                <span style="background:#f1f5f9;padding:4px 8px;border-radius:6px;">@(car.Transmission ?? "Tự động")</span>
+                <span style="background:#f1f5f9;padding:4px 8px;border-radius:6px;">@(car.Seats ?? 5) chỗ</span>
+              </div>
+            </div>
+          </a>
+          <div style="padding:12px 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <a href="/Deposit?carId=@car.Id" style="padding:9px;text-align:center;background:#111827;color:#ffcc00;border-radius:8px;font-size:12.5px;font-weight:800;text-decoration:none;">Đặt Cọc Xe</a>
+            <a href="/Cars/Configure?carId=@car.Id" style="padding:9px;text-align:center;background:#f8fafc;color:#111827;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none;">Cấu Hình &amp; Giá</a>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<!-- QUY TRÌNH MUA & BÁN XE CHUYÊN NGHIỆP TẠI AUTOGARAGE -->
+<section style="max-width:1200px;margin:0 auto 52px;padding:0 20px;">
+  <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;border-radius:20px;padding:36px 32px;box-shadow:0 16px 40px rgba(15,23,42,0.18);border:1px solid rgba(255,204,0,0.18);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:26px;">
+      <div>
+        <span style="background:rgba(255,204,0,0.16);border:1px solid rgba(255,204,0,0.5);color:#ffcc00;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:0.8px;">TRẢI NGHIỆM MUA BÁN XE MINH BẠCH</span>
+        <h2 style="margin:10px 0 6px;font-size:25px;">Quy Trình Mua Xe 5 Bước &amp; Thu Cũ Đổi Mới</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:13.5px;">Theo dõi trực tuyến mọi thủ tục từ lúc đặt cọc giữ số VIN đến khi bấm biển số và nhận xe.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="/Deposit" style="padding:10px 18px;background:#ffcc00;color:#111827;border-radius:10px;text-decoration:none;font-weight:800;font-size:13px;">Bắt Đầu Đặt Cọc Xe →</a>
+        <a href="/Services/Valuation" style="padding:10px 18px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;">Định Giá Bán Xe Cũ</a>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;">
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+        <div style="width:28px;height:28px;border-radius:50%;background:#ffcc00;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:10px;">1</div>
+        <div style="color:#fff;font-weight:800;font-size:13.5px;margin-bottom:6px;">Đặt Cọc &amp; Khóa VIN</div>
+        <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">Chọn mẫu xe, màu sắc &amp; thanh toán cọc qua VietQR/VNPay/MoMo giữ đúng số khung VIN.</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+        <div style="width:28px;height:28px;border-radius:50%;background:#ffcc00;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:10px;">2</div>
+        <div style="color:#fff;font-weight:800;font-size:13.5px;margin-bottom:6px;">Hồ Sơ &amp; Hợp Đồng</div>
+        <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">Kê khai CCCD, hộ khẩu đăng ký biển số, chọn trả thẳng hoặc trả góp &amp; in hợp đồng PDF.</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+        <div style="width:28px;height:28px;border-radius:50%;background:#ffcc00;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:10px;">3</div>
+        <div style="color:#fff;font-weight:800;font-size:13.5px;margin-bottom:6px;">Thanh Toán Đợt 2</div>
+        <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">Khấu trừ tiền cọc &amp; giá trị bán xe cũ (nếu có), giải ngân ngân hàng hoặc tất toán.</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+        <div style="width:28px;height:28px;border-radius:50%;background:#ffcc00;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:10px;">4</div>
+        <div style="color:#fff;font-weight:800;font-size:13.5px;margin-bottom:6px;">Trước Bạ &amp; Biển Số</div>
+        <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">Xuất hóa đơn VAT, đóng lệ phí trước bạ, bấm biển số &amp; hoàn tất đăng kiểm lưu hành.</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+        <div style="width:28px;height:28px;border-radius:50%;background:#ffcc00;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:10px;">5</div>
+        <div style="color:#fff;font-weight:800;font-size:13.5px;margin-bottom:6px;">PDI &amp; Bàn Giao Xe</div>
+        <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">Kiểm tra kỹ thuật PDI trước giao xe, bàn giao chìa khóa &amp; kích hoạt bảo hành điện tử.</div>
       </div>
     </div>
   </div>

@@ -92,8 +92,14 @@
                       <option value="Hủy" selected="@(t.Status == "Hủy")">Hủy</option>
                     </select>
                   </div>
+                  <input type="text" name="inspectionScore" value="@t.InspectionScore" placeholder="Chấm điểm 160 hạng mục (VD: Động cơ 9/10, Sơn 8.5/10)..." 
+                         style="padding:4px 8px;border:1px solid #eee;border-radius:4px;font-size:11px" />
                   <input type="text" name="adminNote" value="@t.AdminNote" placeholder="Ghi chú thẩm định..." 
                          style="padding:4px 8px;border:1px solid #eee;border-radius:4px;font-size:11px" />
+                  @if (!string.IsNullOrWhiteSpace(t.CustomerDecision))
+                  {
+                    <div style="font-size:11px;color:#0284c7;font-weight:700;">Quyết định của khách: @t.CustomerDecision</div>
+                  }
                 </form>
               </td>
               <td>

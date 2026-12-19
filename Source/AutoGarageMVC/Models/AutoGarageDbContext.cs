@@ -188,12 +188,15 @@ public class AutoGarageDbContext : DbContext
         mb.Entity<CustomerLead>().HasIndex(l => l.Stage);
 
         // Precision configurations
+        mb.Entity<Car>().Property(c => c.PriceNumeric).HasColumnType("decimal(18,2)");
         mb.Entity<Order>().Property(o => o.Subtotal).HasColumnType("decimal(18,2)");
         mb.Entity<Order>().Property(o => o.Shipping).HasColumnType("decimal(18,2)");
         mb.Entity<Order>().Property(o => o.Discount).HasColumnType("decimal(18,2)");
         mb.Entity<Order>().Property(o => o.Total).HasColumnType("decimal(18,2)");
         mb.Entity<OrderItem>().Property(i => i.Price).HasColumnType("decimal(18,2)");
         mb.Entity<CarDepositBooking>().Property(d => d.DepositAmount).HasColumnType("decimal(18,2)");
+        mb.Entity<CarDepositBooking>().Property(d => d.RemainingAmount).HasColumnType("decimal(18,2)");
+        mb.Entity<CarDepositBooking>().Property(d => d.TradeInDeduction).HasColumnType("decimal(18,2)");
         mb.Entity<CustomerLead>().Property(l => l.ExpectedValue).HasColumnType("decimal(18,2)");
         mb.Entity<ServiceHistoryRecord>().Property(r => r.TotalCost).HasColumnType("decimal(18,2)");
         mb.Entity<TradeInValuation>().Property(t => t.EstimatedPrice).HasColumnType("decimal(18,2)");

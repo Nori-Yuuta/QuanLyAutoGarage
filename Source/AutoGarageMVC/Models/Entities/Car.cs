@@ -6,6 +6,7 @@ public class Car
     public string Name { get; set; } = "";
     public string Brand { get; set; } = "";
     public string Price { get; set; } = "";
+    public decimal PriceNumeric { get; set; }
     public string? ImageUrl { get; set; }
     public int Year { get; set; }
     public string? Engine { get; set; }

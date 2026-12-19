@@ -16,24 +16,60 @@ public class AdminController : Controller
     private readonly ExcelImportService _excel;
     private readonly PasswordHasher _hasher;
     private readonly EmailSmsService _notify;
+    private readonly AuthService _auth;
 
     public AdminController(
         AutoGarageDbContext db,
         ImageUploadService img,
         ExcelImportService excel,
         PasswordHasher hasher,
-        EmailSmsService notify)
+        EmailSmsService notify,
+        AuthService auth)
     {
         _db = db;
         _img = img;
         _excel = excel;
         _hasher = hasher;
         _notify = notify;
+        _auth = auth;
+    }
+
+    private static decimal ParsePriceNumeric(string? priceStr)
+    {
+        if (string.IsNullOrWhiteSpace(priceStr)) return 0;
+        var digits = new string(priceStr.Where(char.IsDigit).ToArray());
+        return decimal.TryParse(digits, out var val) ? val : 0;
+    }
+
+    private static string SanitizeExcelCell(string? val)
+    {
+        if (string.IsNullOrEmpty(val)) return "";
+        var trimmed = val.TrimStart();
+        if (trimmed.Length > 0 && (trimmed[0] == '=' || trimmed[0] == '+' || trimmed[0] == '-' || trimmed[0] == '@' || trimmed[0] == '\t' || trimmed[0] == '\r'))
+            return "'" + val;
+        return val;
+    }
+
+    private static string SanitizeHtmlContent(string? html)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return "";
+        var s = System.Text.RegularExpressions.Regex.Replace(html, @"<\s*(script|iframe|object|embed|form)\b[^>]*>.*?<\s*/\s*\1\s*>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bon\w+\s*=\s*(['""]).*?\1", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"javascript\s*:", "blocked:", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return s;
     }
 
     // 1. DASHBOARD
-    public IActionResult Dashboard()
+    public IActionResult Dashboard(DateTime? fromDate = null, DateTime? toDate = null)
     {
+        var endDay = (toDate ?? DateTime.Today).Date;
+        var startDay = (fromDate ?? endDay.AddDays(-6)).Date;
+        if (startDay > endDay) (startDay, endDay) = (endDay, startDay);
+        if ((endDay - startDay).TotalDays > 60) startDay = endDay.AddDays(-60);
+
+        ViewBag.FromDate = startDay.ToString("yyyy-MM-dd");
+        ViewBag.ToDate = endDay.ToString("yyyy-MM-dd");
+
         ViewBag.Revenue = _db.Orders.Where(o => o.Status != "Đã hủy").Sum(o => (decimal?)o.Total) ?? 0;
         ViewBag.OrderCount = _db.Orders.Count();
         ViewBag.PendingOrderCount = _db.Orders.Count(o => o.Status == "Chờ xử lý");
@@ -44,17 +80,15 @@ public class AdminController : Controller
         ViewBag.LeadCount = _db.CustomerLeads.Count();
         ViewBag.RecentOrders = _db.Orders.OrderByDescending(o => o.CreatedAt).Take(8).ToList();
 
-        // Dữ liệu biểu đồ doanh thu 7 ngày gần nhất
-        var startDay = DateTime.Today.AddDays(-6);
-        var recentOrdersAll = _db.Orders.Where(o => o.CreatedAt >= startDay && o.Status != "Đã hủy").ToList();
-        var recentDepositsAll = _db.CarDepositBookings.Where(d => d.CreatedAt >= startDay && d.PaymentStatus != "Đã hủy" && d.PaymentStatus != "Đã hoàn cọc").ToList();
+        var endExclusive = endDay.AddDays(1);
+        var recentOrdersAll = _db.Orders.Where(o => o.CreatedAt >= startDay && o.CreatedAt < endExclusive && o.Status != "Đã hủy").ToList();
+        var recentDepositsAll = _db.CarDepositBookings.Where(d => d.CreatedAt >= startDay && d.CreatedAt < endExclusive && d.PaymentStatus != "Đã hủy" && d.PaymentStatus != "Đã hoàn cọc").ToList();
 
         var labels = new List<string>();
         var orderRevSeries = new List<decimal>();
         var depositRevSeries = new List<decimal>();
-        for (int i = 0; i < 7; i++)
+        for (var day = startDay; day <= endDay; day = day.AddDays(1))
         {
-            var day = startDay.AddDays(i);
             labels.Add(day.ToString("dd/MM"));
             orderRevSeries.Add(recentOrdersAll.Where(o => o.CreatedAt.Date == day).Sum(o => o.Total));
             depositRevSeries.Add(recentDepositsAll.Where(d => d.CreatedAt.Date == day).Sum(d => d.DepositAmount));
@@ -87,6 +121,13 @@ public class AdminController : Controller
         if (excelFile is { Length: > 0 })
         {
             var cars = _excel.ParseCarsSmart(excelFile.OpenReadStream());
+            if (!cars.Any())
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "File Excel không hợp lệ";
+                TempData["ToastMsg"] = "Không thể đọc dữ liệu từ file Excel. Vui lòng kiểm tra định dạng .xlsx!";
+                return RedirectToAction("Cars");
+            }
             _db.Cars.AddRange(cars);
             _db.SaveChanges();
             TempData["ToastType"] = "success";
@@ -121,8 +162,20 @@ public class AdminController : Controller
             return RedirectToAction("Cars");
         }
 
-        var path = await _img.SaveAsync(imageFile);
-        if (path != null) model.ImageUrl = path;
+        if (imageFile is { Length: > 0 })
+        {
+            var path = await _img.SaveAsync(imageFile);
+            if (path == null)
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "File ảnh không hợp lệ";
+                TempData["ToastMsg"] = "Chỉ chấp nhận ảnh JPG, PNG, WEBP, GIF dung lượng tối đa 10MB!";
+                return RedirectToAction("Cars");
+            }
+            model.ImageUrl = path;
+        }
+
+        model.PriceNumeric = ParsePriceNumeric(model.Price);
 
         if (model.Id == 0)
         {
@@ -137,6 +190,7 @@ public class AdminController : Controller
                 existing.Name = model.Name;
                 existing.Brand = model.Brand;
                 existing.Price = model.Price;
+                existing.PriceNumeric = model.PriceNumeric;
                 if (!string.IsNullOrEmpty(model.ImageUrl)) existing.ImageUrl = model.ImageUrl;
                 existing.Year = model.Year;
                 existing.Engine = model.Engine;
@@ -174,6 +228,15 @@ public class AdminController : Controller
         var c = _db.Cars.Find(id);
         if (c != null)
         {
+            bool hasUnits = _db.VehicleUnits.Any(v => v.CarId == id);
+            bool hasActiveDeposit = _db.CarDepositBookings.Any(d => d.CarId == id && d.PaymentStatus != "Đã hủy" && d.PaymentStatus != "Đã hoàn cọc");
+            if (hasUnits || hasActiveDeposit)
+            {
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Không thể xóa xe";
+                TempData["ToastMsg"] = $"Xe {c.Name} đang có xe vật lý (VIN) trong kho hoặc đơn đặt cọc đang mở!";
+                return RedirectToAction("Cars");
+            }
             _db.Cars.Remove(c);
             _db.SaveChanges();
             TempData["ToastType"] = "info";
@@ -196,6 +259,13 @@ public class AdminController : Controller
         if (excelFile is { Length: > 0 })
         {
             var accs = _excel.ParseAccessoriesSmart(excelFile.OpenReadStream());
+            if (!accs.Any())
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "File Excel không hợp lệ";
+                TempData["ToastMsg"] = "Không thể đọc dữ liệu phụ kiện từ file Excel!";
+                return RedirectToAction("Accessories");
+            }
             _db.Accessories.AddRange(accs);
             _db.SaveChanges();
             TempData["ToastType"] = "success";
@@ -213,8 +283,18 @@ public class AdminController : Controller
             return RedirectToAction("Accessories");
         }
 
-        var path = await _img.SaveAsync(imageFile);
-        if (path != null) model.ImageUrl = path;
+        if (imageFile is { Length: > 0 })
+        {
+            var path = await _img.SaveAsync(imageFile);
+            if (path == null)
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "File ảnh không hợp lệ";
+                TempData["ToastMsg"] = "Chỉ chấp nhận ảnh JPG, PNG, WEBP, GIF dung lượng tối đa 10MB!";
+                return RedirectToAction("Accessories");
+            }
+            model.ImageUrl = path;
+        }
 
         if (model.Id == 0)
         {
@@ -439,15 +519,36 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public IActionResult UpdateAccount(string name, string phone, string email, string? oldPass, string? newPass)
+    public async Task<IActionResult> UpdateAccount(string name, string phone, string email, string? oldPass, string? newPass)
     {
         var userEmail = User.Identity?.Name;
         var admin = _db.Users.FirstOrDefault(u => u.Email == userEmail);
         if (admin == null) return NotFound();
 
-        admin.Name = name;
-        admin.Phone = phone;
-        admin.Email = email;
+        var cleanName = (name ?? "").Trim();
+        var cleanEmail = (email ?? "").Trim().ToLower();
+        var cleanPhone = (phone ?? "").Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+
+        if (cleanName.Length < 2 || string.IsNullOrWhiteSpace(cleanEmail) || !cleanEmail.Contains('@'))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thông tin không hợp lệ";
+            TempData["ToastMsg"] = "Họ tên và Email Admin không được để trống hoặc sai định dạng.";
+            return RedirectToAction("Account");
+        }
+
+        if (_db.Users.Any(u => u.Email.ToLower() == cleanEmail && u.Id != admin.Id))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Email đã tồn tại";
+            TempData["ToastMsg"] = "Email mới đã được tài khoản khác sử dụng!";
+            return RedirectToAction("Account");
+        }
+
+        bool emailChanged = !string.Equals(admin.Email, cleanEmail, StringComparison.OrdinalIgnoreCase);
+        admin.Name = cleanName;
+        admin.Phone = cleanPhone;
+        admin.Email = cleanEmail;
 
         if (!string.IsNullOrEmpty(newPass))
         {
@@ -462,6 +563,11 @@ public class AdminController : Controller
         }
 
         _db.SaveChanges();
+        if (emailChanged)
+        {
+            await _auth.SignInAsync(admin, true);
+        }
+
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Thành công!";
         TempData["ToastMsg"] = "Thông tin tài khoản Admin đã được cập nhật.";
@@ -495,10 +601,12 @@ public class AdminController : Controller
         var adminEmail = User.Identity?.Name;
         var adminUser = _db.Users.FirstOrDefault(u => u.Email == adminEmail);
 
+        model.Content = SanitizeHtmlContent(model.Content);
+
         if (model.Id == 0)
         {
             model.AuthorId = adminUser?.Id;
-            model.CreatedAt = DateTime.UtcNow;
+            model.CreatedAt = DateTime.Now;
             model.Views = 0;
             if (string.IsNullOrWhiteSpace(model.Category)) model.Category = "Tin tức";
             _db.News.Add(model);
@@ -514,7 +622,7 @@ public class AdminController : Controller
                 existing.Summary = model.Summary;
                 existing.Content = model.Content;
                 if (!string.IsNullOrEmpty(model.ImageUrl)) existing.ImageUrl = model.ImageUrl;
-                existing.UpdatedAt = DateTime.UtcNow;
+                existing.UpdatedAt = DateTime.Now;
             }
             TempData["ToastMsg"] = "Cập nhật bản tin thành công!";
         }
@@ -696,6 +804,59 @@ public class AdminController : Controller
         return RedirectToAction("Deposits");
     }
 
+    [HttpPost]
+    public async Task<IActionResult> UpdatePurchaseProcedure(int id, int purchaseStep, string? assignedVin, string? licensePlateAssigned, DateTime? deliveryDate)
+    {
+        var dep = _db.CarDepositBookings.Find(id);
+        if (dep != null)
+        {
+            dep.PurchaseStep = Math.Clamp(purchaseStep, 1, 5);
+            if (!string.IsNullOrWhiteSpace(assignedVin))
+            {
+                dep.AssignedVin = assignedVin.Trim().ToUpper();
+                var unit = _db.VehicleUnits.FirstOrDefault(v => v.VinNumber == dep.AssignedVin);
+                if (unit != null)
+                {
+                    unit.CarDepositBookingId = dep.Id;
+                    unit.Status = dep.PurchaseStep == 5 ? "Đã bán" : "Đã giữ chỗ";
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(licensePlateAssigned))
+                dep.LicensePlateAssigned = licensePlateAssigned.Trim().ToUpper();
+            if (deliveryDate.HasValue)
+                dep.DeliveryDate = deliveryDate.Value;
+            if (dep.PurchaseStep >= 4)
+                dep.RemainingPaid = true;
+
+            if (dep.UserId.HasValue)
+            {
+                var stepName = dep.PurchaseStep switch
+                {
+                    1 => "Bước 1: Đặt cọc giữ VIN",
+                    2 => "Bước 2: Hồ sơ pháp lý & Ký hợp đồng",
+                    3 => "Bước 3: Thanh toán đợt 2 / Giải ngân",
+                    4 => $"Bước 4: Đăng ký biển số ({dep.LicensePlateAssigned ?? "Đang xử lý"})",
+                    5 => "Bước 5: Kiểm tra PDI & Bàn giao xe",
+                    _ => "Đang xử lý"
+                };
+                _db.Notifications.Add(new Notification
+                {
+                    UserId = dep.UserId,
+                    Title = $"Cập nhật thủ tục mua xe #{dep.DepositCode}",
+                    Content = $"Hồ sơ mua xe {dep.CarName} đã chuyển sang {stepName}.",
+                    Date = DateTime.Now
+                });
+            }
+            _db.SaveChanges();
+            await _notify.SendSmsOrZaloZnsAsync(dep.PhoneNumber, "Cập nhật tiến độ mua xe",
+                $"Hồ sơ mua xe {dep.CarName} (#{dep.DepositCode}) đã chuyển sang Bước {dep.PurchaseStep}/5.");
+            TempData["ToastType"] = "success";
+            TempData["ToastTitle"] = "Đã cập nhật thủ tục";
+            TempData["ToastMsg"] = $"Hồ sơ #{dep.DepositCode} → Bước {dep.PurchaseStep}/5.";
+        }
+        return RedirectToAction("Deposits");
+    }
+
     // ============================================================
     // QUẢN LÝ ĐƠN HÀNG & XUẤT BÁO CÁO EXCEL (CLOSEDXML)
     // ============================================================
@@ -731,7 +892,11 @@ public class AdminController : Controller
                     if (it.AccessoryId.HasValue)
                     {
                         var acc = _db.Accessories.Find(it.AccessoryId.Value);
-                        if (acc != null) acc.Stock += it.Qty;
+                        if (acc != null)
+                        {
+                            acc.Stock += it.Qty;
+                            acc.Status = acc.Stock == 0 ? "Tạm hết hàng" : (acc.Stock < 8 ? "Đặt trước" : "Còn hàng");
+                        }
                     }
                 }
             }
@@ -773,12 +938,12 @@ public class AdminController : Controller
         int row = 2;
         foreach (var o in orders)
         {
-            ws.Cell(row, 1).Value = o.OrderCode;
-            ws.Cell(row, 2).Value = o.RecipientName;
-            ws.Cell(row, 3).Value = o.RecipientPhone;
-            ws.Cell(row, 4).Value = $"{o.Address}, {o.District}, {o.Province}";
-            ws.Cell(row, 5).Value = o.Payment;
-            ws.Cell(row, 6).Value = o.Status;
+            ws.Cell(row, 1).Value = SanitizeExcelCell(o.OrderCode);
+            ws.Cell(row, 2).Value = SanitizeExcelCell(o.RecipientName);
+            ws.Cell(row, 3).Value = SanitizeExcelCell(o.RecipientPhone);
+            ws.Cell(row, 4).Value = SanitizeExcelCell($"{o.Address}, {o.District}, {o.Province}");
+            ws.Cell(row, 5).Value = SanitizeExcelCell(o.Payment);
+            ws.Cell(row, 6).Value = SanitizeExcelCell(o.Status);
             ws.Cell(row, 7).Value = o.Total;
             ws.Cell(row, 8).Value = o.CreatedAt.ToString("dd/MM/yyyy HH:mm");
             row++;
@@ -808,13 +973,13 @@ public class AdminController : Controller
         int row = 2;
         foreach (var d in deposits)
         {
-            ws.Cell(row, 1).Value = d.DepositCode;
-            ws.Cell(row, 2).Value = d.CustomerName;
-            ws.Cell(row, 3).Value = d.PhoneNumber;
-            ws.Cell(row, 4).Value = d.CarName;
-            ws.Cell(row, 5).Value = d.CarColor ?? "";
+            ws.Cell(row, 1).Value = SanitizeExcelCell(d.DepositCode);
+            ws.Cell(row, 2).Value = SanitizeExcelCell(d.CustomerName);
+            ws.Cell(row, 3).Value = SanitizeExcelCell(d.PhoneNumber);
+            ws.Cell(row, 4).Value = SanitizeExcelCell(d.CarName);
+            ws.Cell(row, 5).Value = SanitizeExcelCell(d.CarColor ?? "");
             ws.Cell(row, 6).Value = d.DepositAmount;
-            ws.Cell(row, 7).Value = d.PaymentStatus;
+            ws.Cell(row, 7).Value = SanitizeExcelCell(d.PaymentStatus);
             ws.Cell(row, 8).Value = d.CreatedAt.ToString("dd/MM/yyyy HH:mm");
             row++;
         }
@@ -943,7 +1108,7 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateTradeInStatus(int id, string status, decimal? estimatedPrice, string? adminNote)
+    public async Task<IActionResult> UpdateTradeInStatus(int id, string status, decimal? estimatedPrice, string? adminNote, string? inspectionScore = null)
     {
         var tradeIn = _db.TradeInValuations.Find(id);
         if (tradeIn != null)
@@ -961,6 +1126,7 @@ public class AdminController : Controller
                 tradeIn.EstimatedPrice = estimatedPrice.Value;
             }
             if (adminNote != null) tradeIn.AdminNote = adminNote;
+            if (inspectionScore != null) tradeIn.InspectionScore = inspectionScore;
             if (tradeIn.UserId.HasValue)
             {
                 var priceText = tradeIn.EstimatedPrice.HasValue && tradeIn.EstimatedPrice.Value > 0
@@ -1061,6 +1227,13 @@ public class AdminController : Controller
             TempData["ToastMsg"] = "Biển số xe và hạng mục thực hiện không được để trống!";
             return RedirectToAction("ServiceHistory");
         }
+        if (model.MileageKm < 0 || model.TotalCost < 0)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Dữ liệu không hợp lệ";
+            TempData["ToastMsg"] = "Số ODO (Km) và Tổng chi phí không được là số âm!";
+            return RedirectToAction("ServiceHistory");
+        }
 
         model.LicensePlate = model.LicensePlate.Trim().ToUpper();
         model.VinNumber = model.VinNumber?.Trim().ToUpper();
@@ -1103,6 +1276,8 @@ public class AdminController : Controller
             return Json(new { ok = false });
 
         var items = _excel.ParseCarsSmart(excelFile.OpenReadStream());
+        if (!items.Any())
+            return Json(new { ok = false, message = "File Excel không hợp lệ hoặc không có dữ liệu." });
         return Json(new { ok = true, items });
     }
 
@@ -1113,6 +1288,8 @@ public class AdminController : Controller
             return Json(new { ok = false });
 
         var items = _excel.ParseAccessoriesSmart(excelFile.OpenReadStream());
+        if (!items.Any())
+            return Json(new { ok = false, message = "File Excel không hợp lệ hoặc không có dữ liệu." });
         return Json(new { ok = true, items });
     }
 
@@ -1143,7 +1320,9 @@ public class AdminController : Controller
     public IActionResult GetChatSessions()
     {
         var allMsgs = _db.ChatMessages.AsNoTracking()
+            .Where(m => m.SessionId.StartsWith("staff_user_"))
             .OrderByDescending(m => m.Time)
+            .Take(500)
             .ToList();
 
         var users = _db.Users.AsNoTracking().ToDictionary(u => u.Id, u => u);
@@ -1193,6 +1372,10 @@ public class AdminController : Controller
         if (string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(text))
             return BadRequest(new { ok = false });
 
+        var cleanText = text.Trim();
+        if (cleanText.Length > 1000)
+            return BadRequest(new { ok = false, message = "Tin nhắn tối đa 1000 ký tự." });
+
         var existingUserId = _db.ChatMessages
             .Where(m => m.SessionId == sessionId && m.UserId.HasValue)
             .Select(m => m.UserId)
@@ -1230,6 +1413,13 @@ public class AdminController : Controller
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Thiếu thông tin";
             TempData["ToastMsg"] = "Tên và Địa chỉ đại lý không được để trống!";
+            return RedirectToAction("Dealers");
+        }
+        if (model.Latitude < -90 || model.Latitude > 90 || model.Longitude < -180 || model.Longitude > 180)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Tọa độ không hợp lệ";
+            TempData["ToastMsg"] = "Vĩ độ phải từ -90 đến 90 và Kinh độ phải từ -180 đến 180!";
             return RedirectToAction("Dealers");
         }
 
@@ -1329,6 +1519,13 @@ public class AdminController : Controller
         }
         else
         {
+            if (_db.VehicleUnits.Any(v => v.VinNumber == model.VinNumber && v.Id != model.Id))
+            {
+                TempData["ToastType"] = "error";
+                TempData["ToastTitle"] = "Trùng số VIN";
+                TempData["ToastMsg"] = $"Số VIN {model.VinNumber} đã thuộc về một xe khác trong kho!";
+                return RedirectToAction("VehicleUnits");
+            }
             var existing = _db.VehicleUnits.Find(model.Id);
             if (existing != null)
             {

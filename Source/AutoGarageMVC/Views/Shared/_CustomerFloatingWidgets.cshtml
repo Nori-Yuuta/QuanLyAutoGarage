@@ -55,8 +55,8 @@
         </svg>
       </div>
       <div>
-        <h4 style="margin:0;font-size:14px;color:#fff;font-weight:700">Trợ Lý Ảo AutoGarage AI</h4>
-        <small style="color:#2ecc71;display:flex;align-items:center;gap:4px;font-size:11px">
+        <h4 id="chat-header-title" style="margin:0;font-size:14px;color:#fff;font-weight:700">Trợ Lý Ảo AutoGarage AI</h4>
+        <small id="chat-header-sub" style="color:#2ecc71;display:flex;align-items:center;gap:4px;font-size:11px">
           <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#2ecc71"></span>
           Phản hồi tức thì 24/7
         </small>
@@ -458,13 +458,28 @@
   const isUserAuthenticated = @(isAuthenticated ? "true" : "false");
 
   function setChatMode(mode) {
+    if (chatMode !== mode) {
+      lastMessageCount = -1;
+      const list = document.getElementById('messages-list');
+      if (list) list.innerHTML = '';
+    }
     chatMode = mode;
     const aiBtn = document.getElementById('tab-mode-ai');
     const adminBtn = document.getElementById('tab-mode-admin');
     const input = document.getElementById('chat-input-text');
     const greeting = document.getElementById('chat-greeting-box');
+    const titleEl = document.getElementById('chat-header-title');
+    const subEl = document.getElementById('chat-header-sub');
     if (aiBtn) aiBtn.classList.toggle('active', mode === 'ai');
     if (adminBtn) adminBtn.classList.toggle('active', mode === 'admin');
+    if (titleEl) {
+      titleEl.textContent = mode === 'admin' ? 'Tư Vấn Viên AutoGarage' : 'Trợ Lý Ảo AutoGarage AI';
+    }
+    if (subEl) {
+      subEl.innerHTML = mode === 'admin'
+        ? '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#38bdf8"></span> Kết nối trực tiếp nhân viên'
+        : '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#2ecc71"></span> Phản hồi tức thì 24/7';
+    }
     if (input) {
       input.placeholder = mode === 'admin'
         ? 'Nhắn tin trực tiếp tới Quản trị viên...'
@@ -472,8 +487,11 @@
     }
     if (greeting) {
       greeting.innerHTML = mode === 'admin'
-        ? 'Bạn đang ở chế độ <strong>Nhắn tin trực tiếp với Quản trị viên</strong>. Tin nhắn sẽ được gửi thẳng tới hộp thư tư vấn viên Showroom!'
+        ? 'Bạn đang ở kênh <strong>Nhắn tin trực tiếp với Nhân viên / Quản trị viên</strong>. Lịch sử tại đây tách biệt hoàn toàn với Chatbot AI.'
         : 'Xin chào <strong>@currentUser</strong>! Em là <strong>Trợ lý AI của AutoGarage</strong>. Em có thể tư vấn giá xe, thông số kỹ thuật, phụ kiện chính hãng, đặt lịch bảo dưỡng hoặc báo giá flash sale ngay cho mình.';
+    }
+    if (isUserAuthenticated && isChatOpen) {
+      loadChatMessages();
     }
   }
 
@@ -487,12 +505,11 @@
 
   function clearLocalChat() {
     if (!isUserAuthenticated) return;
-    if (confirm('Làm mới giao diện trò chuyện?')) {
-      lastMessageCount = 0;
-      const list = document.getElementById('messages-list');
-      if (list) list.innerHTML = '';
-      loadChatMessages();
-    }
+    lastMessageCount = -1;
+    const list = document.getElementById('messages-list');
+    if (list) list.innerHTML = '';
+    loadChatMessages();
+    if (window.Toast) Toast.info('Đã làm mới', 'Hội thoại đã được đồng bộ lại.');
   }
 
   function toggleCustomerChat() {
@@ -534,10 +551,12 @@
 
   async function loadChatMessages() {
     if (!isUserAuthenticated) return;
+    const reqMode = chatMode;
     try {
-      const res = await fetch('/Chat/GetMessages');
+      const res = await fetch('/Chat/GetMessages?mode=' + encodeURIComponent(reqMode), { cache: 'no-store' });
       if (res.status === 401) return;
       if (!res.ok) return;
+      if (reqMode !== chatMode) return;
       const data = await res.json();
       const list = document.getElementById('messages-list');
       if (!list) return;
@@ -630,6 +649,14 @@
       console.error('Lỗi gửi tin nhắn tới AI:', err);
       const typingEl = document.getElementById('ai-typing-indicator');
       if (typingEl) typingEl.remove();
+      const errBubble = document.createElement('div');
+      errBubble.className = 'chat-bubble-msg admin-reply';
+      errBubble.style.borderColor = '#fecaca';
+      errBubble.style.background = '#fef2f2';
+      errBubble.style.color = '#991b1b';
+      errBubble.innerHTML = `<div class="chat-bubble-sender"><span>Hệ thống</span></div><div class="chat-bubble-text">Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại!</div><div class="chat-bubble-time">${formatCurrentTime()}</div>`;
+      list.appendChild(errBubble);
+      if (container) container.scrollTop = container.scrollHeight;
     }
   }
 

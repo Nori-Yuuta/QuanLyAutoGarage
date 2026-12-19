@@ -187,6 +187,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxOZXdzRGV0YWlsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/sukap/OneDrive/Documents/Website_garage_auto_MVC/AutoGarageMVC/Views/Home/NotFound.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxOb3RGb3VuZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/sukap/OneDrive/Documents/Website_garage_auto_MVC/AutoGarageMVC/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -201,6 +205,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/sukap/OneDrive/Documents/Website_garage_auto_MVC/AutoGarageMVC/Views/Profile/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/sukap/OneDrive/Documents/Website_garage_auto_MVC/AutoGarageMVC/Views/Purchase/Track.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHVyY2hhc2VcVHJhY2suY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/sukap/OneDrive/Documents/Website_garage_auto_MVC/AutoGarageMVC/Views/Services/Appointment.cshtml]

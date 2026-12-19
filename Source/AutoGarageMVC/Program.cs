@@ -5,7 +5,11 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddMemoryCache();
+builder.Services.AddControllersWithViews(opt =>
+{
+    opt.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+});
 
 builder.Services.AddDbContext<AutoGarageDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("Default"), sql =>
@@ -304,6 +308,7 @@ try
         "IF COL_LENGTH('Cars', 'GroundClearance') IS NULL EXEC(N'ALTER TABLE Cars ADD GroundClearance NVARCHAR(100) NULL')",
         "IF COL_LENGTH('Cars', 'FuelConsumption') IS NULL EXEC(N'ALTER TABLE Cars ADD FuelConsumption NVARCHAR(150) NULL')",
         "IF COL_LENGTH('Cars', 'SafetyFeatures') IS NULL EXEC(N'ALTER TABLE Cars ADD SafetyFeatures NVARCHAR(MAX) NULL')",
+        "IF COL_LENGTH('Cars', 'PriceNumeric') IS NULL EXEC(N'ALTER TABLE Cars ADD PriceNumeric DECIMAL(18,2) NOT NULL CONSTRAINT DF_Cars_PriceNumeric DEFAULT 0')",
         "IF COL_LENGTH('Accessories', 'Stock') IS NULL EXEC(N'ALTER TABLE Accessories ADD Stock INT NOT NULL CONSTRAINT DF_Accessories_Stock DEFAULT 20')",
         "IF COL_LENGTH('Accessories', 'Status') IS NULL EXEC(N'ALTER TABLE Accessories ADD Status NVARCHAR(100) NOT NULL CONSTRAINT DF_Accessories_Status DEFAULT N''Còn hàng''')",
         "IF COL_LENGTH('Accessories', 'Brand') IS NULL EXEC(N'ALTER TABLE Accessories ADD Brand NVARCHAR(150) NULL')",
@@ -328,7 +333,27 @@ try
         "IF COL_LENGTH('ServiceHistoryRecords', 'UserId') IS NULL EXEC(N'ALTER TABLE ServiceHistoryRecords ADD UserId INT NULL; ALTER TABLE ServiceHistoryRecords ADD CONSTRAINT FK_ServiceHistoryRecords_Users FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE NO ACTION;')",
         "IF COL_LENGTH('ServiceHistoryRecords', 'ServiceAppointmentId') IS NULL EXEC(N'ALTER TABLE ServiceHistoryRecords ADD ServiceAppointmentId INT NULL; ALTER TABLE ServiceHistoryRecords ADD CONSTRAINT FK_ServiceHistoryRecords_ServiceAppointments FOREIGN KEY (ServiceAppointmentId) REFERENCES ServiceAppointments(Id) ON DELETE SET NULL;')",
         "IF COL_LENGTH('CustomerLeads', 'UserId') IS NULL EXEC(N'ALTER TABLE CustomerLeads ADD UserId INT NULL; ALTER TABLE CustomerLeads ADD CONSTRAINT FK_CustomerLeads_Users FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE SET NULL;')",
-        "IF COL_LENGTH('CustomerLeads', 'CarId') IS NULL EXEC(N'ALTER TABLE CustomerLeads ADD CarId INT NULL; ALTER TABLE CustomerLeads ADD CONSTRAINT FK_CustomerLeads_Cars FOREIGN KEY (CarId) REFERENCES Cars(Id) ON DELETE SET NULL;')"
+        "IF COL_LENGTH('CustomerLeads', 'CarId') IS NULL EXEC(N'ALTER TABLE CustomerLeads ADD CarId INT NULL; ALTER TABLE CustomerLeads ADD CONSTRAINT FK_CustomerLeads_Cars FOREIGN KEY (CarId) REFERENCES Cars(Id) ON DELETE SET NULL;')",
+        "IF COL_LENGTH('CarDepositBookings', 'PurchaseStep') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD PurchaseStep INT NOT NULL CONSTRAINT DF_Dep_Step DEFAULT 1')",
+        "IF COL_LENGTH('CarDepositBookings', 'PaymentType') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD PaymentType NVARCHAR(100) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'OwnerIdCard') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD OwnerIdCard NVARCHAR(50) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'IdCardFrontUrl') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD IdCardFrontUrl NVARCHAR(MAX) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'IdCardBackUrl') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD IdCardBackUrl NVARCHAR(MAX) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'BankName') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD BankName NVARCHAR(150) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'LoanPercent') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD LoanPercent INT NOT NULL CONSTRAINT DF_Dep_LoanPct DEFAULT 70')",
+        "IF COL_LENGTH('CarDepositBookings', 'LoanMonths') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD LoanMonths INT NOT NULL CONSTRAINT DF_Dep_LoanMos DEFAULT 60')",
+        "IF COL_LENGTH('CarDepositBookings', 'OwnerAddress') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD OwnerAddress NVARCHAR(300) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'RegistrationProvince') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD RegistrationProvince NVARCHAR(100) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'AssignedVin') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD AssignedVin NVARCHAR(60) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'LicensePlateAssigned') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD LicensePlateAssigned NVARCHAR(40) NULL')",
+        "IF COL_LENGTH('CarDepositBookings', 'RemainingAmount') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD RemainingAmount DECIMAL(18,2) NOT NULL CONSTRAINT DF_Dep_Rem DEFAULT 0')",
+        "IF COL_LENGTH('CarDepositBookings', 'RemainingPaid') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD RemainingPaid BIT NOT NULL CONSTRAINT DF_Dep_RemPaid DEFAULT 0')",
+        "IF COL_LENGTH('CarDepositBookings', 'TradeInDeduction') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD TradeInDeduction DECIMAL(18,2) NOT NULL CONSTRAINT DF_Dep_Trade DEFAULT 0')",
+        "IF COL_LENGTH('CarDepositBookings', 'DeliveryDate') IS NULL EXEC(N'ALTER TABLE CarDepositBookings ADD DeliveryDate DATETIME2 NULL')",
+        "IF COL_LENGTH('TradeInValuations', 'InspectionDate') IS NULL EXEC(N'ALTER TABLE TradeInValuations ADD InspectionDate DATETIME2 NULL')",
+        "IF COL_LENGTH('TradeInValuations', 'InspectionLocation') IS NULL EXEC(N'ALTER TABLE TradeInValuations ADD InspectionLocation NVARCHAR(150) NULL')",
+        "IF COL_LENGTH('TradeInValuations', 'InspectionScore') IS NULL EXEC(N'ALTER TABLE TradeInValuations ADD InspectionScore NVARCHAR(300) NULL')",
+        "IF COL_LENGTH('TradeInValuations', 'CustomerDecision') IS NULL EXEC(N'ALTER TABLE TradeInValuations ADD CustomerDecision NVARCHAR(100) NULL')"
     };
     foreach (var sql in alterColumns) ExecSql(sql);
 
@@ -391,6 +416,15 @@ try
     }
 
     bool imgMigrated = false;
+    foreach (var c in db.Cars.Where(x => x.PriceNumeric == 0 && x.Price != "").ToList())
+    {
+        var digits = new string(c.Price.Where(char.IsDigit).ToArray());
+        if (decimal.TryParse(digits, out var pn) && pn > 0)
+        {
+            c.PriceNumeric = pn;
+            imgMigrated = true;
+        }
+    }
     foreach (var c in db.Cars.Where(x => x.ImageUrl != null && x.ImageUrl.StartsWith("/uploads/")).ToList())
     {
         var dataUri = ToDataUriIfLocal(c.ImageUrl);
@@ -419,6 +453,23 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    ctx.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
+    ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    ctx.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self' https: data: blob:; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' https://fonts.gstatic.com data:; " +
+        "img-src 'self' https: data: blob:; " +
+        "frame-src 'self' https://maps.google.com https://www.google.com;";
+    await next();
+});
+
+app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");
 
 app.UseHttpsRedirection();
 app.UseResponseCompression();

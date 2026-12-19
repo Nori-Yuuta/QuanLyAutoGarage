@@ -61,10 +61,15 @@ public class HomeController : Controller
             return NotFound();
         }
 
-        // Tăng lượt xem nguyên tử theo mỗi lượt truy cập
-        _db.News.Where(n => n.Id == id)
-            .ExecuteUpdate(s => s.SetProperty(n => n.Views, n => n.Views + 1));
-        news.Views += 1;
+        // Tăng lượt xem nguyên tử (tối đa 1 lần / phiên cho mỗi bài viết để tránh F5 bơm view ảo)
+        var viewKey = $"viewed_news_{id}";
+        if (HttpContext.Session.GetString(viewKey) != "1")
+        {
+            _db.News.Where(n => n.Id == id)
+                .ExecuteUpdate(s => s.SetProperty(n => n.Views, n => n.Views + 1));
+            news.Views += 1;
+            HttpContext.Session.SetString(viewKey, "1");
+        }
 
         ViewBag.Title = news.Title;
         ViewBag.RelatedNews = _db.News
@@ -100,6 +105,13 @@ public class HomeController : Controller
     public IActionResult Privacy()
     {
         return View();
+    }
+
+    public IActionResult StatusCode(int code)
+    {
+        ViewBag.StatusCode = code;
+        Response.StatusCode = code;
+        return View("NotFound");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

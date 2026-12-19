@@ -70,6 +70,18 @@ public class ProductController : Controller
         var acc = _db.Accessories.Find(id);
         if (acc == null) return NotFound();
 
+        int reqQty = Math.Max(1, qty);
+        var existingQty = _cart.Get().FirstOrDefault(x => x.Id == acc.Id)?.Qty ?? 0;
+        if (acc.Stock <= 0 || existingQty + reqQty > acc.Stock)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Không đủ tồn kho";
+            TempData["ToastMsg"] = acc.Stock <= 0
+                ? $"Phụ kiện {acc.Name} hiện đã tạm hết hàng."
+                : $"Phụ kiện {acc.Name} chỉ còn {acc.Stock} sản phẩm trong kho!";
+            return RedirectToAction("Detail", new { type = "acc", id });
+        }
+
         var cleanPrice = System.Text.RegularExpressions.Regex.Replace(acc.Price, @"[^\d]", "");
         decimal price = decimal.TryParse(cleanPrice, out var p) ? p : 0;
 
@@ -79,7 +91,7 @@ public class ProductController : Controller
             price,
             acc.ImageUrl,
             acc.Category,
-            Math.Max(1, qty)
+            reqQty
         ));
 
         TempData["ToastType"] = "cart";
@@ -114,6 +126,14 @@ public class ProductController : Controller
     [HttpPost]
     public IActionResult AddReview(string itemType, int itemId, int rating, string comment, string? reviewerName)
     {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Yêu cầu đăng nhập";
+            TempData["ToastMsg"] = "Vui lòng đăng nhập để gửi đánh giá sản phẩm!";
+            return RedirectToAction("Login", "Auth", new { returnUrl = $"/Product/Detail?type={itemType}&id={itemId}" });
+        }
+
         if (string.IsNullOrWhiteSpace(comment))
         {
             TempData["ToastType"] = "warning";
@@ -122,24 +142,25 @@ public class ProductController : Controller
             return RedirectToAction("Detail", new { type = itemType, id = itemId });
         }
 
-        int? userId = null;
-        string finalName = string.IsNullOrWhiteSpace(reviewerName) ? "Khách hàng AutoGarage" : reviewerName.Trim();
-        if (User.Identity?.IsAuthenticated == true)
+        var email = User.Identity.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null) return RedirectToAction("Login", "Auth");
+
+        var normType = itemType == "acc" ? "acc" : "car";
+        var oneMinAgo = DateTime.Now.AddSeconds(-60);
+        if (_db.ProductReviews.Any(r => r.UserId == user.Id && r.ItemType == normType && r.ItemId == itemId && r.CreatedAt >= oneMinAgo))
         {
-            var email = User.Identity.Name;
-            var user = _db.Users.FirstOrDefault(u => u.Email == email);
-            if (user != null)
-            {
-                userId = user.Id;
-                finalName = user.Name;
-            }
+            TempData["ToastType"] = "warning";
+            TempData["ToastTitle"] = "Thao tác quá nhanh";
+            TempData["ToastMsg"] = "Vui lòng chờ 1 phút trước khi gửi thêm đánh giá cho sản phẩm này.";
+            return RedirectToAction("Detail", new { type = normType, id = itemId });
         }
 
         _db.ProductReviews.Add(new ProductReview
         {
-            UserId = userId,
-            ReviewerName = finalName,
-            ItemType = itemType == "acc" ? "acc" : "car",
+            UserId = user.Id,
+            ReviewerName = user.Name,
+            ItemType = normType,
             ItemId = itemId,
             Rating = Math.Clamp(rating, 1, 5),
             Comment = comment.Trim(),

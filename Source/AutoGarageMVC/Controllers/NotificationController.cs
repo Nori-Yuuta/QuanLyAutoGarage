@@ -49,6 +49,7 @@ public class NotificationController : Controller
         });
     }
 
+    [IgnoreAntiforgeryToken]
     [HttpPost]
     public IActionResult DeleteForCustomer(int id)
     {

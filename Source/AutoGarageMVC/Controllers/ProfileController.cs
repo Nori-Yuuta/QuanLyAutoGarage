@@ -130,8 +130,18 @@ public class ProfileController : Controller
         var user = _db.Users.FirstOrDefault(u => u.Email == email);
         if (user == null) return RedirectToAction("Login", "Auth");
 
-        user.Name = vm.Name;
-        user.Phone = vm.Phone;
+        var cleanName = vm.Name?.Trim() ?? "";
+        var cleanPhone = vm.Phone?.Trim().Replace(" ", "").Replace(".", "").Replace("-", "") ?? "";
+        if (!ModelState.IsValid || cleanName.Length < 2 || !System.Text.RegularExpressions.Regex.IsMatch(cleanPhone, @"^0[35789][0-9]{8}$"))
+        {
+            TempData["ToastType"] = "error";
+            TempData["ToastTitle"] = "Thông tin không hợp lệ";
+            TempData["ToastMsg"] = "Vui lòng nhập Họ tên (tối thiểu 2 ký tự) và Số điện thoại di động VN 10 số hợp lệ!";
+            return RedirectToAction("Index");
+        }
+
+        user.Name = cleanName;
+        user.Phone = cleanPhone;
         _db.SaveChanges();
 
         TempData["ToastType"] = "success";
@@ -195,6 +205,15 @@ public class ProfileController : Controller
         if (deposit.PaymentStatus == "Chờ thanh toán")
         {
             deposit.PaymentStatus = "Đã hủy";
+            if (deposit.CarId.HasValue)
+            {
+                var car = _db.Cars.Find(deposit.CarId.Value);
+                if (car != null)
+                {
+                    car.Stock += 1;
+                    car.Status = car.Stock == 0 ? "Tạm hết hàng" : (car.Stock < 3 ? "Đặt trước" : "Sẵn sàng giao");
+                }
+            }
             TempData["ToastMsg"] = $"Đã hủy đơn đặt cọc {deposit.DepositCode}.";
         }
         else if (deposit.PaymentStatus == "Đã thanh toán" || deposit.PaymentStatus == "Đã xác nhận giữ xe")
@@ -256,7 +275,11 @@ public class ProfileController : Controller
                 if (it.AccessoryId.HasValue)
                 {
                     var acc = _db.Accessories.Find(it.AccessoryId.Value);
-                    if (acc != null) acc.Stock += it.Qty;
+                    if (acc != null)
+                    {
+                        acc.Stock += it.Qty;
+                        acc.Status = acc.Stock == 0 ? "Tạm hết hàng" : (acc.Stock < 8 ? "Đặt trước" : "Còn hàng");
+                    }
                 }
             }
             _db.SaveChanges();
@@ -272,6 +295,36 @@ public class ProfileController : Controller
         }
 
         return RedirectToAction("Index", new { tab = "orders" });
+    }
+
+    [HttpPost]
+    public IActionResult RespondTradeIn(int id, string decision)
+    {
+        var email = User.Identity?.Name;
+        var user = _db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null) return RedirectToAction("Login", "Auth");
+
+        var ti = _db.TradeInValuations.FirstOrDefault(t => t.Id == id && (t.UserId == user.Id || t.Email == email || t.PhoneNumber == user.Phone));
+        if (ti == null) return NotFound();
+
+        if (decision == "Đồng ý bán")
+        {
+            ti.CustomerDecision = "Đồng ý bán";
+            ti.Status = "Đã chốt thu xe";
+            TempData["ToastType"] = "success";
+            TempData["ToastTitle"] = "Đã chốt bán xe cũ!";
+            TempData["ToastMsg"] = $"Bạn đã đồng ý bán xe {ti.CurrentBrand} {ti.CurrentModel} với giá {ti.EstimatedPrice?.ToString("N0")} ₫. Giá trị này sẽ tự động bù trừ nếu bạn đặt mua xe mới!";
+        }
+        else
+        {
+            ti.CustomerDecision = "Từ chối giá";
+            ti.Status = "Khách từ chối giá";
+            TempData["ToastType"] = "info";
+            TempData["ToastTitle"] = "Đã ghi nhận phản hồi";
+            TempData["ToastMsg"] = "Bạn đã từ chối mức giá đề xuất. Cố vấn thu mua sẽ liên hệ thương lượng lại nếu bạn có nhu cầu.";
+        }
+        _db.SaveChanges();
+        return RedirectToAction("Index", new { tab = "tradeins" });
     }
 
     [HttpPost]

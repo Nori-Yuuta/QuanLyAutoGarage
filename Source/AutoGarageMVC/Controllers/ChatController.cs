@@ -14,7 +14,7 @@ public class ChatController : Controller
     }
 
     [HttpGet]
-    public IActionResult GetMessages(string? sessionId)
+    public IActionResult GetMessages(string? mode = "ai")
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -28,10 +28,21 @@ public class ChatController : Controller
             return StatusCode(401, new { message = "Không tìm thấy thông tin tài khoản." });
         }
 
-        var userSessionId = "user_" + user.Id;
+        bool isAdminMode = string.Equals(mode, "admin", StringComparison.OrdinalIgnoreCase);
+        var targetSessionId = (isAdminMode ? "staff_user_" : "ai_user_") + user.Id;
+        var legacySessionId = "user_" + user.Id;
 
-        var messages = _db.ChatMessages
-            .Where(m => m.SessionId == userSessionId || m.UserId == user.Id)
+        var query = _db.ChatMessages.AsQueryable();
+        if (isAdminMode)
+        {
+            query = query.Where(m => m.SessionId == targetSessionId);
+        }
+        else
+        {
+            query = query.Where(m => m.SessionId == targetSessionId || m.SessionId == legacySessionId);
+        }
+
+        var messages = query
             .OrderBy(m => m.Time)
             .Select(m => new
             {
@@ -44,9 +55,10 @@ public class ChatController : Controller
             })
             .ToList();
 
-        return Json(new { sessionId = userSessionId, messages });
+        return Json(new { sessionId = targetSessionId, mode = isAdminMode ? "admin" : "ai", messages });
     }
 
+    [IgnoreAntiforgeryToken]
     [HttpPost]
     public IActionResult SendMessage([FromBody] ChatMessageRequest request)
     {
@@ -73,8 +85,8 @@ public class ChatController : Controller
             return StatusCode(401, new { message = "Không tìm thấy thông tin tài khoản." });
         }
 
-        // Mỗi tài khoản là 1 hộp thoại riêng, session gắn cố định với UserId
-        var sessionId = "user_" + user.Id;
+        // Tách riêng 2 luồng hội thoại: staff_user_{Id} (Nhân viên) và ai_user_{Id} (Chatbot AI)
+        var sessionId = (request.TalkToAdmin ? "staff_user_" : "ai_user_") + user.Id;
         var senderName = user.Name;
 
         // 1. Lưu tin nhắn của khách hàng
@@ -91,11 +103,8 @@ public class ChatController : Controller
         _db.ChatMessages.Add(userMsg);
         _db.SaveChanges();
 
-        // 2. Nếu khách chọn nhắn trực tiếp Quản trị viên hoặc Admin vừa trả lời trong 10 phút gần nhất, không trả lời AI tự động
-        var tenMinsAgo = DateTime.Now.AddMinutes(-10);
-        bool hasRecentAdmin = _db.ChatMessages.Any(m => m.SessionId == sessionId && m.From == "admin" && m.Time >= tenMinsAgo);
-
-        if (request.TalkToAdmin || hasRecentAdmin)
+        // 2. Nếu khách đang ở kênh nhắn trực tiếp với Nhân viên / Quản trị viên, không trả lời AI tự động
+        if (request.TalkToAdmin)
         {
             return Json(new
             {

@@ -257,13 +257,16 @@
     <div class="grid">
       @foreach (var car in Model)
       {
-        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;box-shadow:0 6px 22px rgba(0,0,0,0.06);transition:transform 0.25s ease,box-shadow 0.25s ease;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 36px rgba(0,0,0,0.12)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 6px 22px rgba(0,0,0,0.06)'">
           <div>
             <a href="/Product/Detail?type=car&id=@car.Id" style="text-decoration:none;color:inherit">
-              <div class="card-img" style="background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;height:220px;">
+              <div class="card-img" style="position:relative;background:#f8f9fa;display:flex;align-items:center;justify-content:center;overflow:hidden;aspect-ratio:16/9;">
+                <span style="position:absolute;top:12px;left:12px;z-index:2;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:@(car.Status == "Sẵn sàng giao" ? "#10b981" : (car.Status == "Đặt trước" ? "#f59e0b" : "#ef4444"));color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+                  @car.Status (@car.Stock)
+                </span>
                 @if (!string.IsNullOrWhiteSpace(car.ImageUrl) && (car.ImageUrl.StartsWith("/") || car.ImageUrl.StartsWith("http") || car.ImageUrl.StartsWith("data:image/")))
                 {
-                  <img src="@car.ImageUrl" alt="@car.Name" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+                  <img src="@car.ImageUrl" alt="@car.Name" style="width:100%;height:100%;object-fit:cover;transition:transform 0.35s;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'" />
                 }
                 else
                 {
@@ -279,7 +282,7 @@
               </div>
               <div class="card-body">
                 <div class="card-brand">@car.Brand • @car.Year</div>
-                <div class="card-title">@car.Name</div>
+                <div class="card-title" style="font-size:17px;">@car.Name</div>
                 <div class="card-price">@car.Price</div>
                 <div class="car-specs-badges">
                   <span class="car-spec-badge">@(string.IsNullOrWhiteSpace(car.Fuel) ? "Xăng" : car.Fuel)</span>
@@ -291,7 +294,15 @@
           </div>
 
           <div style="padding:0 16px 16px">
-            <div class="car-quick-actions">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+              <a href="/Deposit?carId=@car.Id" class="car-tool-btn" style="background:#111827;color:#ffcc00;">
+                Đặt Cọc Mua Xe
+              </a>
+              <a href="/Cars/Configure?carId=@car.Id" class="car-tool-btn" style="background:#ffcc00;color:#111827;">
+                Cấu Hình &amp; Giá
+              </a>
+            </div>
+            <div class="car-quick-actions" style="margin-top:0;">
               <a href="/Cars/Calculator?carId=@car.Id" class="car-tool-btn car-tool-calc">
                 Trả góp & Lăn bánh
               </a>
