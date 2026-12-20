@@ -17,10 +17,43 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
-        ViewBag.Cars = _db.Cars.Take(6).ToList();
-        ViewBag.Accessories = _db.Accessories.Take(6).ToList();
-        ViewBag.ActiveEvents = _db.Events.Where(e => e.Status == "Đang diễn ra").ToList();
-        ViewBag.LatestNews = _db.News.OrderByDescending(n => n.CreatedAt).Take(3).ToList();
+        ViewBag.Cars = _db.Cars
+            .AsNoTracking()
+            .OrderByDescending(c => c.Id)
+            .Take(3)
+            .Select(c => new Car
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Brand = c.Brand,
+                Price = c.Price,
+                ImageUrl = c.ImageUrl,
+                Year = c.Year,
+                Fuel = c.Fuel,
+                Transmission = c.Transmission,
+                Seats = c.Seats,
+                Status = c.Status
+            })
+            .ToList();
+        ViewBag.Accessories = new List<Accessory>();
+        ViewBag.ActiveEvents = _db.Events
+            .AsNoTracking()
+            .Where(e => e.Status == "Đang diễn ra")
+            .ToList();
+        ViewBag.LatestNews = _db.News
+            .AsNoTracking()
+            .OrderByDescending(n => n.CreatedAt)
+            .Take(3)
+            .Select(n => new News
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Summary = n.Summary,
+                ImageUrl = n.ImageUrl,
+                Category = n.Category,
+                CreatedAt = n.CreatedAt
+            })
+            .ToList();
         return View();
     }
 

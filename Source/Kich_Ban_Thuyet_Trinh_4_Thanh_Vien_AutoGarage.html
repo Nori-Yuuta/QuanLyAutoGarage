@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kịch Bản Thuyết Trình &amp; Demo Bảo Vệ Đồ Án (Nhóm 4 Người) — AutoGarageMVC</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 1.8cm 1.8cm 1.8cm 2cm;
+    }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12.5pt;
+      line-height: 1.48;
+      color: #1a1a1a;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 18pt;
+      text-align: center;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .subtitle {
+      text-align: center;
+      font-style: italic;
+      color: #475569;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #1e3a8a;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 3px;
+      margin-top: 22px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12.5pt;
+      color: #0f172a;
+      margin-top: 14px;
+      margin-bottom: 4px;
+      page-break-after: avoid;
+    }
+    p, li {
+      margin: 3px 0;
+      text-align: justify;
+    }
+    ul, ol {
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding-left: 22px;
+    }
+    .alert {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 9px 12px;
+      margin: 10px 0 14px 0;
+      font-size: 12pt;
+    }
+    .script-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1e3a8a;
+      padding: 8px 12px;
+      margin: 6px 0 10px 0;
+      font-size: 12pt;
+    }
+    .qa-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #d97706;
+      padding: 8px 12px;
+      margin: 8px 0 12px 0;
+      font-size: 11.8pt;
+    }
+    .route {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10.5pt;
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 11.5pt;
+    }
+    th, td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: bold;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>KỊCH BẢN THUYẾT TRÌNH &amp; DEMO BẢO VỆ ĐỒ ÁN (NHÓM 4 NGƯỜI)<br/>HỆ THỐNG WEBSITE AUTOGARAGE (ASP.NET CORE MVC)</h1>
+  <div class="subtitle">Thiết kế riêng cho hội đồng 2 giảng viên chấm gắt &bull; Tập trung chia việc đều, đúng luồng &amp; giải thích rõ nghiệp vụ</div>
+
+  <div class="alert">
+    <strong>3 ĐIỂM "SỐNG CÒN" TỪ KINH NGHIỆM NHÓM THI TRƯỚC:</strong>
+    <ol style="margin-bottom:0;">
+      <li><strong>2 thầy lạ chấm rất gắt về PHÂN CHIA CÔNG VIỆC:</strong> Nếu để 1 bạn nói/code hết mà 3 bạn kia ấp úng, <strong>người gánh team cũng bị trừ điểm</strong> (tụt xuống ~7đ) và 3 bạn kia có nguy cơ <strong>rớt môn / còn 5đ</strong>. Vì vậy, <strong>cả 4 người PHẢI tự tay cầm chuột demo đúng 2 luồng chức năng của mình</strong>.</li>
+      <li><strong>Canva chỉ cần ngắn gọn (tổng quan):</strong> Đừng nhồi chữ lên slide; trọng tâm ăn điểm là <strong>mở trực tiếp web, đi đúng luồng chức năng và giải thích nghiệp vụ</strong>.</li>
+      <li><strong>Đừng tự "khoe" quá lan man là dự án khổng lồ:</strong> Tập trung nói sâu <strong>8 luồng cốt lõi chạy mượt 100%</strong> (mỗi người 2 luồng), giải thích tại sao thiết kế như vậy thay vì liệt kê hàng chục nút nhỏ.</li>
+    </ol>
+  </div>
+
+  <h2>PHẦN 1: DÀN Ý SLIDE CANVA NGẮN GỌN (5 SLIDE — NÓI TRONG 1,5 PHÚT)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 14%;">Slide</th>
+        <th style="width: 32%;">Nội dung chính trên Canva</th>
+        <th style="width: 54%;">Ghi chú</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Slide 1</strong></td>
+        <td>Tên đề tài, môn học, GVHD, danh sách 4 thành viên.</td>
+        <td>Ghi rõ vai trò từng người (để thầy thấy ngay nhóm có chia việc).</td>
+      </tr>
+      <tr>
+        <td><strong>Slide 2</strong></td>
+        <td>Bài toán &amp; Mục tiêu đề tài AutoGarage.</td>
+        <td>Kết hợp Showroom bán ô tô 5 bước + Xưởng dịch vụ Garage + Quản trị Admin.</td>
+      </tr>
+      <tr>
+        <td><strong>Slide 3</strong></td>
+        <td>Công nghệ &amp; Kiến trúc hệ thống.</td>
+        <td>ASP.NET Core MVC, Entity Framework Core, SQL Server (20 bảng PK/FK), ClosedXML, Chart.js.</td>
+      </tr>
+      <tr>
+        <td><strong>Slide 4</strong></td>
+        <td>Bảng phân công 4 thành viên (mỗi người 2 luồng demo).</td>
+        <td>Gắn tên thật của 4 bạn vào đúng 4 phần ở Mục 2 dưới đây.</td>
+      </tr>
+      <tr>
+        <td><strong>Slide 5</strong></td>
+        <td>Chuyển sang Demo trực tiếp (<span class="route">http://localhost:5010</span>).</td>
+        <td>Mở sẵn 2 tab trình duyệt (Khách hàng &amp; Admin) + sẵn file Excel mẫu.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>PHẦN 2: BẢNG PHÂN CHIA DEMO ĐỀU CHO 4 THÀNH VIÊN (TỔNG ~10 PHÚT)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 19%;">Thành viên</th>
+        <th style="width: 11%;">Thời gian</th>
+        <th style="width: 38%;">2 Luồng chức năng trực tiếp cầm chuột demo</th>
+        <th style="width: 32%;">Bảng Database chính liên quan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>TV1 — Nhóm trưởng</strong><br/><em>(Điền tên)</em></td>
+        <td>~2,5 phút</td>
+        <td><strong>Luồng 1:</strong> Đặt cọc &amp; Quy trình mua xe 5 bước (<span class="route">/Deposit</span> &rarr; <span class="route">/Purchase/Track</span>)<br/><strong>Luồng 2:</strong> Import Excel/CSV tạo xe mới kèm ảnh, lọc trùng kho &amp; số VIN (<span class="route">/Admin/Cars</span> &rarr; tab Kho VIN)</td>
+        <td><span class="code">CarDepositBookings</span>, <span class="code">Cars</span>, <span class="code">VehicleUnits</span>, <span class="code">Dealers</span></td>
+      </tr>
+      <tr>
+        <td><strong>TV2</strong><br/><em>(Điền tên)</em></td>
+        <td>~2 phút</td>
+        <td><strong>Luồng 1:</strong> Đăng ký, Xác thực OTP Email, Đăng nhập &amp; Hồ sơ cá nhân (<span class="route">/Auth/*</span> &rarr; <span class="route">/Profile</span>)<br/><strong>Luồng 2:</strong> Quên mật khẩu &amp; Phân quyền chặn khách vào Admin</td>
+        <td><span class="code">Users</span>, <span class="code">Notifications</span></td>
+      </tr>
+      <tr>
+        <td><strong>TV3</strong><br/><em>(Điền tên)</em></td>
+        <td>~2 phút</td>
+        <td><strong>Luồng 1:</strong> Tìm kiếm/lọc xe, So sánh 2 xe &amp; Tính trả góp lăn bánh (<span class="route">/Cars</span>, <span class="route">/Compare</span>, <span class="route">/Calculator</span>)<br/><strong>Luồng 2:</strong> Mua phụ kiện, Giỏ hàng &amp; Thanh toán trừ tồn kho (<span class="route">/Accessories</span> &rarr; <span class="route">/Checkout</span>)</td>
+        <td><span class="code">Cars</span>, <span class="code">Accessories</span>, <span class="code">Orders</span>, <span class="code">OrderItems</span></td>
+      </tr>
+      <tr>
+        <td><strong>TV4</strong><br/><em>(Điền tên)</em></td>
+        <td>~2,5 phút</td>
+        <td><strong>Luồng 1:</strong> Đặt lịch bảo dưỡng Garage (kể cả xe ngoài showroom) &amp; Tra cứu lịch sử VIN (<span class="route">/Services/Appointment</span> &rarr; <span class="route">/Admin/ServiceAppointments</span>)<br/><strong>Luồng 2:</strong> Định giá Thu cũ đổi mới &amp; Chat trực tuyến 2 chiều (<span class="route">/Services/Valuation</span> &rarr; <span class="route">/Admin/Chat</span>)</td>
+        <td><span class="code">ServiceAppointments</span>, <span class="code">ServiceHistoryRecords</span>, <span class="code">TradeInValuations</span>, <span class="code">CustomerLeads</span>, <span class="code">ChatMessages</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>PHẦN 3: LỜI THOẠI THUYẾT TRÌNH &amp; CÂU HỎI TỪNG THÀNH VIÊN</h2>
+  <p><em>(Mỗi thành viên đọc thuộc phần của mình, tự cầm chuột thao tác trên web và nói theo đúng thứ tự dưới đây.)</em></p>
+
+  <h3>3.1. THÀNH VIÊN 1 (NHÓM TRƯỞNG) — Mở đầu, Mua xe 5 bước &amp; Nhập xe Excel/VIN</h3>
+  <div class="script-box">
+    <strong>Lời mở đầu (30 giây):</strong> "Em chào 2 thầy. Nhóm em gồm 4 thành viên thực hiện đề tài website <strong>AutoGarage</strong> trên nền tảng ASP.NET Core MVC và SQL Server gồm 20 bảng. Để tránh rời rạc, nhóm em chia đều thành 4 phần nghiệp vụ, mỗi bạn sẽ tự trình bày và demo trực tiếp 2 luồng chức năng của mình. Em xin phép mở đầu bằng luồng <strong>Mua xe 5 bước</strong> và <strong>Quản lý nhập xe Excel/VIN</strong>."
+  </div>
+  <ol>
+    <li><strong>Thao tác Luồng 1 (<span class="route">/Deposit</span> &rarr; <span class="route">/Purchase/Track/{id}</span>):</strong> Đặt cọc 1 mẫu xe (&ge; 5.000.000 ₫), mở trang theo dõi 5 bước, ở Bước 2 tải ảnh CCCD 2 mặt và chọn <em>Trả góp ngân hàng</em> &rarr; chỉ cho thầy thấy Bước 3 tự động chuyển sang giao diện chọn ngân hàng, tỷ lệ vay và kỳ hạn vay.
+      <br/><em>Giải thích nghiệp vụ:</em> "Ô tô không thể bỏ vào giỏ như phụ kiện mà cần đặt cọc khóa giá/VIN, đối chiếu pháp lý CCCD 2 mặt, giải ngân/khấu trừ tiền cọc và tiền thu cũ đổi mới (nếu khách có hồ sơ đồng ý bán), sau đó mới ra biển số và kiểm tra PDI giao xe. Tồn kho xe dưới 3 chiếc tự chuyển sang trạng thái <em>Đặt trước</em>."</li>
+    <li><strong>Thao tác Luồng 2 (<span class="route">/Admin/Cars</span> &rarr; tab Kho Xe Theo VIN):</strong> Mở <strong>+ Thêm Xe Mới</strong>, chọn file mẫu <span class="route">Mau_Import_Xe_1_AutoGarage.csv</span>, bấm <strong>AI Phân Tích &amp; Xem Trước</strong> (chỉ rõ nhãn <em>Thêm mới / Trùng kho</em>, ảnh xe, cột <em>VIN</em>). Sau đó mở tab <strong>Kho Xe Theo VIN</strong>.
+      <br/><em>Giải thích nghiệp vụ:</em> "Để Admin không phải gõ tay từng xe và từng số khung, chức năng này đọc file Excel/CSV bằng ClosedXML + Regex, tự gán ảnh đúng mẫu xe nếu để trống, đối chiếu (Hãng + Tên xe) để loại trừ xe đã có trong kho, và nạp thẳng danh sách số VIN vào bảng <span class="code">VehicleUnits</span> (có Unique Index chống trùng)."</li>
+    <li><strong>Chuyển giao:</strong> "Tiếp theo em xin mời bạn [Tên TV2] trình bày luồng Tài khoản, OTP Email và Bảo mật phân quyền."</li>
+  </ol>
+  <div class="qa-box">
+    <strong>Câu hỏi thầy có thể bắn riêng TV1:</strong>
+    <ul>
+      <li><em>"Bước 3 lấy đâu ra tiền trừ thu cũ đổi mới?"</em> &rarr; Dạ hệ thống kiểm tra bảng <span class="code">TradeInValuations</span> của khách có trạng thái <em>Đồng ý bán</em> và <span class="code">EstimatedPrice &gt; 0</span> thì tự động gán vào <span class="code">TradeInDeduction</span>, tính <span class="code">Còn lại = Giá xe - Cọc - Thu cũ đổi mới</span>.</li>
+      <li><em>"Nhóm 4 người em chia việc kiểu gì, có phải mình em code hết không?"</em> &rarr; Dạ em làm kiến trúc DB, luồng mua xe 5 bước và import Excel/VIN; 3 bạn còn lại mỗi bạn phụ trách trực tiếp giao diện, kiểm thử và luồng nghiệp vụ phần của mình (Tài khoản/OTP, Xe &amp; Phụ kiện/Giỏ hàng, Dịch vụ Garage/Thu cũ/Chat) như bảng phân công trên slide ạ.</li>
+    </ul>
+  </div>
+
+  <h3>3.2. THÀNH VIÊN 2 — Tài khoản, OTP Email, Hồ sơ &amp; Bảo mật phân quyền</h3>
+  <ol>
+    <li><strong>Thao tác Luồng 1 (<span class="route">/Auth/Register</span> &rarr; <span class="route">/Auth/VerifyEmail</span> &rarr; <span class="route">/Profile</span>):</strong> Thử nhập SĐT sai (ví dụ 9 số hoặc có chữ) để cho thầy thấy ràng buộc chặn ngay trên form; sau đó đăng ký/đăng nhập, xác thực OTP, vào <span class="route">/Profile</span> đổi tên hiển thị và lưu &rarr; chỉ cho thầy thấy tên trên Header đổi ngay lập tức.
+      <br/><em>Giải thích nghiệp vụ:</em> "Bọn em ràng buộc song song cả client (HTML5 pattern <span class="code">0[35789][0-9]{8}</span>) lẫn server trong Controller để dù tắt JS hay gọi Postman vẫn không lọt dữ liệu sai. Mật khẩu được băm bằng <span class="code">PasswordHasher</span> trước khi lưu. Email OTP hỗ trợ SMTP thật qua <span class="code">appsettings.json</span>; ở môi trường local chưa gắn App Password thì tự bật fallback hiển thị OTP để test luồng."</li>
+    <li><strong>Thao tác Luồng 2 (<span class="route">/Auth/ForgotPassword</span> &amp; gõ thử <span class="route">/Admin/Dashboard</span> bằng tài khoản khách):</strong> Mở trang Quên mật khẩu giải thích luồng OTP đặt lại mật khẩu; sau đó gõ trực tiếp URL <span class="route">/Admin/Dashboard</span> bằng tài khoản khách hàng để chứng minh bị đá về <span class="route">/Auth/Login</span>.
+      <br/><em>Giải thích nghiệp vụ:</em> "Toàn bộ <span class="code">AdminController</span> gắn <span class="code">[Authorize(Roles = "admin")]</span>. Hệ thống còn bật global <span class="code">AutoValidateAntiforgeryTokenAttribute</span> để chống tấn công CSRF trên mọi request POST."</li>
+    <li><strong>Chuyển giao:</strong> "Tiếp theo em xin mời bạn [Tên TV3] trình bày luồng Tìm kiếm/So sánh xe và Mua phụ kiện."</li>
+  </ol>
+  <div class="qa-box">
+    <strong>Câu hỏi thầy có thể bắn riêng TV2:</strong>
+    <ul>
+      <li><em>"Em sửa tên ở `/Profile` xong sao trên Header đổi được luôn?"</em> &rarr; Dạ sau khi lưu DB, <span class="code">ProfileController</span> gọi lại <span class="code">_auth.SignInAsync(user, true)</span> để phát hành lại Cookie chứa claim <span class="code">DisplayName</span> mới ạ.</li>
+      <li><em>"OTP của em có gửi về Gmail thật không?"</em> &rarr; Dạ code đã viết gửi SMTP thật trong <span class="code">EmailSmsService</span>, chỉ cần điền <span class="code">SmtpSettings</span> trong <span class="code">appsettings.json</span>. Hiện bản local để trống nên hệ thống tự bật fallback OTP dự phòng để demo không bị kẹt ạ.</li>
+    </ul>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h3>3.3. THÀNH VIÊN 3 — Khám phá xe, So sánh, Tính trả góp &amp; Giỏ hàng Phụ kiện</h3>
+  <ol>
+    <li><strong>Thao tác Luồng 1 (<span class="route">/Cars</span> &rarr; <span class="route">/Cars/Compare</span> &rarr; <span class="route">/Cars/Calculator</span>):</strong> Lọc xe theo hãng hoặc tầm giá, mở <strong>So sánh</strong> 2 mẫu xe khác nhau để đối chiếu đủ bảng thông số, sau đó bấm <strong>Tính trả góp &amp; lăn bánh</strong> cho 1 mẫu xe (chỉ rõ mẫu xe tự động được chọn sẵn).
+      <br/><em>Giải thích nghiệp vụ:</em> "Giá xe lưu song song <span class="code">Price</span> (hiển thị đẹp) và <span class="code">PriceNumeric</span> kiểu <span class="code">decimal(18,2)</span> để lọc/sắp xếp trực tiếp trên SQL Server không bị sai số. Trang danh sách phân trang 9 xe/trang và dùng <span class="code">AsNoTracking()</span> + <span class="code">Select</span> chỉ lấy đúng cột cần hiển thị để tải nhanh."</li>
+    <li><strong>Thao tác Luồng 2 (<span class="route">/Accessories</span> &rarr; <span class="route">/Cart</span> &rarr; <span class="route">/Checkout</span>):</strong> Lọc phụ kiện theo danh mục, thêm vào giỏ, áp thử mã giảm giá (ví dụ <span class="code">WELCOME10</span> hoặc <span class="code">SALE30</span>) và đặt hàng.
+      <br/><em>Giải thích nghiệp vụ:</em> "Giỏ hàng giới hạn tối đa 50 chiếc/mặt hàng. Khi đặt đơn bắt buộc đăng nhập, kiểm tra SĐT/địa chỉ và tự động trừ tồn kho phụ kiện; nếu tồn kho dưới 8 chiếc hệ thống tự chuyển trạng thái sang <em>Đặt trước</em>."</li>
+    <li><strong>Chuyển giao:</strong> "Cuối cùng em xin mời bạn [Tên TV4] trình bày luồng Dịch vụ Garage, Thu cũ đổi mới và Chat trực tuyến."</li>
+  </ol>
+  <div class="qa-box">
+    <strong>Câu hỏi thầy có thể bắn riêng TV3:</strong>
+    <ul>
+      <li><em>"Sao không dùng kiểu `float` hay `double` cho tiền?"</em> &rarr; Dạ <span class="code">float/double</span> dễ bị sai số dấu phẩy động khi cộng trừ tiền tệ; chuẩn kế toán dùng <span class="code">decimal(18,2)</span> trên SQL Server ạ.</li>
+      <li><em>"Chọn 2 xe giống hệt nhau ở trang So sánh thì sao?"</em> &rarr; Dạ hệ thống có kiểm tra <span class="code">car1 == car2</span> và hiện Toast cảnh báo yêu cầu chọn 2 mẫu xe khác nhau để đối chiếu chính xác hơn ạ.</li>
+    </ul>
+  </div>
+
+  <h3>3.4. THÀNH VIÊN 4 — Dịch vụ Garage, Thu cũ đổi mới &amp; Chat trực tuyến 2 chiều</h3>
+  <ol>
+    <li><strong>Thao tác Luồng 1 (<span class="route">/Services/Appointment</span> &rarr; tab Lịch Bảo Dưỡng &rarr; <span class="route">/Services/History</span>):</strong> Mở form đặt lịch bảo dưỡng, chọn dropdown dòng xe (chỉ rõ có mục <em>Khác</em> cho xe ngoài showroom), chọn gói dịch vụ mục <em>Khác:</em> để tự mô tả lỗi, chọn ngày hợp lệ. Chuyển sang Admin tab <strong>Lịch Bảo Dưỡng</strong>, chỉ cho thầy khi chuyển trạng thái sang <em>Đã hoàn thành</em> thì hệ thống tự tạo hồ sơ trong <strong>Lịch Sử Bảo Dưỡng (VIN)</strong> mà không xóa đơn cũ.
+      <br/><em>Giải thích nghiệp vụ:</em> "Bảng <span class="code">ServiceAppointments</span> thiết kế độc lập với kho xe bán ra (không bắt buộc <span class="code">CarId</span>), nên <strong>xe mua ở nơi khác mang tới sửa vẫn nhận bình thường</strong>. Mỗi lịch hẹn mới tự động tạo 1 khách hàng tiềm năng vào CRM (<span class="code">CustomerLeads</span>) để nhân viên chăm sóc lại."</li>
+    <li><strong>Thao tác Luồng 2 (<span class="route">/Services/Valuation</span> &amp; Chat 2 chiều):</strong> Chọn ảnh xe cũ (xem trước ngay trên trang), chọn mẫu xe muốn đổi (hiện ảnh xe mới), sau đó mở widget Chat góc phải chuyển giữa <em>Chatbot AI</em> và <em>Nhân viên tư vấn</em>; nhắn 1 tin rồi sang <span class="route">/Admin/Chat</span> trả lời lại.
+      <br/><em>Giải thích nghiệp vụ:</em> "Hai kênh chat được tách riêng tiền tố phiên (<span class="code">staff_user_</span> cho nhân viên) để không bị trộn lẫn tin nhắn AI và tin nhắn tư vấn viên."</li>
+    <li><strong>Lời kết nhóm (15 giây):</strong> "Trên đây là toàn bộ 8 luồng nghiệp vụ trọng tâm do 4 thành viên nhóm em trực tiếp thực hiện và trình bày. Nhóm em rất mong nhận được góp ý và câu hỏi từ 2 thầy ạ!"</li>
+  </ol>
+  <div class="qa-box">
+    <strong>Câu hỏi thầy có thể bắn riêng TV4:</strong>
+    <ul>
+      <li><em>"Xe mua ngoài không có trong showroom thì sửa kiểu gì?"</em> &rarr; Dạ nhận bình thường qua Biển số xe (6–15 ký tự), chọn dòng xe khác tự nhập và mục <em>Khác:</em> để mô tả lỗi. Hoàn thành sửa chữa xong hệ thống lưu vào Lịch sử bảo dưỡng để lần sau khách tra cứu như khách quen ạ.</li>
+      <li><em>"Nếu xóa 1 xe hoặc 1 tài khoản thì lịch sử bảo dưỡng/đơn hàng có mất theo không?"</em> &rarr; Dạ không ạ, các khóa ngoại lịch sử dùng <span class="code">OnDelete(SetNull)</span> hoặc <span class="code">NoAction</span> để giữ lại dữ liệu đối soát kế toán và tránh lỗi multiple cascade paths của SQL Server.</li>
+    </ul>
+  </div>
+
+  <h2>PHẦN 4: CHECKLIST CHUẨN BỊ TỐI NAY (TRƯỚC KHI THI NGÀY MAI)</h2>
+  <ol>
+    <li><strong>Chạy thử trọn vẹn 1 lần từ đầu đến cuối</strong> trên máy sẽ mang đi thi (<span class="route">dotnet run --urls http://localhost:5010</span>), chắc chắn không còn lỗi 500 hay lỗi Console.</li>
+    <li><strong>Chuẩn bị sẵn 2 cửa sổ trình duyệt:</strong> 1 cửa sổ thường đăng nhập <strong>Admin</strong>, 1 cửa sổ ẩn danh (Incognito) đăng nhập <strong>Khách hàng</strong> (để demo Chat và Phân quyền không phải đăng xuất qua lại).</li>
+    <li><strong>Chuẩn bị sẵn file test trên Desktop:</strong> file <span class="route">Mau_Import_Xe_1_AutoGarage.csv</span> (đảm bảo ít nhất 1 xe chưa có trong kho để thấy nhãn <em>Thêm mới</em>), 2 ảnh mẫu CCCD để test Bước 2 và 1 ảnh xe cũ để test Thu cũ đổi mới.</li>
+    <li><strong>Tập dượt đúng 2 lần bấm giờ:</strong> Mỗi người tự cầm chuột chạy đúng 2 luồng của mình trong <strong>2–2,5 phút</strong>, tuyệt đối không cướp lời hay giành chuột của nhau trước mặt thầy.</li>
+    <li><strong>Ghi nhớ 1 nguyên tắc vàng:</strong> Phần nào có fallback/local (như SMTP OTP, cổng thanh toán VNPay) thì <strong>nói thẳng và trung thực</strong> — giảng viên rất quý sinh viên hiểu rõ hệ thống mình làm thay vì trả lời vòng vo.</li>
+  </ol>
+
+</body>
+</html>
