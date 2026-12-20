@@ -531,6 +531,195 @@
       border-radius: 4px;
     }
 
+    /* Ford-style Ownership & Service Experience section (AutoGarage Obsidian + Gold theme) */
+    .ag-ownership-section {
+      background: #ffffff;
+      color: var(--ag-obsidian);
+      padding: 84px 0;
+      border-top: 1px solid var(--ag-border);
+    }
+    .ag-ownership-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      padding: 54px 48px;
+      background: linear-gradient(115deg, #0b0f19 0%, #162033 55%, #2b220d 100%);
+      border: 1.5px solid rgba(245, 197, 24, 0.42);
+      color: #ffffff;
+      margin: 26px 0 24px;
+      box-shadow: 0 20px 44px rgba(11, 15, 25, 0.16);
+    }
+    .ag-ownership-banner::before {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -120px;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 197, 24, 0.24) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .ag-ownership-banner::after {
+      content: "";
+      position: absolute;
+      right: 140px;
+      bottom: -180px;
+      width: 520px;
+      height: 360px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 197, 24, 0.18);
+      pointer-events: none;
+    }
+    .ag-ownership-banner-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 540px;
+    }
+    .ag-ownership-banner h3 {
+      font-size: clamp(24px, 2.8vw, 34px);
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+    .ag-ownership-banner p {
+      font-size: 15px;
+      color: #e2e8f0;
+      margin: 0 0 24px;
+      line-height: 1.6;
+    }
+    .ag-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 72px;
+    }
+    .ag-quick-card {
+      background: #f5f6f8;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 28px 26px 24px;
+      text-decoration: none;
+      color: var(--ag-obsidian);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 185px;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ag-quick-card:hover {
+      background: #ffffff;
+      border-color: var(--ag-gold);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(11, 15, 25, 0.08);
+    }
+    .ag-quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #0b0f19;
+      color: #f5c518;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .ag-quick-card h4 {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--ag-obsidian);
+    }
+    .ag-quick-card p {
+      font-size: 13.5px;
+      color: #64748b;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .ag-quick-arrow {
+      align-self: flex-end;
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ag-obsidian);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .ag-quick-card:hover .ag-quick-arrow {
+      transform: translateX(4px);
+      color: #b58d12;
+    }
+    .ag-exp-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .ag-exp-list {
+      margin-top: 24px;
+      border-left: 2px solid #e2e8f0;
+    }
+    .ag-exp-item {
+      padding: 16px 0 16px 22px;
+      margin-left: -2px;
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .ag-exp-item.active {
+      border-left-color: #f5c518;
+    }
+    .ag-exp-item-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #64748b;
+      transition: color 0.2s ease;
+    }
+    .ag-exp-item.active .ag-exp-item-title,
+    .ag-exp-item:hover .ag-exp-item-title {
+      color: var(--ag-obsidian);
+    }
+    .ag-exp-item-body {
+      display: none;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.65;
+    }
+    .ag-exp-item.active .ag-exp-item-body {
+      display: block;
+    }
+    .ag-exp-item-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0b0f19;
+      text-decoration: none;
+      border-bottom: 2px solid #f5c518;
+      padding-bottom: 2px;
+    }
+    .ag-exp-media {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: #0b0f19;
+      border: 1px solid var(--ag-border);
+      box-shadow: 0 22px 48px rgba(11, 15, 25, 0.14);
+    }
+    .ag-exp-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease, transform 0.55s ease;
+    }
+    .ag-exp-media:hover img {
+      transform: scale(1.03);
+    }
+
     /* Dark Partners Section (4x2 bold high-contrast cards visible by default) */
     .ag-partners-section {
       background: #0b0f19 !important;
@@ -642,6 +831,10 @@
       .ag-partners-section .partners-grid {
         grid-template-columns: repeat(2, 1fr) !important;
       }
+      .ag-exp-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
     }
     @@media (max-width: 720px) {
       .ag-trust-grid {
@@ -653,8 +846,12 @@
       .ag-process-grid,
       .ag-search-form,
       .ag-four-row,
+      .ag-quick-grid,
       .ag-partners-section .partners-grid {
         grid-template-columns: 1fr !important;
+      }
+      .ag-ownership-banner {
+        padding: 36px 26px;
       }
     }
   </style>
@@ -1080,6 +1277,101 @@
   </div>
 </section>
 
+<!-- MỤC MUA XE & TRẢI NGHIỆM DỊCH VỤ (PHONG CÁCH FORD, TÔNG ĐEN - VÀNG AUTOGARAGE) -->
+<section id="ownership-experience" class="ag-ownership-section">
+  <div class="ag-container ag-reveal">
+    <span class="ag-eyebrow">Mua xe AutoGarage</span>
+    <h2 class="ag-section-title">Sẵn sàng cho trải nghiệm sở hữu tuyệt vời</h2>
+
+    <div class="ag-ownership-banner">
+      <div class="ag-ownership-banner-inner">
+        <h3>Bắt đầu mua xe</h3>
+        <p>Cá nhân hóa chiếc xe mà bạn mong muốn — chọn phiên bản, màu sắc, phụ kiện tương thích và giữ ngay số khung VIN trực tuyến.</p>
+        <a href="/Cars/Configure" class="ag-btn-gold">Bắt đầu →</a>
+      </div>
+    </div>
+
+    <div class="ag-quick-grid">
+      <a href="/Home/About" class="ag-quick-card">
+        <div>
+          <span class="ag-quick-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <h4>Tìm Đại lý</h4>
+          <p>Tìm showroom và xưởng dịch vụ AutoGarage chính hãng gần nhất.</p>
+        </div>
+        <span class="ag-quick-arrow">→</span>
+      </a>
+
+      <a href="/Deposit" class="ag-quick-card">
+        <div>
+          <span class="ag-quick-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </span>
+          <h4>Báo giá &amp; Đặt cọc</h4>
+          <p>Nhận thêm thông tin về giá xe và các chương trình khuyến mãi mới nhất.</p>
+        </div>
+        <span class="ag-quick-arrow">→</span>
+      </a>
+
+      <a href="/Cars/TestDrive" class="ag-quick-card">
+        <div>
+          <span class="ag-quick-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </span>
+          <h4>Đăng ký lái thử</h4>
+          <p>Khám phá ngay sự mạnh mẽ và tiện nghi vượt trội trên từng cung đường.</p>
+        </div>
+        <span class="ag-quick-arrow">→</span>
+      </a>
+    </div>
+
+    <div class="ag-exp-grid">
+      <div>
+        <h3 class="ag-section-title" style="font-size:clamp(22px, 2.5vw, 30px);">Trải nghiệm Dịch vụ AutoGarage</h3>
+        <div class="ag-exp-list" id="ag-exp-tabs">
+          <div class="ag-exp-item active" data-img="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=85" data-alt="Giải pháp tài chính trả góp AutoGarage">
+            <div class="ag-exp-item-title">Tài chính &amp; Trả góp AutoGarage</div>
+            <div class="ag-exp-item-body">
+              AutoGarage hợp tác cùng các ngân hàng đối tác uy tín, mang đến giải pháp vay lên đến 85% giá trị xe với lãi suất ưu đãi và duyệt hồ sơ nhanh chóng.
+              <br />
+              <a href="/Cars/Calculator" class="ag-exp-item-link">Tính trả góp &amp; lăn bánh →</a>
+            </div>
+          </div>
+          <div class="ag-exp-item" data-img="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1000&q=85" data-alt="Dịch vụ bảo dưỡng định kỳ AutoGarage">
+            <div class="ag-exp-item-title">Dịch vụ &amp; Bảo dưỡng</div>
+            <div class="ag-exp-item-body">
+              Xưởng dịch vụ chuẩn quốc tế với phụ tùng chính hãng, đội ngũ kỹ thuật viên giàu kinh nghiệm và lịch sử bảo dưỡng tra cứu minh bạch theo số VIN.
+              <br />
+              <a href="/Services/History" class="ag-exp-item-link">Tra cứu lịch sử VIN →</a>
+            </div>
+          </div>
+          <div class="ag-exp-item" data-img="https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=1000&q=85" data-alt="Đặt lịch dịch vụ trực tuyến AutoGarage">
+            <div class="ag-exp-item-title">Đặt lịch Dịch vụ Trực tuyến</div>
+            <div class="ag-exp-item-body">
+              Chủ động chọn ngày, khung giờ và gói bảo dưỡng hoặc yêu cầu sửa chữa riêng — tiết kiệm thời gian chờ đợi khi đưa xe tới xưởng.
+              <br />
+              <a href="/Services/Appointment" class="ag-exp-item-link">Đặt lịch bảo dưỡng ngay →</a>
+            </div>
+          </div>
+          <div class="ag-exp-item" data-img="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=1000&q=85" data-alt="Tư vấn trực tuyến cùng chuyên gia AutoGarage">
+            <div class="ag-exp-item-title">Trò chuyện Cùng Chuyên gia</div>
+            <div class="ag-exp-item-body">
+              Kết nối tức thì với Chatbot AI hoặc nhân viên tư vấn trực tiếp 2 chiều để giải đáp mọi thắc mắc về dòng xe, thủ tục hợp đồng và ưu đãi.
+              <br />
+              <a href="/Services/Valuation" class="ag-exp-item-link">Định giá thu cũ đổi mới →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ag-exp-media">
+        <img id="ag-exp-preview" src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=85" alt="Giải pháp tài chính trả góp AutoGarage" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- MỤC CÁC ĐỐI TÁC (DARK LUXURY BAND) -->
 <section id="partners-section" class="ag-partners-section">
   <div class="ag-container">
@@ -1226,6 +1518,30 @@
       }
       bindSectionReveal('featured-cars-section');
       bindSectionReveal('news-section');
+    })();
+
+    // Interactive Ford-style Service Experience tabs
+    (function () {
+      var list = document.getElementById('ag-exp-tabs');
+      var preview = document.getElementById('ag-exp-preview');
+      if (!list || !preview) return;
+      var items = list.querySelectorAll('.ag-exp-item');
+      items.forEach(function (item) {
+        item.addEventListener('click', function () {
+          items.forEach(function (el) { el.classList.remove('active'); });
+          item.classList.add('active');
+          var newSrc = item.getAttribute('data-img');
+          var newAlt = item.getAttribute('data-alt');
+          if (newSrc && preview.getAttribute('src') !== newSrc) {
+            preview.style.opacity = '0.35';
+            setTimeout(function () {
+              preview.setAttribute('src', newSrc);
+              if (newAlt) preview.setAttribute('alt', newAlt);
+              preview.style.opacity = '1';
+            }, 140);
+          }
+        });
+      });
     })();
   </script>
 }

@@ -53,8 +53,29 @@
       outline: none;
       font-family: inherit;
     }
+    .val-group select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: #f8fafc;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0f19' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+      padding-right: 40px;
+      cursor: pointer;
+      color: #111827;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .val-group select:hover {
+      border-color: #cbd5e1;
+      background-color: #ffffff;
+    }
     .val-group input:focus, .val-group select:focus, .val-group textarea:focus {
-      border-color: #ffcc00;
+      border-color: #d4af37;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
     }
     .val-submit-btn {
       width: 100%;
@@ -135,17 +156,68 @@
       <div class="val-grid">
         <div class="val-group">
           <label>Hãng xe hiện tại <span style="color:#e63946">*</span></label>
-          <input type="text" name="CurrentBrand" minlength="2" maxlength="50" placeholder="Ví dụ: Toyota, Honda, Mazda, Hyundai..." required />
+          <select name="CurrentBrand" required>
+            <option value="">-- Chọn hãng xe --</option>
+            <option value="Toyota">Toyota</option>
+            <option value="Honda">Honda</option>
+            <option value="Ford">Ford</option>
+            <option value="Mazda">Mazda</option>
+            <option value="Hyundai">Hyundai</option>
+            <option value="Kia">Kia</option>
+            <option value="Mitsubishi">Mitsubishi</option>
+            <option value="VinFast">VinFast</option>
+            <option value="BMW">BMW</option>
+            <option value="Mercedes-Benz">Mercedes-Benz</option>
+            <option value="Lexus">Lexus</option>
+            <option value="Audi">Audi</option>
+            <option value="Porsche">Porsche</option>
+            <option value="Khác">Hãng khác</option>
+          </select>
         </div>
 
         <div class="val-group">
           <label>Tên dòng xe & Phiên bản <span style="color:#e63946">*</span></label>
-          <input type="text" name="CurrentModel" minlength="2" maxlength="100" placeholder="Ví dụ: Vios 1.5G, City RS, Mazda 3..." required />
+          <select name="CurrentModel" id="val-model-select" onchange="toggleCustomValModel(this)" required>
+            <option value="">-- Chọn dòng xe &amp; phiên bản --</option>
+            <optgroup label="Toyota">
+              <option value="Vios 1.5G">Vios 1.5G</option>
+              <option value="Camry 2.5Q">Camry 2.5Q</option>
+              <option value="Corolla Cross 1.8V">Corolla Cross 1.8V</option>
+              <option value="Fortuner Legender">Fortuner Legender</option>
+            </optgroup>
+            <optgroup label="Honda">
+              <option value="City RS">City RS</option>
+              <option value="CR-V L">CR-V L</option>
+              <option value="Civic RS">Civic RS</option>
+            </optgroup>
+            <optgroup label="Ford">
+              <option value="Ranger Wildtrak">Ranger Wildtrak</option>
+              <option value="Everest Titanium">Everest Titanium</option>
+              <option value="Territory Titanium">Territory Titanium</option>
+            </optgroup>
+            <optgroup label="Mazda">
+              <option value="Mazda 3 Luxury">Mazda 3 Luxury</option>
+              <option value="CX-5 Premium">CX-5 Premium</option>
+            </optgroup>
+            <optgroup label="Hãng khác">
+              <option value="Accent Đặc Biệt">Accent Đặc Biệt</option>
+              <option value="Santa Fe Cao Cấp">Santa Fe Cao Cấp</option>
+              <option value="Seltos Premium">Seltos Premium</option>
+              <option value="VF 8 Plus">VF 8 Plus</option>
+              <option value="Khác">Dòng xe khác (tự nhập)</option>
+            </optgroup>
+          </select>
+          <input type="text" id="val-model-custom" maxlength="100" placeholder="Nhập chính xác dòng xe &amp; phiên bản..." style="display:none;" />
         </div>
 
         <div class="val-group">
           <label>Năm sản xuất <span style="color:#e63946">*</span></label>
-          <input type="number" name="ManufactureYear" min="1990" max="@(DateTime.Now.Year + 1)" value="@(DateTime.Now.Year - 4)" required />
+          <select name="ManufactureYear" required>
+            @for (int y = DateTime.Now.Year + 1; y >= 2000; y--)
+            {
+              <option value="@y" selected="@(y == DateTime.Now.Year - 4)">@y</option>
+            }
+          </select>
         </div>
 
         <div class="val-group">
@@ -186,7 +258,13 @@
 
         <div class="val-group full-width">
           <label>Mô tả tình trạng hiện tại của xe</label>
-          <textarea name="ConditionDescription" rows="2" placeholder="Ví dụ: Xe gia đình đi giữ gìn, bảo dưỡng hãng đều đặn, sơn zin 95%, không đâm đụng ngập nước..."></textarea>
+          <select onchange="if(this.value){document.getElementById('val-condition-desc').value=this.value;}" style="margin-bottom:4px;">
+            <option value="">-- Chọn nhanh tình trạng xe --</option>
+            <option value="Xe gia đình đi giữ gìn, bảo dưỡng hãng đầy đủ, sơn zin đẹp, không đâm đụng ngập nước.">Xuất sắc — Xe giữ gìn, bảo dưỡng hãng đủ</option>
+            <option value="Xe vận hành ổn định, ngoại thất xước nhẹ theo thời gian, máy móc nguyên bản.">Khá tốt — Xước dăm nhẹ, máy móc nguyên bản</option>
+            <option value="Xe có va quẹt nhẹ đã làm đồng sơn, cần thẩm định thực tế chi tiết.">Trung bình — Đã từng làm đồng sơn</option>
+          </select>
+          <textarea name="ConditionDescription" id="val-condition-desc" rows="2" maxlength="500" placeholder="Ví dụ: Xe gia đình đi giữ gìn, bảo dưỡng hãng đều đặn, sơn zin 95%, không đâm đụng ngập nước..."></textarea>
         </div>
       </div>
 
@@ -217,12 +295,12 @@
       <div class="val-grid">
         <div class="val-group">
           <label>Họ và tên của bạn <span style="color:#e63946">*</span></label>
-          <input type="text" name="CustomerName" minlength="2" maxlength="100" value="@(customerUser?.Name ?? "")" placeholder="Ví dụ: Trần Văn B" required />
+          <input type="text" name="CustomerName" minlength="2" maxlength="100" title="Vui lòng nhập họ và tên từ 2 đến 100 ký tự" value="@(customerUser?.Name ?? "")" placeholder="Ví dụ: Trần Văn B" required />
         </div>
 
         <div class="val-group">
           <label>Số điện thoại nhận báo giá <span style="color:#e63946">*</span></label>
-          <input type="tel" name="PhoneNumber" pattern="0[3|5|7|8|9][0-9]{8}" title="Vui lòng nhập số điện thoại gồm 10 chữ số hợp lệ (bắt đầu bằng 03, 05, 07, 08, 09)" value="@(customerUser?.Phone ?? "")" placeholder="Ví dụ: 0987654321" required />
+          <input type="tel" name="PhoneNumber" pattern="0[35789][0-9]{8}" minlength="10" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" title="Vui lòng nhập số điện thoại Việt Nam gồm đúng 10 chữ số (bắt đầu bằng 03, 05, 07, 08, 09)" value="@(customerUser?.Phone ?? "")" placeholder="Ví dụ: 0987654321" required />
         </div>
 
         <div class="val-group full-width">
@@ -244,6 +322,24 @@
 </div>
 
 <script>
+  function toggleCustomValModel(sel) {
+    var customInp = document.getElementById('val-model-custom');
+    if (!customInp) return;
+    if (sel.value === 'Khác') {
+      sel.removeAttribute('name');
+      customInp.setAttribute('name', 'CurrentModel');
+      customInp.required = true;
+      customInp.style.display = 'block';
+      customInp.focus();
+    } else {
+      customInp.removeAttribute('name');
+      customInp.required = false;
+      customInp.value = '';
+      customInp.style.display = 'none';
+      sel.setAttribute('name', 'CurrentModel');
+    }
+  }
+
   function previewUploadedCarPhoto(input) {
     var box = document.getElementById('val-photo-preview');
     var img = document.getElementById('val-photo-preview-img');

@@ -52,8 +52,29 @@
       outline: none;
       font-family: inherit;
     }
+    .service-group select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: #f8fafc;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0f19' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+      padding-right: 40px;
+      cursor: pointer;
+      color: #111827;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .service-group select:hover {
+      border-color: #cbd5e1;
+      background-color: #ffffff;
+    }
     .service-group input:focus, .service-group select:focus, .service-group textarea:focus {
-      border-color: #ffcc00;
+      border-color: #d4af37;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
     }
     .package-grid {
       display: grid;
@@ -130,19 +151,55 @@
         <!-- 2. HÃNG & DÒNG XE -->
         <div class="service-group">
           <label>Hãng và Dòng xe</label>
-          <input type="text" name="CarBrandAndModel" maxlength="100" placeholder="Ví dụ: Toyota Camry, Honda CR-V, Ford Ranger..." />
+          <select name="CarBrandAndModel" id="garage-car-select" onchange="toggleCustomGarageCar(this)">
+            <option value="">-- Chọn hãng &amp; dòng xe --</option>
+            <optgroup label="Toyota">
+              <option value="Toyota Camry">Toyota Camry</option>
+              <option value="Toyota Corolla Cross">Toyota Corolla Cross</option>
+              <option value="Toyota Vios">Toyota Vios</option>
+              <option value="Toyota Fortuner">Toyota Fortuner</option>
+            </optgroup>
+            <optgroup label="Honda">
+              <option value="Honda CR-V">Honda CR-V</option>
+              <option value="Honda City">Honda City</option>
+              <option value="Honda Civic">Honda Civic</option>
+            </optgroup>
+            <optgroup label="Ford">
+              <option value="Ford Ranger Wildtrak">Ford Ranger Wildtrak</option>
+              <option value="Ford Everest">Ford Everest</option>
+              <option value="Ford Territory">Ford Territory</option>
+            </optgroup>
+            <optgroup label="Mazda">
+              <option value="Mazda CX-5">Mazda CX-5</option>
+              <option value="Mazda 3">Mazda 3</option>
+            </optgroup>
+            <optgroup label="BMW &amp; Mercedes-Benz">
+              <option value="BMW 320i">BMW 320i</option>
+              <option value="BMW X3">BMW X3</option>
+              <option value="Mercedes-Benz C200">Mercedes-Benz C200</option>
+              <option value="Mercedes-Benz GLC 300">Mercedes-Benz GLC 300</option>
+            </optgroup>
+            <optgroup label="Hãng khác">
+              <option value="Hyundai Santa Fe">Hyundai Santa Fe</option>
+              <option value="Hyundai Accent">Hyundai Accent</option>
+              <option value="Kia Seltos">Kia Seltos</option>
+              <option value="VinFast VF 8">VinFast VF 8</option>
+              <option value="Khác">Dòng xe khác (tự nhập)</option>
+            </optgroup>
+          </select>
+          <input type="text" id="garage-car-custom" maxlength="100" placeholder="Nhập hãng và dòng xe của bạn..." style="display:none;margin-top:4px;" />
         </div>
 
         <!-- 3. HỌ VÀ TÊN -->
         <div class="service-group">
           <label>Họ và tên chủ xe <span style="color:#e63946">*</span></label>
-          <input type="text" name="CustomerName" minlength="2" maxlength="100" value="@(customerUser?.Name ?? "")" placeholder="Ví dụ: Nguyễn Văn A" required />
+          <input type="text" name="CustomerName" minlength="2" maxlength="100" title="Vui lòng nhập họ và tên từ 2 đến 100 ký tự" value="@(customerUser?.Name ?? "")" placeholder="Ví dụ: Nguyễn Văn A" required />
         </div>
 
         <!-- 4. SỐ ĐIỆN THOẠI -->
         <div class="service-group">
           <label>Số điện thoại liên hệ <span style="color:#e63946">*</span></label>
-          <input type="tel" name="PhoneNumber" pattern="0[3|5|7|8|9][0-9]{8}" title="Vui lòng nhập số điện thoại gồm 10 chữ số hợp lệ (bắt đầu bằng 03, 05, 07, 08, 09)" value="@(customerUser?.Phone ?? "")" placeholder="Ví dụ: 0901234567" required />
+          <input type="tel" name="PhoneNumber" pattern="0[35789][0-9]{8}" minlength="10" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" title="Vui lòng nhập số điện thoại Việt Nam gồm đúng 10 chữ số (bắt đầu bằng 03, 05, 07, 08, 09)" value="@(customerUser?.Phone ?? "")" placeholder="Ví dụ: 0901234567" required />
         </div>
 
         <!-- 5. CHỌN GÓI DỊCH VỤ -->
@@ -212,7 +269,15 @@
         <!-- 8. MÔ TẢ TRIỆU CHỨNG HOẶC YÊU CẦU -->
         <div class="service-group full-width">
           <label>Mô tả tình trạng xe hoặc yêu cầu riêng (nếu có)</label>
-          <textarea name="CustomerNotes" rows="3" placeholder="Ví dụ: Xe có tiếng kêu lạ ở gầm khi đi qua gờ giảm tốc, cần kiểm tra thêm máy lạnh..."></textarea>
+          <select id="quick-service-note" onchange="if(this.value){document.getElementById('customer-notes-input').value=this.value;}" style="margin-bottom:4px;">
+            <option value="">-- Chọn nhanh tình trạng xe thường gặp --</option>
+            <option value="Bảo dưỡng định kỳ theo mốc km, kiểm tra dầu máy và lọc gió.">Bảo dưỡng định kỳ theo mốc km</option>
+            <option value="Xe có tiếng kêu lạ ở gầm khi đi qua gờ giảm tốc.">Có tiếng kêu lạ ở gầm xe</option>
+            <option value="Điều hòa làm mát yếu, cần kiểm tra gas lạnh và lọc gió cabin.">Điều hòa làm mát yếu</option>
+            <option value="Phanh có tiếng rít, cần kiểm tra bố thắng và đĩa phanh.">Phanh có tiếng rít / mòn</option>
+            <option value="Cần kiểm tra ắc quy, hệ thống đèn chiếu sáng và lốp xe.">Kiểm tra ắc quy, đèn &amp; lốp</option>
+          </select>
+          <textarea name="CustomerNotes" id="customer-notes-input" rows="3" maxlength="500" placeholder="Ví dụ: Xe có tiếng kêu lạ ở gầm khi đi qua gờ giảm tốc, cần kiểm tra thêm máy lạnh..."></textarea>
         </div>
       </div>
 
@@ -227,6 +292,22 @@
 </div>
 
 <script>
+  function toggleCustomGarageCar(sel) {
+    var customInp = document.getElementById('garage-car-custom');
+    if (!customInp) return;
+    if (sel.value === 'Khác') {
+      sel.removeAttribute('name');
+      customInp.setAttribute('name', 'CarBrandAndModel');
+      customInp.style.display = 'block';
+      customInp.focus();
+    } else {
+      customInp.removeAttribute('name');
+      customInp.value = '';
+      customInp.style.display = 'none';
+      sel.setAttribute('name', 'CarBrandAndModel');
+    }
+  }
+
   function toggleOtherService(show) {
     var inp = document.getElementById('other-service-input');
     if (!inp) return;

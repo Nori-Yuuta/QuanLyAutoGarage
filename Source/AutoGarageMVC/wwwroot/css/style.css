@@ -94,14 +94,18 @@ button, input, select, textarea, .btn, .btn-submit, .service-submit-btn, .val-su
 .dropdown li a:hover { background: #fff3cd; color: #c97d00; }
 
 .dropdown-group {
-  padding: 10px 20px;
-  font-weight: 700;
-  color: #999;
-  font-size: 12px;
+  padding: 9px 18px;
+  margin-top: 4px;
+  font-weight: 800;
+  background: #0b0f19;
+  color: #f5c518;
+  font-size: 11px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  border-top: 1px solid #eee;
+  border-top: 1px solid rgba(245, 197, 24, 0.35);
+  border-bottom: 1px solid rgba(245, 197, 24, 0.25);
 }
-.dropdown-group:first-child { border-top: none; }
+.dropdown-group:first-child { border-top: none; margin-top: 0; }
 .dropdown-group ul { list-style: none; padding-left: 8px; }
 .dropdown-group ul li a {
   font-weight: 400;

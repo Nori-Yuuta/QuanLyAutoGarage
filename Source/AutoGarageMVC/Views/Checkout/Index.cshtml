@@ -25,13 +25,13 @@
       <h3 class="form-section-title">Người nhận</h3>
       <div class="form-group">
         <label>Họ và tên người nhận *</label>
-        <input asp-for="Name" class="form-control" placeholder="Nguyễn Văn A" required />
+        <input asp-for="Name" class="form-control" minlength="2" maxlength="100" title="Vui lòng nhập họ và tên từ 2 đến 100 ký tự" placeholder="Nguyễn Văn A" required />
         <span asp-validation-for="Name" style="color:#e63946;font-size:12px"></span>
       </div>
 
       <div class="form-group">
         <label>Số điện thoại *</label>
-        <input asp-for="Phone" class="form-control" type="tel" pattern="0[3|5|7|8|9][0-9]{8}" title="Vui lòng nhập số điện thoại hợp lệ gồm 10 chữ số (bắt đầu bằng 03, 05, 07, 08 hoặc 09)" placeholder="0901 234 567" required />
+        <input asp-for="Phone" class="form-control" type="tel" pattern="0[35789][0-9]{8}" minlength="10" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" title="Vui lòng nhập số điện thoại Việt Nam gồm đúng 10 chữ số (bắt đầu bằng 03, 05, 07, 08, 09)" placeholder="0901234567" required />
         <span asp-validation-for="Phone" style="color:#e63946;font-size:12px"></span>
       </div>
 

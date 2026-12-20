@@ -7,13 +7,13 @@
   <link rel="stylesheet" href="~/css/page.css" />
 }
 
-<section class="page-hero">
+<section class="page-hero" style="padding:108px 40px 56px;margin-bottom:0;">
   <div class="page-hero-content">
     <span class="page-hero-badge">PHỤ KIỆN CAO CẤP</span>
     <h1>Phụ Kiện Ô Tô Chính Hãng</h1>
     <p>Nâng cấp xế yêu với các sản phẩm nội ngoại thất, phụ tùng chất lượng cao.</p>
   </div>
-  <div class="filter-tabs">
+  <div class="filter-tabs" style="margin-top:26px;position:relative;z-index:2;">
     <a href="/Accessories" class="filter-tab @(ViewBag.Cat == null ? "active" : "")">Tất cả</a>
     @foreach (var c in (string[])ViewBag.AllCategories)
     {
@@ -22,8 +22,8 @@
   </div>
 </section>
 
-<section class="page-section" style="padding-top:0">
-  <div class="grid">
+<section class="page-section" style="padding-top:48px;position:relative;z-index:1;">
+  <div class="grid" style="margin-top:0;">
     @foreach (var acc in Model)
     {
       <a class="card" href="/Product/Detail?type=acc&id=@acc.Id">
