@@ -266,7 +266,7 @@
                 </span>
                 @if (!string.IsNullOrWhiteSpace(car.ImageUrl) && (car.ImageUrl.StartsWith("/") || car.ImageUrl.StartsWith("http") || car.ImageUrl.StartsWith("data:image/")))
                 {
-                  <img src="@car.ImageUrl" alt="@car.Name" style="width:100%;height:100%;object-fit:cover;transition:transform 0.35s;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'" />
+                  <img src="@car.ImageUrl" alt="@car.Name" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;transition:transform 0.35s;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'" onerror="this.style.display='none'" />
                 }
                 else
                 {

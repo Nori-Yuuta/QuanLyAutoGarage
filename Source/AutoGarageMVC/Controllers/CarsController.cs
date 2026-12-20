@@ -97,7 +97,27 @@ public class CarsController : Controller
         ViewBag.CurrentPage = page;
         ViewBag.TotalPages = totalPages;
 
-        return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        var items = query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => new Car
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Brand = c.Brand,
+                Price = c.Price,
+                PriceNumeric = c.PriceNumeric,
+                ImageUrl = c.ImageUrl,
+                Year = c.Year,
+                Fuel = c.Fuel,
+                Transmission = c.Transmission,
+                Seats = c.Seats,
+                Stock = c.Stock,
+                Status = c.Status
+            })
+            .ToList();
+
+        return View(items);
     }
 
     // 2. SO SÁNH XE (CAR COMPARISON TOOL)

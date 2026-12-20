@@ -78,10 +78,11 @@
       <!-- IMPORT EXCEL CÓ AI HỖ TRỢ -->
       <div style="background:#f0f9ff;padding:12px;border-radius:8px;border:1px dashed #38bdf8;margin-bottom:15px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <label style="font-weight:700;font-size:13px;color:#0369a1;margin:0">✨ Nhập hàng loạt từ Excel (.xlsx) — AI tự nhận diện danh mục &amp; thông số:</label>
+          <label style="font-weight:700;font-size:13px;color:#0369a1;margin:0">✨ Nhập hàng loạt từ Excel (.xlsx / .csv) — AI tự nhận diện danh mục &amp; thông số:</label>
           <button type="button" onclick="previewAccExcel()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">AI Phân Tích &amp; Xem Trước</button>
         </div>
-        <input type="file" id="acc-excel-file" name="excelFile" accept=".xlsx" style="margin-top:8px;display:block;width:100%" />
+        <input type="file" id="acc-excel-file" name="excelFile" accept=".xlsx,.csv" onchange="toggleAccExcelMode(this)" style="margin-top:8px;display:block;width:100%" />
+        <small style="display:block;margin-top:4px;color:#0369a1;font-size:11.5px">Khi chọn file Excel/CSV để nhập hàng loạt, bạn có thể bỏ trống các ô bên dưới và nhấn thẳng <strong>Lưu Dữ Liệu</strong>.</small>
         <div id="acc-excel-preview" style="display:none;margin-top:10px;max-height:160px;overflow:auto;background:#fff;border:1px solid #bae6fd;border-radius:6px;padding:8px;font-size:12px;"></div>
       </div>
 
@@ -197,6 +198,9 @@
     function openAccModal() {
       document.getElementById('modal-acc-title').textContent = 'Thêm Phụ Kiện Mới';
       document.getElementById('acc-id').value = '0';
+      const excelInp = document.getElementById('acc-excel-file');
+      if (excelInp) excelInp.value = '';
+      toggleAccExcelMode(excelInp);
       document.getElementById('acc-name').value = '';
       document.getElementById('acc-category').value = 'Nội thất';
       document.getElementById('acc-price').value = '';
@@ -220,6 +224,9 @@
     function editAcc(acc) {
       document.getElementById('modal-acc-title').textContent = 'Chỉnh Sửa Phụ Kiện';
       document.getElementById('acc-id').value = acc.Id;
+      const excelInp = document.getElementById('acc-excel-file');
+      if (excelInp) excelInp.value = '';
+      toggleAccExcelMode(excelInp);
       document.getElementById('acc-name').value = acc.Name || '';
       document.getElementById('acc-category').value = acc.Category || 'Nội thất';
       document.getElementById('acc-price').value = acc.Price || '';
@@ -240,22 +247,36 @@
       document.getElementById('acc-modal').style.display = 'flex';
     }
 
+    function toggleAccExcelMode(fileInput) {
+      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+      const nameEl = document.getElementById('acc-name');
+      if (nameEl) nameEl.required = !hasFile;
+    }
+
     async function previewAccExcel() {
       const fileInput = document.getElementById('acc-excel-file');
       const box = document.getElementById('acc-excel-preview');
       if (!fileInput.files || !fileInput.files.length) {
-        if (window.Toast) Toast.warning('Chưa chọn file', 'Vui lòng chọn file Excel (.xlsx) trước khi phân tích!');
+        if (window.Toast) Toast.warning('Chưa chọn file', 'Vui lòng chọn file Excel (.xlsx hoặc .csv) trước khi phân tích!');
         return;
       }
+      toggleAccExcelMode(fileInput);
       const fd = new FormData();
       fd.append('excelFile', fileInput.files[0]);
+      const tokenEl = document.querySelector('#acc-modal input[name="__RequestVerificationToken"]');
+      if (tokenEl) fd.append('__RequestVerificationToken', tokenEl.value);
+
       box.style.display = 'block';
       box.innerHTML = '<span style="color:#0284c7">✨ AI đang đọc và lọc thông số phụ kiện từ file Excel...</span>';
       try {
         const res = await fetch('/Admin/PreviewAccessoriesExcel', { method: 'POST', body: fd });
+        if (!res.ok) {
+          box.innerHTML = '<span style="color:#dc2626">Máy chủ từ chối yêu cầu (HTTP ' + res.status + '). Vui lòng tải lại trang (F5) và thử lại.</span>';
+          return;
+        }
         const data = await res.json();
         if (!data.ok || !data.items || !data.items.length) {
-          box.innerHTML = '<span style="color:#dc2626">Không trích xuất được dữ liệu phụ kiện nào từ file Excel.</span>';
+          box.innerHTML = '<span style="color:#dc2626">' + (data.message || 'Không trích xuất được dữ liệu phụ kiện nào từ file Excel.') + '</span>';
           return;
         }
         if (data.items.length === 1) {

@@ -20,39 +20,125 @@ public class ExcelImportService
         "Pioneer", "Zestech", "Vietmap", "70mai", "Philips", "Osram", "Denso", "Thule"
     };
 
-    public List<Dictionary<string, string>> ReadFirstSheet(Stream stream)
+    public List<Dictionary<string, string>> ReadFirstSheet(Stream stream, string? fileName = null)
     {
         var result = new List<Dictionary<string, string>>();
         try
         {
-            using var wb = new XLWorkbook(stream);
-            var ws = wb.Worksheets.FirstOrDefault();
-            if (ws == null) return result;
+            using var ms = new MemoryStream();
+            stream.CopyTo(ms);
+            ms.Position = 0;
 
-            var headers = ws.Row(1).CellsUsed().Select(c => c.GetString().Trim()).ToList();
-            foreach (var row in ws.RowsUsed().Skip(1))
+            bool isCsv = !string.IsNullOrWhiteSpace(fileName) &&
+                         fileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
+
+            if (isCsv)
             {
-                var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                bool hasAnyValue = false;
-                for (int i = 0; i < headers.Count; i++)
+                return ReadCsvRows(ms);
+            }
+
+            // Thử đọc như file .xlsx chuẩn trước; nếu không phải gói ZIP/XLSX thì fallback thử CSV
+            try
+            {
+                using var wb = new XLWorkbook(ms);
+                var ws = wb.Worksheets.FirstOrDefault();
+                if (ws == null) return result;
+
+                var headers = ws.Row(1).CellsUsed().Select(c => c.GetString().Trim()).ToList();
+                if (!headers.Any()) return result;
+
+                foreach (var row in ws.RowsUsed().Skip(1))
                 {
-                    var val = row.Cell(i + 1).GetString().Trim();
-                    if (!string.IsNullOrWhiteSpace(val)) hasAnyValue = true;
-                    dict[headers[i]] = val;
+                    var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    bool hasAnyValue = false;
+                    for (int i = 0; i < headers.Count; i++)
+                    {
+                        var val = row.Cell(i + 1).GetString().Trim();
+                        if (!string.IsNullOrWhiteSpace(val)) hasAnyValue = true;
+                        dict[headers[i]] = val;
+                    }
+                    if (hasAnyValue) result.Add(dict);
                 }
-                if (hasAnyValue) result.Add(dict);
+                return result;
+            }
+            catch
+            {
+                ms.Position = 0;
+                return ReadCsvRows(ms);
             }
         }
         catch
         {
             return new List<Dictionary<string, string>>();
         }
+    }
+
+    private static List<Dictionary<string, string>> ReadCsvRows(Stream stream)
+    {
+        var result = new List<Dictionary<string, string>>();
+        using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        var lines = new List<string>();
+        while (reader.ReadLine() is { } line)
+        {
+            if (!string.IsNullOrWhiteSpace(line))
+                lines.Add(line);
+        }
+        if (lines.Count < 2) return result;
+
+        var headers = SplitCsvLine(lines[0]).Select(h => h.Trim()).ToList();
+        for (int r = 1; r < lines.Count; r++)
+        {
+            var cols = SplitCsvLine(lines[r]);
+            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            bool hasAnyValue = false;
+            for (int i = 0; i < headers.Count; i++)
+            {
+                var val = i < cols.Count ? cols[i].Trim() : "";
+                if (!string.IsNullOrWhiteSpace(val)) hasAnyValue = true;
+                dict[headers[i]] = val;
+            }
+            if (hasAnyValue) result.Add(dict);
+        }
         return result;
     }
 
-    public List<Car> ParseCarsSmart(Stream stream)
+    private static List<string> SplitCsvLine(string line)
     {
-        var rows = ReadFirstSheet(stream);
+        var fields = new List<string>();
+        var current = new System.Text.StringBuilder();
+        bool inQuotes = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+            if (c == '"')
+            {
+                if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    current.Append('"');
+                    i++;
+                }
+                else
+                {
+                    inQuotes = !inQuotes;
+                }
+            }
+            else if (c == ',' && !inQuotes)
+            {
+                fields.Add(current.ToString());
+                current.Clear();
+            }
+            else
+            {
+                current.Append(c);
+            }
+        }
+        fields.Add(current.ToString());
+        return fields;
+    }
+
+    public List<Car> ParseCarsSmart(Stream stream, string? fileName = null)
+    {
+        var rows = ReadFirstSheet(stream, fileName);
         var cars = new List<Car>();
 
         foreach (var r in rows)
@@ -123,13 +209,19 @@ public class ExcelImportService
             if (string.IsNullOrWhiteSpace(status))
                 status = stock == 0 ? "Tạm hết hàng" : (stock < 3 ? "Đặt trước" : "Sẵn sàng giao");
 
+            var imageUrl = Pick(r, "Hình", "Ảnh", "ImageUrl", "Image", "Đường dẫn ảnh", "URL ảnh", "Link ảnh");
+            if (string.IsNullOrWhiteSpace(imageUrl))
+            {
+                imageUrl = InferCarImageUrl(brand, name);
+            }
+
             cars.Add(new Car
             {
                 Name = name,
                 Brand = brand,
                 Price = price,
                 PriceNumeric = priceNumeric,
-                ImageUrl = Pick(r, "Hình", "Ảnh", "ImageUrl", "Image") ?? "",
+                ImageUrl = imageUrl,
                 Year = year,
                 Engine = engine,
                 Fuel = fuel,
@@ -147,15 +239,15 @@ public class ExcelImportService
                 Description = string.IsNullOrWhiteSpace(desc) ? null : desc,
                 Stock = stock,
                 Status = status,
-                VinPrefix = Pick(r, "VIN", "Mã VIN", "VinPrefix")
+                VinPrefix = Pick(r, "Số khung VIN", "Số VIN", "Số khung", "Danh sách VIN", "Mã lô khung VIN", "VinNumber", "VinPrefix", "Mã VIN", "VIN")
             });
         }
         return cars;
     }
 
-    public List<Accessory> ParseAccessoriesSmart(Stream stream)
+    public List<Accessory> ParseAccessoriesSmart(Stream stream, string? fileName = null)
     {
-        var rows = ReadFirstSheet(stream);
+        var rows = ReadFirstSheet(stream, fileName);
         var list = new List<Accessory>();
 
         foreach (var r in rows)
@@ -250,6 +342,26 @@ public class ExcelImportService
     {
         var origins = new[] { "Thái Lan", "Việt Nam", "Nhật Bản", "Đức", "Mỹ", "Hàn Quốc", "Indonesia", "Trung Quốc", "Ý" };
         return origins.FirstOrDefault(o => text.Contains(o, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string InferCarImageUrl(string brand, string name)
+    {
+        var key = $"{brand} {name}".ToLowerInvariant();
+        if (key.Contains("ranger") || key.Contains("raptor"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/2022_Ford_Ranger_Wildtrak_Double-Cab_2.0L_Bi-Turbo_4x4.jpg?width=960";
+        if (key.Contains("everest") || key.Contains("ford"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/2022_Ford_Everest_Titanium%2B_2.0L_Bi-Turbo_4x4.jpg?width=960";
+        if (key.Contains("corolla cross") || key.Contains("toyota"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Toyota_Corolla_Cross_HEV_Premium_Luxury.jpg?width=960";
+        if (key.Contains("cr-v") || key.Contains("crv") || key.Contains("honda"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/2023_Honda_CR-V_e-HEV_RS_4WD.jpg?width=960";
+        if (key.Contains("mazda") || key.Contains("cx-5") || key.Contains("cx5"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/2022_Mazda_CX-5_2.0_front.jpg?width=960";
+        if (key.Contains("bmw"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_G20_LCI_320i_Alpine_White_(1).jpg?width=960";
+        if (key.Contains("mercedes") || key.Contains("c200") || key.Contains("c 200") || key.Contains("c300") || key.Contains("glc"))
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-Benz_C_200_AVANTGARDE_(W206)_front.jpg?width=960";
+        return "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Toyota_Corolla_Cross_HEV_Premium_Luxury.jpg?width=960";
     }
 
     private static string InferAccessoryCategory(string text)

@@ -111,8 +111,93 @@ public class AdminController : Controller
     // 2. CARS
     public IActionResult Cars()
     {
-        var cars = _db.Cars.OrderByDescending(c => c.Id).ToList();
+        var cars = _db.Cars
+            .AsNoTracking()
+            .OrderByDescending(c => c.Id)
+            .Select(c => new Car
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Brand = c.Brand,
+                Price = c.Price,
+                ImageUrl = c.ImageUrl,
+                Year = c.Year,
+                Engine = c.Engine,
+                Stock = c.Stock,
+                Status = c.Status
+            })
+            .ToList();
         return View(cars);
+    }
+
+    [HttpGet]
+    public IActionResult GetCarJson(int id)
+    {
+        var c = _db.Cars.AsNoTracking().FirstOrDefault(x => x.Id == id);
+        if (c == null) return NotFound();
+        return Json(new
+        {
+            c.Id,
+            c.Name,
+            c.Brand,
+            c.Price,
+            c.Year,
+            c.Engine,
+            c.Fuel,
+            c.Seats,
+            c.Transmission,
+            c.Origin,
+            c.Power,
+            c.Torque,
+            c.Drivetrain,
+            c.Dimensions,
+            c.Wheelbase,
+            c.GroundClearance,
+            c.FuelConsumption,
+            c.SafetyFeatures,
+            c.Stock,
+            c.Status,
+            c.VinPrefix,
+            c.ImageUrl,
+            c.Description
+        });
+    }
+
+    private static string BuildCarInventoryKey(string? brand, string? name)
+    {
+        var b = string.Join(" ", (brand ?? "").Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var n = string.Join(" ", (name ?? "").Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return $"{b}||{n}";
+    }
+
+    private (List<Car> NewCars, List<Car> DuplicateCars) SplitNewAndDuplicateCars(List<Car> parsedCars)
+    {
+        var existingKeys = _db.Cars
+            .AsNoTracking()
+            .Select(c => new { c.Brand, c.Name })
+            .ToList()
+            .Select(c => BuildCarInventoryKey(c.Brand, c.Name))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var seenKeys = new HashSet<string>(existingKeys, StringComparer.OrdinalIgnoreCase);
+        var newCars = new List<Car>();
+        var duplicateCars = new List<Car>();
+
+        foreach (var car in parsedCars)
+        {
+            var key = BuildCarInventoryKey(car.Brand, car.Name);
+            if (seenKeys.Contains(key))
+            {
+                duplicateCars.Add(car);
+            }
+            else
+            {
+                seenKeys.Add(key);
+                newCars.Add(car);
+            }
+        }
+
+        return (newCars, duplicateCars);
     }
 
     [HttpPost]
@@ -120,19 +205,35 @@ public class AdminController : Controller
     {
         if (excelFile is { Length: > 0 })
         {
-            var cars = _excel.ParseCarsSmart(excelFile.OpenReadStream());
-            if (!cars.Any())
+            var parsedCars = _excel.ParseCarsSmart(excelFile.OpenReadStream(), excelFile.FileName);
+            if (!parsedCars.Any())
             {
                 TempData["ToastType"] = "error";
                 TempData["ToastTitle"] = "File Excel không hợp lệ";
-                TempData["ToastMsg"] = "Không thể đọc dữ liệu từ file Excel. Vui lòng kiểm tra định dạng .xlsx!";
+                TempData["ToastMsg"] = "Không thể đọc dữ liệu từ file. Vui lòng kiểm tra định dạng .xlsx hoặc .csv (UTF-8)!";
                 return RedirectToAction("Cars");
             }
+
+            var (cars, duplicates) = SplitNewAndDuplicateCars(parsedCars);
+            if (!cars.Any())
+            {
+                TempData["ToastType"] = "warning";
+                TempData["ToastTitle"] = "Tất cả xe đã tồn tại trong kho";
+                TempData["ToastMsg"] = $"Đã loại trừ {duplicates.Count} xe vì đã có sẵn trong kho trước đó. Không có xe mới nào được thêm.";
+                return RedirectToAction("Cars");
+            }
+
             _db.Cars.AddRange(cars);
             _db.SaveChanges();
+
+            int createdVins = AutoCreateVehicleUnitsForCars(cars);
+
+            var dupNote = duplicates.Any() ? $" (đã loại trừ {duplicates.Count} xe trùng kho)" : "";
             TempData["ToastType"] = "success";
             TempData["ToastTitle"] = "AI nhập Excel thành công";
-            TempData["ToastMsg"] = $"AI đã phân tích và nhập {cars.Count} xe từ file Excel.";
+            TempData["ToastMsg"] = createdVins > 0
+                ? $"AI đã nhập {cars.Count} mẫu xe mới và thêm {createdVins} số VIN vào Kho Xe Theo VIN{dupNote}."
+                : $"AI đã phân tích và nhập {cars.Count} xe mới từ file Excel{dupNote}.";
             return RedirectToAction("Cars");
         }
 
@@ -222,6 +323,140 @@ public class AdminController : Controller
         return RedirectToAction("Cars");
     }
 
+    private int AutoCreateVehicleUnitsForCars(IEnumerable<Car> cars)
+    {
+        var defaultDealerId = _db.Dealers
+            .AsNoTracking()
+            .Where(d => d.IsActive)
+            .OrderBy(d => d.Id)
+            .Select(d => (int?)d.Id)
+            .FirstOrDefault();
+
+        var existingVins = _db.VehicleUnits
+            .AsNoTracking()
+            .Select(v => v.VinNumber)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var colors = new[] { "Trắng Ngọc Trai", "Đen Ánh Kim", "Xám Bạc Kim Loại", "Đỏ Pha Lê", "Xanh Đậm" };
+        const string alphabet = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789";
+        var rng = Random.Shared;
+        var newUnits = new List<VehicleUnit>();
+        var now = DateTime.Now;
+        bool updatedPrefix = false;
+
+        foreach (var car in cars)
+        {
+            var rawVinField = (car.VinPrefix ?? "").Trim();
+            var excelVinTokens = rawVinField
+                .Split(new[] { ',', ';', '\n', '\r', '|' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(t => t.Trim().ToUpperInvariant())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Distinct()
+                .ToList();
+
+            // Trường hợp 1: File Excel chứa trực tiếp danh sách số VIN cụ thể (mỗi mã >= 10 ký tự hoặc nhiều mã cách nhau dấu phẩy/chấm phẩy)
+            var explicitVins = excelVinTokens
+                .Where(t => t.Length >= 10 || excelVinTokens.Count > 1)
+                .ToList();
+
+            if (explicitVins.Any())
+            {
+                int idx = 1;
+                foreach (var vin in explicitVins)
+                {
+                    if (existingVins.Contains(vin)) continue;
+                    existingVins.Add(vin);
+
+                    var shortPrefix = new string(vin.Where(char.IsLetterOrDigit).Take(4).ToArray()).ToUpperInvariant();
+                    if (shortPrefix.Length < 4) shortPrefix = (shortPrefix + "AGVN").Substring(0, 4);
+
+                    newUnits.Add(new VehicleUnit
+                    {
+                        CarId = car.Id,
+                        DealerId = defaultDealerId,
+                        VinNumber = vin,
+                        EngineNumber = $"ENG-{shortPrefix}-{car.Id % 100:D2}{idx:D3}",
+                        ExteriorColor = colors[(idx - 1) % colors.Length],
+                        InteriorColor = "Đen Da Cao Cấp",
+                        Status = "Sẵn sàng giao",
+                        Note = $"Nhập số VIN từ file Excel ({car.Name})",
+                        ArrivalDate = now,
+                        CreatedAt = now
+                    });
+                    idx++;
+                }
+
+                // Lưu prefix 4-10 ký tự đầu để gọn gàng trong bảng Cars
+                if (rawVinField.Length > 20)
+                {
+                    car.VinPrefix = new string(explicitVins[0].Take(6).ToArray());
+                    updatedPrefix = true;
+                }
+                continue;
+            }
+
+            // Trường hợp 2: Cột VIN là mã lô ngắn (VD: RL0F) hoặc để trống -> tự sinh theo số lượng tồn kho
+            if (car.Stock <= 0) continue;
+            var unitCount = Math.Min(car.Stock, 50);
+
+            var rawPrefix = !string.IsNullOrWhiteSpace(rawVinField) ? rawVinField : car.Brand;
+            var cleanPrefix = new string((rawPrefix ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+            if (cleanPrefix.Length < 4) cleanPrefix = (cleanPrefix + "AGVN").Substring(0, 4);
+            var prefix4 = cleanPrefix.Substring(0, 4);
+
+            if (string.IsNullOrWhiteSpace(car.VinPrefix))
+            {
+                car.VinPrefix = prefix4;
+                updatedPrefix = true;
+            }
+
+            var yearCode = (car.Year > 0 ? car.Year : now.Year) % 100;
+            var basePart = $"{prefix4}{yearCode:D2}{car.Id % 1000:D3}";
+
+            for (int i = 1; i <= unitCount; i++)
+            {
+                string vin;
+                int attempt = 0;
+                do
+                {
+                    var suffixChars = new char[4];
+                    for (int k = 0; k < 4; k++)
+                        suffixChars[k] = alphabet[rng.Next(alphabet.Length)];
+                    var seq = (i + attempt) % 10000;
+                    vin = $"{basePart}{seq:D4}{new string(suffixChars)}";
+                    attempt++;
+                } while (existingVins.Contains(vin));
+
+                existingVins.Add(vin);
+                newUnits.Add(new VehicleUnit
+                {
+                    CarId = car.Id,
+                    DealerId = defaultDealerId,
+                    VinNumber = vin,
+                    EngineNumber = $"ENG-{prefix4}-{car.Id % 100:D2}{i:D3}",
+                    ExteriorColor = colors[(i - 1) % colors.Length],
+                    InteriorColor = "Đen Da Cao Cấp",
+                    Status = "Sẵn sàng giao",
+                    Note = $"Tự động tạo từ mã lô VIN {prefix4} ({car.Name})",
+                    ArrivalDate = now,
+                    CreatedAt = now
+                });
+            }
+        }
+
+        if (newUnits.Any())
+        {
+            _db.VehicleUnits.AddRange(newUnits);
+            _db.SaveChanges();
+        }
+        else if (updatedPrefix)
+        {
+            _db.SaveChanges();
+        }
+
+        return newUnits.Count;
+    }
+
     [HttpPost]
     public IActionResult DeleteCar(int id)
     {
@@ -258,12 +493,12 @@ public class AdminController : Controller
     {
         if (excelFile is { Length: > 0 })
         {
-            var accs = _excel.ParseAccessoriesSmart(excelFile.OpenReadStream());
+            var accs = _excel.ParseAccessoriesSmart(excelFile.OpenReadStream(), excelFile.FileName);
             if (!accs.Any())
             {
                 TempData["ToastType"] = "error";
                 TempData["ToastTitle"] = "File Excel không hợp lệ";
-                TempData["ToastMsg"] = "Không thể đọc dữ liệu phụ kiện từ file Excel!";
+                TempData["ToastMsg"] = "Không thể đọc dữ liệu phụ kiện từ file .xlsx hoặc .csv!";
                 return RedirectToAction("Accessories");
             }
             _db.Accessories.AddRange(accs);
@@ -1273,23 +1508,58 @@ public class AdminController : Controller
     public IActionResult PreviewCarsExcel(IFormFile? excelFile)
     {
         if (excelFile is not { Length: > 0 })
-            return Json(new { ok = false });
+            return Json(new { ok = false, message = "Vui lòng chọn file Excel (.xlsx hoặc .csv)!" });
 
-        var items = _excel.ParseCarsSmart(excelFile.OpenReadStream());
-        if (!items.Any())
-            return Json(new { ok = false, message = "File Excel không hợp lệ hoặc không có dữ liệu." });
-        return Json(new { ok = true, items });
+        var parsed = _excel.ParseCarsSmart(excelFile.OpenReadStream(), excelFile.FileName);
+        if (!parsed.Any())
+            return Json(new { ok = false, message = "Không đọc được dữ liệu xe. Vui lòng kiểm tra định dạng file .xlsx hoặc .csv (UTF-8)!" });
+
+        var (newCars, dupCars) = SplitNewAndDuplicateCars(parsed);
+        var dupSet = dupCars.ToHashSet();
+
+        var items = parsed.Select(c => new
+        {
+            c.Name,
+            c.Brand,
+            c.Price,
+            c.Year,
+            c.Engine,
+            c.Fuel,
+            c.Seats,
+            c.Transmission,
+            c.Origin,
+            c.Power,
+            c.Torque,
+            c.Drivetrain,
+            c.Dimensions,
+            c.Wheelbase,
+            c.GroundClearance,
+            c.FuelConsumption,
+            c.SafetyFeatures,
+            c.Description,
+            c.ImageUrl,
+            c.VinPrefix,
+            isDuplicate = dupSet.Contains(c)
+        }).ToList();
+
+        return Json(new
+        {
+            ok = true,
+            items,
+            newCount = newCars.Count,
+            duplicateCount = dupCars.Count
+        });
     }
 
     [HttpPost]
     public IActionResult PreviewAccessoriesExcel(IFormFile? excelFile)
     {
         if (excelFile is not { Length: > 0 })
-            return Json(new { ok = false });
+            return Json(new { ok = false, message = "Vui lòng chọn file Excel (.xlsx hoặc .csv)!" });
 
-        var items = _excel.ParseAccessoriesSmart(excelFile.OpenReadStream());
+        var items = _excel.ParseAccessoriesSmart(excelFile.OpenReadStream(), excelFile.FileName);
         if (!items.Any())
-            return Json(new { ok = false, message = "File Excel không hợp lệ hoặc không có dữ liệu." });
+            return Json(new { ok = false, message = "Không đọc được dữ liệu phụ kiện. Vui lòng kiểm tra định dạng file .xlsx hoặc .csv (UTF-8)!" });
         return Json(new { ok = true, items });
     }
 

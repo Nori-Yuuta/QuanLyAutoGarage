@@ -5,6 +5,8 @@
     ViewBag.Heading = "Quản Lý Danh Sách Xe";
 }
 
+<partial name="_CarManagementTabs" />
+
 <div class="tab-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
   <h2>Danh Sách Xe (@Model.Count)</h2>
   <div style="display:flex;gap:10px">
@@ -35,7 +37,7 @@
           <td>
             @if (!string.IsNullOrWhiteSpace(c.ImageUrl) && (c.ImageUrl.StartsWith("/") || c.ImageUrl.StartsWith("http") || c.ImageUrl.StartsWith("data:image/")))
             {
-              <img src="@c.ImageUrl" style="width:50px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #ddd;" />
+              <img src="@c.ImageUrl" loading="lazy" decoding="async" style="width:50px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #ddd;background:#f3f4f6;" onerror="this.style.display='none'" />
             }
             else
             {
@@ -52,7 +54,7 @@
           <td>@c.Year</td>
           <td>@c.Engine</td>
           <td style="white-space:nowrap">
-            <button class="admin-btn warning" style="padding:6px 12px;font-size:12px;" onclick='editCar(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(c)))'>Sửa</button>
+            <button type="button" class="admin-btn warning" style="padding:6px 12px;font-size:12px;" onclick="editCarById(@c.Id)">Sửa</button>
             <form method="post" action="/Admin/DeleteCar" style="display:inline" data-confirm="Bạn có chắc muốn xóa xe @c.Name?">
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@c.Id" />
@@ -78,10 +80,11 @@
       <!-- IMPORT EXCEL CÓ AI HỖ TRỢ -->
       <div style="background:#f0f9ff;padding:12px;border-radius:8px;border:1px dashed #38bdf8;margin-bottom:15px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <label style="font-weight:700;font-size:13px;color:#0369a1;margin:0">✨ Nhập hàng loạt từ Excel (.xlsx) — AI tự nhận diện hãng &amp; thông số xe:</label>
+          <label style="font-weight:700;font-size:13px;color:#0369a1;margin:0">✨ Nhập hàng loạt từ Excel (.xlsx / .csv) — AI tự nhận diện hãng &amp; thông số xe:</label>
           <button type="button" onclick="previewCarsExcel()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">AI Phân Tích &amp; Xem Trước</button>
         </div>
-        <input type="file" id="car-excel-file" name="excelFile" accept=".xlsx" style="margin-top:8px;display:block;width:100%" />
+        <input type="file" id="car-excel-file" name="excelFile" accept=".xlsx,.csv" onchange="toggleCarExcelMode(this)" style="margin-top:8px;display:block;width:100%" />
+        <small style="display:block;margin-top:4px;color:#0369a1;font-size:11.5px">Hỗ trợ nhập trực tiếp <strong>số VIN từ file Excel</strong> (nhiều số cách nhau bằng dấu <code>,</code> hoặc <code>;</code>) vào tab <strong>Kho Xe Theo VIN</strong>; nếu chỉ ghi mã lô ngắn (VD: <code>RL0F</code>) hệ thống sẽ tự sinh theo tồn kho.</small>
         <div id="car-excel-preview" style="display:none;margin-top:10px;max-height:160px;overflow:auto;background:#fff;border:1px solid #bae6fd;border-radius:6px;padding:8px;font-size:12px;"></div>
       </div>
 
@@ -176,12 +179,17 @@
 
       <div style="margin-top:12px">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Chọn file ảnh xe từ máy tính (Khuyến nghị):</label>
-        <input type="file" name="imageFile" accept="image/*" style="width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;background:#f9f9fa;" />
+        <input type="file" id="car-img-file" name="imageFile" accept="image/*" onchange="previewCarImageFile(this)" style="width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;background:#f9f9fa;" />
       </div>
 
       <div style="margin-top:10px">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Hoặc dán đường dẫn ảnh (URL):</label>
-        <input type="text" id="car-img" name="ImageUrl" placeholder="https://... hoặc /uploads/..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+        <input type="text" id="car-img" name="ImageUrl" oninput="previewCarImageUrl(this.value)" placeholder="https://... hoặc /uploads/..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px" />
+      </div>
+
+      <div id="car-img-preview-box" style="display:none;margin-top:12px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;">
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">Xem trước ảnh xe:</div>
+        <img id="car-img-preview" src="" alt="Xem trước ảnh xe" style="width:100%;max-height:220px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;display:block;background:#fff;" onerror="document.getElementById('car-img-preview-box').style.display='none'" />
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:12px">
@@ -218,9 +226,20 @@
 
 @section Scripts {
   <script>
+    function toggleCarExcelMode(fileInput) {
+      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+      ['car-name', 'car-brand', 'car-price'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.required = !hasFile;
+      });
+    }
+
     function openCarModal() {
       document.getElementById('modal-car-title').textContent = 'Thêm Xe Mới';
       document.getElementById('car-id').value = '0';
+      const excelInp = document.getElementById('car-excel-file');
+      if (excelInp) excelInp.value = '';
+      toggleCarExcelMode(excelInp);
       document.getElementById('car-name').value = '';
       document.getElementById('car-brand').value = '';
       document.getElementById('car-price').value = '';
@@ -242,14 +261,58 @@
       document.getElementById('car-status').value = 'Sẵn sàng giao';
       document.getElementById('car-vin').value = '';
       document.getElementById('car-img').value = '';
+      const imgFileInp = document.getElementById('car-img-file');
+      if (imgFileInp) imgFileInp.value = '';
+      previewCarImageUrl('');
       document.getElementById('car-desc').value = '';
       document.getElementById('car-excel-preview').style.display = 'none';
       document.getElementById('car-modal').style.display = 'flex';
     }
 
+    async function editCarById(id) {
+      try {
+        const res = await fetch('/Admin/GetCarJson?id=' + encodeURIComponent(id));
+        if (!res.ok) {
+          if (window.Toast) Toast.error('Lỗi tải dữ liệu', 'Không tải được thông tin xe #' + id + '!');
+          return;
+        }
+        const car = await res.json();
+        editCar({
+          Id: car.id,
+          Name: car.name,
+          Brand: car.brand,
+          Price: car.price,
+          Year: car.year,
+          Engine: car.engine,
+          Fuel: car.fuel,
+          Seats: car.seats,
+          Transmission: car.transmission,
+          Origin: car.origin,
+          Power: car.power,
+          Torque: car.torque,
+          Drivetrain: car.drivetrain,
+          Dimensions: car.dimensions,
+          Wheelbase: car.wheelbase,
+          GroundClearance: car.groundClearance,
+          FuelConsumption: car.fuelConsumption,
+          SafetyFeatures: car.safetyFeatures,
+          Stock: car.stock,
+          Status: car.status,
+          VinPrefix: car.vinPrefix,
+          ImageUrl: car.imageUrl,
+          Description: car.description
+        });
+      } catch (err) {
+        if (window.Toast) Toast.error('Lỗi kết nối', 'Không thể tải dữ liệu xe để chỉnh sửa.');
+      }
+    }
+
     function editCar(car) {
       document.getElementById('modal-car-title').textContent = 'Chỉnh Sửa Thông Tin Xe';
       document.getElementById('car-id').value = car.Id;
+      const excelInp = document.getElementById('car-excel-file');
+      if (excelInp) excelInp.value = '';
+      toggleCarExcelMode(excelInp);
       document.getElementById('car-name').value = car.Name || '';
       document.getElementById('car-brand').value = car.Brand || '';
       document.getElementById('car-price').value = car.Price || '';
@@ -271,6 +334,9 @@
       document.getElementById('car-status').value = car.Status || 'Sẵn sàng giao';
       document.getElementById('car-vin').value = car.VinPrefix || '';
       document.getElementById('car-img').value = car.ImageUrl || '';
+      const imgFileInp = document.getElementById('car-img-file');
+      if (imgFileInp) imgFileInp.value = '';
+      previewCarImageUrl(car.ImageUrl || '');
       document.getElementById('car-desc').value = car.Description || '';
       document.getElementById('car-excel-preview').style.display = 'none';
       document.getElementById('car-modal').style.display = 'flex';
@@ -280,18 +346,26 @@
       const fileInput = document.getElementById('car-excel-file');
       const box = document.getElementById('car-excel-preview');
       if (!fileInput.files || !fileInput.files.length) {
-        if (window.Toast) Toast.warning('Chưa chọn file', 'Vui lòng chọn file Excel (.xlsx) trước khi phân tích!');
+        if (window.Toast) Toast.warning('Chưa chọn file', 'Vui lòng chọn file Excel (.xlsx hoặc .csv) trước khi phân tích!');
         return;
       }
+      toggleCarExcelMode(fileInput);
       const fd = new FormData();
       fd.append('excelFile', fileInput.files[0]);
+      const tokenEl = document.querySelector('#car-modal input[name="__RequestVerificationToken"]');
+      if (tokenEl) fd.append('__RequestVerificationToken', tokenEl.value);
+
       box.style.display = 'block';
       box.innerHTML = '<span style="color:#0284c7">✨ AI đang đọc và lọc thông số xe từ file Excel...</span>';
       try {
         const res = await fetch('/Admin/PreviewCarsExcel', { method: 'POST', body: fd });
+        if (!res.ok) {
+          box.innerHTML = '<span style="color:#dc2626">Máy chủ từ chối yêu cầu (HTTP ' + res.status + '). Vui lòng tải lại trang (F5) và thử lại.</span>';
+          return;
+        }
         const data = await res.json();
         if (!data.ok || !data.items || !data.items.length) {
-          box.innerHTML = '<span style="color:#dc2626">Không trích xuất được dữ liệu xe nào từ file Excel.</span>';
+          box.innerHTML = '<span style="color:#dc2626">' + (data.message || 'Không trích xuất được dữ liệu xe nào từ file Excel.') + '</span>';
           return;
         }
         if (data.items.length === 1) {
@@ -313,17 +387,64 @@
           document.getElementById('car-clearance').value = c.groundClearance || '';
           document.getElementById('car-fuelcons').value = c.fuelConsumption || '';
           document.getElementById('car-safety').value = c.safetyFeatures || '';
+          document.getElementById('car-img').value = c.imageUrl || '';
+          previewCarImageUrl(c.imageUrl || '');
           document.getElementById('car-desc').value = c.description || '';
         }
-        let html = '<div style="font-weight:700;color:#0369a1;margin-bottom:6px">AI đã lọc được ' + data.items.length + ' xe (Nhấn "Lưu Dữ Liệu" để nhập hàng loạt):</div>';
-        html += '<table style="width:100%;border-collapse:collapse;font-size:11.5px;"><thead><tr style="background:#e0f2fe"><th style="padding:4px;text-align:left">Hãng</th><th style="padding:4px;text-align:left">Tên xe</th><th style="padding:4px;text-align:left">Giá</th><th style="padding:4px;text-align:left">Động cơ / Công suất</th><th style="padding:4px;text-align:left">Hộp số / Dẫn động</th></tr></thead><tbody>';
+        const newCount = data.newCount != null ? data.newCount : data.items.length;
+        const dupCount = data.duplicateCount != null ? data.duplicateCount : 0;
+        let summaryHtml = '<div style="font-weight:700;color:#0369a1;margin-bottom:6px">AI đã lọc được ' + data.items.length + ' xe — <span style="color:#15803d">Thêm mới: ' + newCount + ' xe</span>';
+        if (dupCount > 0) {
+          summaryHtml += ' • <span style="color:#b45309">Loại trừ đã có trong kho: ' + dupCount + ' xe</span>';
+        }
+        summaryHtml += ' (Nhấn "Lưu Dữ Liệu" để nhập):</div>';
+        let html = summaryHtml;
+        html += '<table style="width:100%;border-collapse:collapse;font-size:11.5px;"><thead><tr style="background:#e0f2fe"><th style="padding:5px;text-align:left">Trạng thái</th><th style="padding:5px;text-align:left">Ảnh xe</th><th style="padding:5px;text-align:left">Hãng</th><th style="padding:5px;text-align:left">Tên xe</th><th style="padding:5px;text-align:left">Giá</th><th style="padding:5px;text-align:left">VIN / Mã lô</th></tr></thead><tbody>';
         data.items.forEach(c => {
-          html += '<tr style="border-top:1px solid #e2e8f0"><td style="padding:4px">' + (c.brand || '') + '</td><td style="padding:4px"><strong>' + (c.name || '') + '</strong></td><td style="padding:4px;white-space:nowrap">' + (c.price || '') + '</td><td style="padding:4px">' + [c.engine, c.power].filter(Boolean).join(' • ') + '</td><td style="padding:4px">' + [c.transmission, c.drivetrain].filter(Boolean).join(' • ') + '</td></tr>';
+          const isDup = !!c.isDuplicate;
+          const badge = isDup
+            ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#fef3c7;color:#92400e;font-weight:700;font-size:10.5px;white-space:nowrap">Trùng kho</span>'
+            : '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:#dcfce7;color:#166534;font-weight:700;font-size:10.5px;white-space:nowrap">Thêm mới</span>';
+          const rowStyle = isDup ? 'border-top:1px solid #e2e8f0;background:#fffbeb;opacity:0.78;' : 'border-top:1px solid #e2e8f0;';
+          const imgHtml = c.imageUrl
+            ? '<img src="' + c.imageUrl + '" alt="' + (c.name || '') + '" style="width:86px;height:52px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;display:block;background:#f1f5f9;" onerror="this.style.display=\'none\'" />'
+            : '<span style="color:#94a3b8;font-size:10.5px">Chưa có ảnh</span>';
+          html += '<tr style="' + rowStyle + '"><td style="padding:5px">' + badge + '</td><td style="padding:5px">' + imgHtml + '</td><td style="padding:5px">' + (c.brand || '') + '</td><td style="padding:5px"><strong>' + (c.name || '') + '</strong></td><td style="padding:5px;white-space:nowrap">' + (c.price || '') + '</td><td style="padding:5px;font-family:monospace;font-size:11px;max-width:160px;word-break:break-all">' + (c.vinPrefix || '—') + '</td></tr>';
         });
         html += '</tbody></table>';
         box.innerHTML = html;
       } catch (err) {
         box.innerHTML = '<span style="color:#dc2626">Lỗi khi AI đọc file Excel.</span>';
+      }
+    }
+
+    function previewCarImageUrl(url) {
+      const box = document.getElementById('car-img-preview-box');
+      const img = document.getElementById('car-img-preview');
+      if (!box || !img) return;
+      const clean = (url || '').trim();
+      if (clean && (clean.startsWith('http') || clean.startsWith('/') || clean.startsWith('data:image/'))) {
+        img.src = clean;
+        box.style.display = 'block';
+      } else {
+        img.src = '';
+        box.style.display = 'none';
+      }
+    }
+
+    function previewCarImageFile(input) {
+      const box = document.getElementById('car-img-preview-box');
+      const img = document.getElementById('car-img-preview');
+      if (!box || !img) return;
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          img.src = e.target.result;
+          box.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        previewCarImageUrl(document.getElementById('car-img').value);
       }
     }
 

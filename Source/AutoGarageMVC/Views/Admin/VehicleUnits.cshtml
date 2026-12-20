@@ -8,6 +8,8 @@
     var search = (string?)ViewBag.Search ?? "";
 }
 
+<partial name="_CarManagementTabs" />
+
 <div class="tab-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
   <form method="get" action="/Admin/VehicleUnits" style="display:flex;gap:10px;align-items:center">
     <input type="text" name="search" value="@search" placeholder="Tìm số VIN, số máy, dòng xe..." style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;min-width:250px" />

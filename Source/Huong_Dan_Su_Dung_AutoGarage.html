@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hướng Dẫn Thực Hiện Các Chức Năng Quan Trọng — AutoGarage</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2cm 2cm 2cm 2.2cm;
+    }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13pt;
+      line-height: 1.5;
+      color: #1a1a1a;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1 {
+      font-size: 20pt;
+      text-align: center;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      font-style: italic;
+      color: #475569;
+      margin-bottom: 24px;
+      font-size: 12pt;
+    }
+    h2 {
+      font-size: 15pt;
+      color: #1e3a8a;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 4px;
+      margin-top: 26px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 13.5pt;
+      color: #0f172a;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+    p, li {
+      margin: 4px 0;
+    }
+    ol, ul {
+      margin-top: 4px;
+      margin-bottom: 10px;
+      padding-left: 24px;
+    }
+    .route {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11pt;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    .note {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 8px 12px;
+      margin: 10px 0;
+      font-size: 12pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px 0;
+      font-size: 12pt;
+    }
+    th, td {
+      border: 1px solid #94a3b8;
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #e2e8f0;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>HƯỚNG DẪN THỰC HIỆN CÁC CHỨC NĂNG QUAN TRỌNG<br/>HỆ THỐNG WEBSITE AUTOGARAGE (ASP.NET CORE MVC)</h1>
+  <div class="subtitle">Tài liệu hướng dẫn thao tác dành cho Khách hàng, Quản trị viên &amp; Kịch bản Demo bảo vệ đồ án</div>
+
+  <h2>PHẦN 1: CHUẨN BỊ &amp; KHỞI CHẠY HỆ THỐNG</h2>
+  <ol>
+    <li>Mở terminal tại thư mục gốc dự án: <span class="route">Website_garage_auto_MVC\AutoGarageMVC</span>.</li>
+    <li>Chạy lệnh khởi động ứng dụng: <span class="route">dotnet run --urls http://localhost:5010</span>.</li>
+    <li>Mở trình duyệt và truy cập địa chỉ: <span class="route">http://localhost:5010</span>.</li>
+    <li>Đảm bảo SQL Server đã khởi động và chuỗi kết nối trong <span class="route">appsettings.json</span> trỏ đúng cơ sở dữ liệu.</li>
+  </ol>
+  <div class="note">
+    <strong>Lưu ý cấu hình Email OTP:</strong> Nếu chưa cấu hình <span class="route">SmtpSettings:Host</span> trong <span class="route">appsettings.json</span>, hệ thống sẽ tự động hiển thị mã OTP dự phòng ngay trên giao diện để thuận tiện kiểm thử. Khi điền đầy đủ thông tin SMTP (như Gmail App Password), mã OTP sẽ được gửi trực tiếp về hộp thư người dùng.
+  </div>
+
+  <h2>PHẦN 2: HƯỚNG DẪN CHỨC NĂNG VAI TRÒ KHÁCH HÀNG</h2>
+
+  <h3>2.1. Đăng ký, Xác thực Email OTP, Đăng nhập &amp; Quản lý Hồ sơ</h3>
+  <ul>
+    <li><strong>Đăng ký &amp; Xác thực OTP (<span class="route">/Auth/Register</span> &rarr; <span class="route">/Auth/VerifyEmail</span>):</strong>
+      <ol>
+        <li>Nhấn nút <strong>Đăng nhập</strong> trên thanh tiêu đề &rarr; chuyển sang mục Đăng ký.</li>
+        <li>Nhập Họ tên, Email, Số điện thoại (10 số, bắt đầu bằng 03, 05, 07, 08, 09), Mật khẩu và bấm <strong>Đăng ký</strong>.</li>
+        <li>Hệ thống chuyển tới trang <span class="route">/Auth/VerifyEmail</span>. Nhập mã OTP 6 chữ số (từ Email hoặc mã gợi ý nếu chưa bật SMTP) để kích hoạt tài khoản.</li>
+      </ol>
+    </li>
+    <li><strong>Quên mật khẩu (<span class="route">/Auth/ForgotPassword</span>):</strong> Nhập Email đã đăng ký để nhận OTP đặt lại mật khẩu mới.</li>
+    <li><strong>Cập nhật thông tin cá nhân (<span class="route">/Profile</span>):</strong> Nhấn vào tên tài khoản trên Header &rarr; chỉnh sửa Họ tên (2–100 ký tự), Số điện thoại đúng chuẩn Việt Nam và bấm Lưu. Tên hiển thị trên Header sẽ cập nhật ngay lập tức.</li>
+  </ul>
+
+  <h3>2.2. Tìm kiếm, So sánh, Tính trả góp &amp; Đăng ký Lái thử xe</h3>
+  <ul>
+    <li><strong>Xem &amp; Lọc danh sách xe (<span class="route">/Cars</span>):</strong> Lọc theo Hãng xe (Toyota, Honda, Ford, Mazda, BMW, Mercedes-Benz), Khoảng giá, Nhiên liệu, Hộp số, Số chỗ ngồi hoặc sắp xếp theo giá/năm sản xuất.</li>
+    <li><strong>Cấu hình &amp; Báo giá xe (<span class="route">/Cars/Configure</span>):</strong> Chọn mẫu xe, màu sắc, phụ kiện tương thích đi kèm để xem tổng chi phí dự kiến, sau đó có thể chuyển thẳng sang Đặt cọc.</li>
+    <li><strong>So sánh thông số xe (<span class="route">/Cars/Compare</span>):</strong> Chọn 2 mẫu xe khác nhau ở 2 cột để đối chiếu toàn bộ bảng thông số kỹ thuật chi tiết.</li>
+    <li><strong>Tính trả góp &amp; Lăn bánh (<span class="route">/Cars/Calculator</span>):</strong> Chọn mẫu xe, nhập tỷ lệ trả trước và thời hạn vay để xem bảng ước tính tiền lăn bánh và số tiền trả góp hàng tháng.</li>
+    <li><strong>Đăng ký lái thử (<span class="route">/Cars/TestDrive</span>):</strong> Chọn mẫu xe, đại lý/showroom, ngày giờ hẹn và nhập thông tin liên hệ để gửi yêu cầu lái thử.</li>
+  </ul>
+
+  <h3>2.3. Quy trình Đặt cọc &amp; Mua xe 5 bước chuẩn Showroom</h3>
+  <ol>
+    <li><strong>Đặt cọc giữ xe (<span class="route">/Deposit</span>):</strong>
+      <ul>
+        <li>Yêu cầu đăng nhập tài khoản trước khi thực hiện.</li>
+        <li>Chọn mẫu xe, màu sắc, đại lý nhận xe, nhập số tiền cọc (tối thiểu <strong>5.000.000 ₫</strong>) và chọn phương thức thanh toán.</li>
+        <li>Khi tạo cọc thành công, hệ thống tự động trừ tồn kho xe (nếu còn dưới 3 xe sẽ tự chuyển trạng thái sang <em>Đặt trước</em>) và sinh mã đặt cọc dạng <span class="route">DC...</span>.</li>
+      </ul>
+    </li>
+    <li><strong>Thanh toán qua Cổng thanh toán (<span class="route">/Payment/Gateway</span>):</strong> Hiển thị mã VietQR động theo đúng số tiền và nội dung chuyển khoản, hoặc xử lý qua cổng VNPay / MoMo.</li>
+    <li><strong>Theo dõi &amp; Hoàn tất 5 bước mua xe (<span class="route">/Purchase/Track/{id}</span>):</strong>
+      <ul>
+        <li><em>Bước 1 – Đặt cọc &amp; Khóa VIN:</em> Xem trạng thái thanh toán cọc và số khung VIN được phân bổ.</li>
+        <li><em>Bước 2 – Hồ sơ pháp lý &amp; Hợp đồng:</em> Chọn hình thức mua (<strong>Trả thẳng</strong> hoặc <strong>Trả góp ngân hàng</strong>), tải lên đủ 2 ảnh <strong>CCCD mặt trước</strong> và <strong>CCCD mặt sau</strong> (JPG/PNG/WEBP &le; 10MB), nhập Địa chỉ hộ khẩu và Tỉnh/TP đăng ký biển số.</li>
+        <li><em>Bước 3 – Thanh toán đợt 2 / Giải ngân:</em> Giao diện tự động cập nhật theo lựa chọn ở Bước 2 (thanh toán phần còn lại hoặc chọn Ngân hàng, tỷ lệ vay 20%–85%, kỳ hạn 12–96 tháng). Nếu khách hàng có hồ sơ Thu cũ đổi mới ở trạng thái <em>Đồng ý bán</em>, hệ thống tự động khấu trừ vào số tiền còn lại.</li>
+        <li><em>Bước 4 &amp; 5 – Biển số, Đăng kiểm, PDI &amp; Bàn giao:</em> Theo dõi tiến trình ra biển số, kiểm tra kỹ thuật trước giao xe (PDI) và bàn giao chìa khóa.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>2.4. Dịch vụ Garage &amp; Thu cũ đổi mới</h3>
+  <ul>
+    <li><strong>Đặt lịch bảo dưỡng / sửa chữa (<span class="route">/Services/Appointment</span>):</strong> Nhập Họ tên, Số điện thoại, Biển số xe (6–15 ký tự), chọn ngày hẹn (từ hôm nay trở đi), khung giờ và gói dịch vụ (có thể chọn mục <strong>Khác:</strong> để tự ghi chi tiết hạng mục cần sửa). Hệ thống tự ghi nhận vào danh sách Khách hàng tiềm năng (CRM).</li>
+    <li><strong>Định giá &amp; Thu cũ đổi mới (<span class="route">/Services/Valuation</span>):</strong> Nhập thông tin xe cũ, tải lên ảnh thực tế để xem trước ngay trên màn hình; nếu có nhu cầu đổi xe mới, chọn mẫu xe muốn đổi để xem trước ảnh và gửi yêu cầu định giá.</li>
+    <li><strong>Tra cứu lịch sử bảo dưỡng (<span class="route">/Services/History</span>):</strong> Tra cứu các lần bảo dưỡng đã hoàn tất theo biển số hoặc số khung VIN.</li>
+  </ul>
+
+  <h3>2.5. Mua Phụ kiện, Tin tức &amp; Chat trực tuyến</h3>
+  <ul>
+    <li><strong>Phụ kiện &amp; Giỏ hàng (<span class="route">/Accessories</span> &rarr; <span class="route">/Cart</span>):</strong> Lọc phụ kiện theo danh mục (Nội thất, Ngoại thất, An toàn, Vận hành), xem thông số chi tiết, thêm vào giỏ (tối đa 50 sản phẩm/mặt hàng) và thanh toán. Khi mua thành công, tồn kho tự giảm (dưới 8 sẽ chuyển sang <em>Đặt trước</em>).</li>
+    <li><strong>Tin tức (<span class="route">/Home/News</span>):</strong> Xem bài viết mới nhất; lượt xem được cập nhật tăng thực theo phiên truy cập.</li>
+    <li><strong>Chat trực tuyến (Widget góc dưới màn hình):</strong> Khách hàng có thể chuyển đổi tách biệt giữa <strong>Chatbot AI</strong> (hỏi đáp nhanh về xe, giá, dịch vụ) và <strong>Nhân viên tư vấn</strong> (nhắn tin trực tiếp 2 chiều với Admin).</li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <h2>PHẦN 3: HƯỚNG DẪN CHỨC NĂNG VAI TRÒ QUẢN TRỊ VIÊN (ADMIN)</h2>
+  <p>Đăng nhập bằng tài khoản có quyền <span class="route">admin</span>, sau đó nhấn vào tên tài khoản trên Header hoặc truy cập <span class="route">/Admin/Dashboard</span>.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">Mục quản lý &amp; Đường dẫn</th>
+        <th style="width: 76%;">Cách thực hiện các thao tác chính</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Thống kê Doanh thu</strong><br/><span class="route">/Admin/Dashboard</span></td>
+        <td>Xem tổng doanh thu, đơn hàng, tiền đặt cọc, số lượng xe/phụ kiện, biểu đồ thống kê theo khoảng ngày (<em>Từ ngày – Đến ngày</em>) và bấm <strong>Xuất Excel Đơn Hàng</strong> hoặc <strong>Xuất Excel Đặt Cọc Xe</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Quản lý Xe</strong><br/><span class="route">/Admin/Cars</span></td>
+        <td>Thêm mới hoặc chỉnh sửa xe kèm đầy đủ thông số kỹ thuật chi tiết, ảnh xe và tồn kho; hỗ trợ nhập nhanh danh sách xe từ file Excel có AI tự động đọc và lọc thông số.</td>
+      </tr>
+      <tr>
+        <td><strong>Kho xe theo VIN</strong><br/><span class="route">/Admin/VehicleUnits</span></td>
+        <td>Quản lý từng chiếc xe vật lý theo số khung VIN cụ thể để gán đúng xe cho các đơn đặt cọc/mua xe.</td>
+      </tr>
+      <tr>
+        <td><strong>Đại lý &amp; Bản đồ</strong><br/><span class="route">/Admin/Dealers</span></td>
+        <td>Thêm/sửa danh sách chi nhánh Showroom và tọa độ bản đồ phục vụ chức năng đặt lịch lái thử và nhận xe.</td>
+      </tr>
+      <tr>
+        <td><strong>Chat trực tuyến</strong><br/><span class="route">/Admin/Chat</span></td>
+        <td>Mở hộp thư khách hàng, chọn từng hội thoại để nhắn tin tư vấn trực tiếp 2 chiều theo thời gian thực.</td>
+      </tr>
+      <tr>
+        <td><strong>Đơn hàng &amp; Đặt cọc xe</strong><br/><span class="route">/Admin/Orders</span><br/><span class="route">/Admin/Deposits</span></td>
+        <td>Kiểm tra đơn mua phụ kiện, xác nhận thanh toán đặt cọc, phân bổ số VIN và cập nhật tiến độ quy trình mua xe 5 bước cho khách hàng.</td>
+      </tr>
+      <tr>
+        <td><strong>Lịch hẹn Lái thử &amp; Bảo dưỡng</strong><br/><span class="route">/Admin/TestDrives</span><br/><span class="route">/Admin/ServiceAppointments</span></td>
+        <td>Tiếp nhận và đổi trạng thái lịch hẹn. Khi lịch bảo dưỡng chuyển sang <strong>Đã hoàn thành</strong>, hệ thống tự động lưu bản ghi sang <strong>Lịch sử bảo dưỡng (VIN)</strong> (<span class="route">/Admin/ServiceHistory</span>) mà vẫn giữ đơn cũ để đối chiếu.</td>
+      </tr>
+      <tr>
+        <td><strong>Định giá Xe cũ</strong><br/><span class="route">/Admin/TradeIns</span></td>
+        <td>Xem trực tiếp ảnh thực tế xe cũ khách hàng gửi lên ngay trên trang quản trị, nhập giá đề xuất thu mua và cập nhật trạng thái duyệt.</td>
+      </tr>
+      <tr>
+        <td><strong>Khách tiềm năng (CRM)</strong><br/><span class="route">/Admin/Leads</span></td>
+        <td>Theo dõi danh sách khách hàng phát sinh từ đặt lịch bảo dưỡng, lái thử, định giá xe và cập nhật giai đoạn chăm sóc.</td>
+      </tr>
+      <tr>
+        <td><strong>Phụ kiện, Tin tức, Sự kiện &amp; Thông báo</strong><br/><span class="route">/Admin/Accessories</span><br/><span class="route">/Admin/News</span><br/><span class="route">/Admin/Events</span></td>
+        <td>Quản lý tồn kho/thông số phụ kiện; soạn thảo tin tức trực quan kèm xem trước ảnh; quản lý chương trình sự kiện/Flash Sale và gửi thông báo tới người dùng.</td>
+      </tr>
+      <tr>
+        <td><strong>Tài khoản &amp; Đánh giá</strong><br/><span class="route">/Admin/Users</span><br/><span class="route">/Admin/Reviews</span></td>
+        <td>Quản lý danh sách tài khoản người dùng, phân quyền, thông tin cá nhân Admin (<span class="route">/Admin/Account</span>) và kiểm duyệt đánh giá khách hàng.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>PHẦN 4: KỊCH BẢN DEMO NHANH KHI BẢO VỆ ĐỒ ÁN (5–7 PHÚT)</h2>
+  <ol>
+    <li><strong>Khởi đầu (Khách hàng):</strong> Mở trang chủ &rarr; vào <span class="route">/Cars</span> lọc xe và so sánh 2 mẫu xe tại <span class="route">/Cars/Compare</span>.</li>
+    <li><strong>Luồng Mua xe 5 bước:</strong> Đăng nhập tài khoản khách hàng &rarr; vào <span class="route">/Deposit</span> đặt cọc 1 xe &rarr; vào <span class="route">/Purchase/Track/{id}</span> tải CCCD 2 mặt, chọn Trả góp ngân hàng ở Bước 2 &rarr; kiểm tra Bước 3 tự động chuyển sang giao diện chọn ngân hàng &amp; kỳ hạn vay.</li>
+    <li><strong>Luồng Dịch vụ Garage:</strong> Vào <span class="route">/Services/Valuation</span> chọn ảnh xe cũ (hiển thị xem trước) và chọn mẫu xe muốn đổi; vào <span class="route">/Services/Appointment</span> đặt lịch bảo dưỡng mục <em>Khác</em>.</li>
+    <li><strong>Luồng Tương tác trực tuyến:</strong> Gửi tin nhắn ở tab <em>Nhân viên tư vấn</em>, sau đó chuyển sang tài khoản Admin tại <span class="route">/Admin/Chat</span> để trả lời lại ngay.</li>
+    <li><strong>Kết thúc (Admin):</strong> Mở <span class="route">/Admin/Dashboard</span> cho hội đồng xem biểu đồ doanh thu, số liệu đặt cọc/CRM, quản lý VIN (<span class="route">/Admin/VehicleUnits</span>) và xuất thử file Excel đơn hàng.</li>
+  </ol>
+
+</body>
+</html>
