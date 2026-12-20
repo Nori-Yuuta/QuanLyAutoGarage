@@ -12,11 +12,13 @@ public class ProfileController : Controller
 {
     private readonly AutoGarageDbContext _db;
     private readonly PasswordHasher _hasher;
+    private readonly AuthService _auth;
 
-    public ProfileController(AutoGarageDbContext db, PasswordHasher hasher)
+    public ProfileController(AutoGarageDbContext db, PasswordHasher hasher, AuthService auth)
     {
         _db = db;
         _hasher = hasher;
+        _auth = auth;
     }
 
     [HttpGet]
@@ -124,25 +126,26 @@ public class ProfileController : Controller
     }
 
     [HttpPost]
-    public IActionResult UpdateInfo(ProfileVM vm)
+    public async Task<IActionResult> UpdateInfo(ProfileVM vm)
     {
         var email = User.Identity?.Name;
         var user = _db.Users.FirstOrDefault(u => u.Email == email);
         if (user == null) return RedirectToAction("Login", "Auth");
 
-        var cleanName = vm.Name?.Trim() ?? "";
-        var cleanPhone = vm.Phone?.Trim().Replace(" ", "").Replace(".", "").Replace("-", "") ?? "";
-        if (!ModelState.IsValid || cleanName.Length < 2 || !System.Text.RegularExpressions.Regex.IsMatch(cleanPhone, @"^0[35789][0-9]{8}$"))
+        var cleanName = (vm.Name ?? "").Trim();
+        var cleanPhone = (vm.Phone ?? "").Trim().Replace(" ", "").Replace(".", "").Replace("-", "");
+        if (cleanName.Length < 2 || cleanName.Length > 100 || !System.Text.RegularExpressions.Regex.IsMatch(cleanPhone, @"^0[35789][0-9]{8}$"))
         {
             TempData["ToastType"] = "error";
             TempData["ToastTitle"] = "Thông tin không hợp lệ";
-            TempData["ToastMsg"] = "Vui lòng nhập Họ tên (tối thiểu 2 ký tự) và Số điện thoại di động VN 10 số hợp lệ!";
+            TempData["ToastMsg"] = "Họ tên phải từ 2–100 ký tự và Số điện thoại phải đúng 10 số di động VN (đầu 03, 05, 07, 08, 09)!";
             return RedirectToAction("Index");
         }
 
         user.Name = cleanName;
         user.Phone = cleanPhone;
         _db.SaveChanges();
+        await _auth.SignInAsync(user, true);
 
         TempData["ToastType"] = "success";
         TempData["ToastTitle"] = "Thành công!";

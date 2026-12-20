@@ -60,7 +60,7 @@ public class AuthController : Controller
     }
 
     private bool ShouldExposeDemoOtp() =>
-        _env.IsDevelopment() && string.IsNullOrWhiteSpace(_config["SmtpSettings:Host"]);
+        string.IsNullOrWhiteSpace(_config["SmtpSettings:Host"]);
 
     [HttpGet]
     public IActionResult Login(string? returnUrl)
@@ -167,7 +167,14 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult VerifyEmail(string email)
     {
+        var normEmail = (email ?? "").Trim().ToLower();
+        var user = _db.Users.FirstOrDefault(u => u.Email.ToLower() == normEmail);
+        if (user != null && !user.EmailVerified && ShouldExposeDemoOtp() && !string.IsNullOrWhiteSpace(user.EmailOtpCode))
+        {
+            ViewBag.DemoOtp = user.EmailOtpCode;
+        }
         ViewBag.Email = email;
+        ViewBag.SmtpConfigured = !ShouldExposeDemoOtp();
         return View();
     }
 
@@ -200,6 +207,9 @@ public class AuthController : Controller
             TempData["ToastTitle"] = "OTP không hợp lệ";
             TempData["ToastMsg"] = "Mã OTP không đúng hoặc đã hết hạn!";
             ViewBag.Email = email;
+            ViewBag.SmtpConfigured = !ShouldExposeDemoOtp();
+            if (ShouldExposeDemoOtp() && !string.IsNullOrWhiteSpace(user.EmailOtpCode))
+                ViewBag.DemoOtp = user.EmailOtpCode;
             return View();
         }
         ClearFailures("otp_verify", normEmail);

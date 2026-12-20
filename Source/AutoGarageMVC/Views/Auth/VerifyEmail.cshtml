@@ -1,7 +1,8 @@
 @{
     Layout = null;
     var email = (string?)ViewBag.Email ?? "";
-    var demoOtp = TempData["DemoOtp"] as string;
+    var demoOtp = (TempData["DemoOtp"] as string) ?? (ViewBag.DemoOtp as string);
+    var smtpConfigured = ViewBag.SmtpConfigured is bool b && b;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -24,7 +25,13 @@
     @if (!string.IsNullOrWhiteSpace(demoOtp))
     {
       <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;">
-        <strong>Mã OTP (Chế độ kiểm thử):</strong> <span style="font-size:16px;font-weight:800;letter-spacing:2px">@demoOtp</span>
+        <strong>Mã OTP (Chế độ nội bộ - chưa cấu hình SMTP):</strong> <span style="font-size:16px;font-weight:800;letter-spacing:2px">@demoOtp</span>
+      </div>
+    }
+    else if (smtpConfigured)
+    {
+      <div style="background:#e0f2fe;border:1px solid #38bdf8;color:#075985;padding:10px 12px;border-radius:8px;font-size:12.5px;margin-bottom:14px;">
+        Vui lòng kiểm tra hộp thư đến hoặc thư mục Spam của <strong>@email</strong> để lấy mã OTP 6 số.
       </div>
     }
 

@@ -41,7 +41,7 @@
 
     <div class="form-group">
       <label>Số điện thoại</label>
-      <input asp-for="Phone" type="tel" pattern="0[3|5|7|8|9][0-9]{8}" title="Vui lòng nhập số điện thoại gồm 10 số (bắt đầu bằng 03, 05, 07, 08 hoặc 09)" placeholder="0901 234 567" autocomplete="off" required />
+      <input asp-for="Phone" type="tel" pattern="0[35789][0-9]{8}" maxlength="10" title="Vui lòng nhập số điện thoại gồm 10 số (bắt đầu bằng 03, 05, 07, 08 hoặc 09)" placeholder="0901234567" autocomplete="off" required />
       <span asp-validation-for="Phone" style="color:#e63946;font-size:12px"></span>
     </div>
 
